@@ -1,0 +1,2777 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>NutriPulse – Redakční &amp; klinický kalorický deník</title>
+
+    <!-- Google Fonts: Newsreader (editorial serif) + Plus Jakarta Sans & Inter + JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#F7F5F0',
+                        surface: '#FFFDF9',
+                        ink: '#132A24',
+                        muted: '#5A6B65',
+                        terracotta: '#C85A32',
+                        sage: '#2E6F5E',
+                        cobalt: '#2B5B84',
+                        ochre: '#B87D24',
+                        crimson: '#B33A3A',
+                    },
+                    boxShadow: {
+                        'editorial': '0 1px 0 rgba(19, 42, 36, 0.06), 0 12px 28px -12px rgba(19, 42, 36, 0.08)',
+                        'sheet': '0 20px 50px -15px rgba(19, 42, 36, 0.18)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F7F5F0;
+            color: #132A24;
+            -webkit-tap-highlight-color: transparent;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .font-editorial {
+            font-family: 'Newsreader', Georgia, serif;
+            letter-spacing: -0.02em;
+        }
+
+        .tabular-num {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Jemný papírový akcent */
+        .hairline {
+            border-color: rgba(19, 42, 36, 0.11);
+        }
+
+        /* Animace přechodů sekcí */
+        .view-section {
+            animation: panelReveal 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes panelReveal {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Kruhový ukazatel kalorií */
+        .balance-ring {
+            transition: stroke-dashoffset 0.65s cubic-bezier(0.16, 1, 0.3, 1), stroke 0.3s ease;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Skrytí šipek u číselných vstupů */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        /* Vlastní scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(19, 42, 36, 0.18);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0 bg-paper text-ink antialiased selection:bg-terracotta/15 selection:text-terracotta">
+
+    <!-- ========================================================== -->
+    <!-- DESKTOP BOČNÍ PANEL (Editorial Laboratory Sidebar)        -->
+    <!-- ========================================================== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-surface border-r hairline z-30">
+        <!-- Identita aplikace -->
+        <div class="px-6 pt-6 pb-5 border-b hairline">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-ink text-paper flex items-center justify-center font-editorial italic text-xl font-semibold">
+                        N
+                    </div>
+                    <div>
+                        <span class="font-editorial text-2xl font-semibold tracking-tight text-ink block leading-none">NutriPulse</span>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-muted mt-1 block">Lab &amp; Diet Index</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profilový podpis v postranním panelu -->
+            <div class="mt-4 pt-3.5 border-t hairline flex items-center justify-between text-xs">
+                <div class="truncate pr-2">
+                    <span class="text-muted block text-[10px] uppercase tracking-wider font-mono">Profil</span>
+                    <button onclick="switchTab('profile')" class="font-semibold text-ink hover:text-terracotta transition truncate block text-left">
+                        <span id="sidebar-user-name">Host</span> · <span id="sidebar-user-stats" class="text-muted font-normal">180 cm · 82,0 kg</span>
+                    </button>
+                </div>
+                <span id="sidebar-goal-pill" class="px-2 py-0.5 rounded-md bg-sage/10 text-sage font-mono text-[10px] font-semibold uppercase shrink-0">Hubnutí</span>
+            </div>
+        </div>
+
+        <!-- Navigace 4 hlavních sekcí -->
+        <nav class="flex-1 px-4 py-5 space-y-1.5" aria-label="Hlavní navigace">
+            <button onclick="switchTab('diary')" data-nav="diary" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-ink text-paper">
+                <span class="flex items-center gap-3">
+                    <i data-lucide="notebook-pen" class="w-4 h-4"></i>
+                    <span>Deník &amp; Přehled</span>
+                </span>
+                <span class="font-mono text-[10px] opacity-70">01</span>
+            </button>
+
+            <button onclick="switchTab('database')" data-nav="database" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-muted hover:bg-paper hover:text-ink">
+                <span class="flex items-center gap-3">
+                    <i data-lucide="flask-conical" class="w-4 h-4"></i>
+                    <span>Databáze &amp; Sken</span>
+                </span>
+                <span class="font-mono text-[10px] opacity-60">02</span>
+            </button>
+
+            <button onclick="switchTab('stats')" data-nav="stats" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-muted hover:bg-paper hover:text-ink">
+                <span class="flex items-center gap-3">
+                    <i data-lucide="line-chart" class="w-4 h-4"></i>
+                    <span>Analýza &amp; Váha</span>
+                </span>
+                <span class="font-mono text-[10px] opacity-60">03</span>
+            </button>
+
+            <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-muted hover:bg-paper hover:text-ink">
+                <span class="flex items-center gap-3">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
+                    <span>O mně &amp; Cíle</span>
+                </span>
+                <span class="font-mono text-[10px] opacity-60">04</span>
+            </button>
+        </nav>
+
+        <!-- Kalorický limit v sidebaru -->
+        <div class="p-4 m-4 rounded-2xl bg-paper border hairline">
+            <div class="flex items-center justify-between text-[11px] font-mono text-muted mb-1">
+                <span>DENNÍ CÍL</span>
+                <span id="sidebar-kcal-pct">0 %</span>
+            </div>
+            <div class="font-editorial text-2xl font-semibold text-ink">
+                <span id="sidebar-kcal-goal" class="tabular-num">2 250</span>
+                <span class="font-sans text-xs font-medium text-muted">kcal</span>
+            </div>
+            <div class="w-full bg-ink/10 h-1.5 rounded-full overflow-hidden mt-2.5">
+                <div id="sidebar-progress-bar" class="bg-sage h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ========================================================== -->
+    <!-- MOBILNÍ / TABLETOVÁ HORNÍ LIŠTA                            -->
+    <!-- ========================================================== -->
+    <header class="lg:hidden sticky top-0 z-30 bg-surface/95 backdrop-blur-md border-b hairline px-4 h-14 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-ink text-paper flex items-center justify-center font-editorial italic text-base font-semibold">
+                N
+            </div>
+            <span class="font-editorial text-xl font-semibold text-ink">NutriPulse</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openScannerModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-paper border hairline text-ink hover:border-terracotta text-xs font-semibold transition active:scale-95">
+                <i data-lucide="scan-barcode" class="w-3.5 h-3.5 text-terracotta"></i>
+                <span>Sken EAN</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========================================================== -->
+    <!-- HLAVNÍ PRACOVNÍ PLOCHA                                     -->
+    <!-- ========================================================== -->
+    <main class="flex-1 lg:pl-72">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+            <!-- ====================================================== -->
+            <!-- SEKCE 1: DENÍK & PŘEHLED                               -->
+            <!-- ====================================================== -->
+            <section id="view-diary" class="view-section space-y-6">
+
+                <!-- Horní lišta data a rychlých akcí -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface px-5 py-4 rounded-2xl border hairline shadow-editorial">
+                    <div class="flex items-center justify-between sm:justify-start gap-2">
+                        <button onclick="changeDate(-1)" class="p-2 rounded-xl border hairline hover:bg-paper text-muted hover:text-ink transition active:scale-95" title="Předchozí den">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+                        <div class="flex items-center gap-2.5 px-2">
+                            <h1 id="current-date-label" class="font-editorial text-2xl font-semibold text-ink">Dnes</h1>
+                            <input type="date" id="date-picker" onchange="setDateFromInput(this.value)" class="font-mono text-xs text-muted bg-paper border hairline rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-terracotta">
+                        </div>
+                        <button onclick="changeDate(1)" class="p-2 rounded-xl border hairline hover:bg-paper text-muted hover:text-ink transition active:scale-95" title="Následující den">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 self-end sm:self-auto">
+                        <button onclick="setToday()" class="px-3.5 py-2 rounded-xl border hairline bg-paper hover:bg-ink/5 text-xs font-semibold text-ink transition">
+                            Dnes
+                        </button>
+                        <button onclick="openFoodSearchModal('lunch')" class="px-4 py-2 rounded-xl bg-terracotta text-paper hover:bg-terracotta/90 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Zapsat jídlo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Energetická bilance + Makra + Voda -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Bilance kalorií -->
+                    <div class="lg:col-span-5 bg-surface p-6 rounded-2xl border hairline shadow-editorial flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Energetický rozpočet</span>
+                                <h2 class="font-editorial text-xl font-semibold text-ink">Denní bilance</h2>
+                            </div>
+                            <span id="kcal-status-badge" class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-sage/10 text-sage">V limitu</span>
+                        </div>
+
+                        <div class="relative flex items-center justify-center my-5">
+                            <svg class="w-44 h-44" viewBox="0 0 180 180">
+                                <circle cx="90" cy="90" r="74" stroke="rgba(19, 42, 36, 0.08)" stroke-width="10" fill="transparent" />
+                                <circle id="kcal-ring" class="balance-ring" cx="90" cy="90" r="74" stroke="#2E6F5E" stroke-width="10" stroke-linecap="round" fill="transparent" stroke-dasharray="464.96" stroke-dashoffset="464.96" />
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
+                                <span id="ring-subtitle" class="font-mono text-[10px] uppercase tracking-widest text-muted">Zbývá</span>
+                                <span id="kcal-remaining" class="font-editorial text-3xl font-semibold text-ink tabular-num mt-0.5">2 250</span>
+                                <span class="text-[11px] text-muted font-medium">kcal</span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-4 border-t hairline text-center">
+                            <div>
+                                <span class="block font-mono text-[10px] uppercase text-muted">Cíl</span>
+                                <span id="summary-goal" class="font-semibold text-sm text-ink tabular-num">2 250</span>
+                            </div>
+                            <div class="border-x hairline">
+                                <span class="block font-mono text-[10px] uppercase text-muted">Snědeno</span>
+                                <span id="summary-eaten" class="font-semibold text-sm text-sage tabular-num">0</span>
+                            </div>
+                            <div>
+                                <span class="block font-mono text-[10px] uppercase text-muted">Pohyb</span>
+                                <span id="summary-burned" class="font-semibold text-sm text-terracotta tabular-num">+0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Makroživiny a pitný režim -->
+                    <div class="lg:col-span-7 flex flex-col gap-6">
+                        <div class="bg-surface p-6 rounded-2xl border hairline shadow-editorial flex-1 flex flex-col justify-center space-y-4">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Složení příjmu</span>
+                                    <h2 class="font-editorial text-xl font-semibold text-ink">Makroživiny &amp; vláknina</h2>
+                                </div>
+                                <span class="font-mono text-[11px] text-muted">Cílové hodnoty</span>
+                            </div>
+
+                            <!-- Bílkoviny -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-ink flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-cobalt"></span>Bílkoviny
+                                    </span>
+                                    <span class="text-muted tabular-num"><strong id="macro-p-val" class="text-ink">0</strong> / <span id="macro-p-goal">155</span> g</span>
+                                </div>
+                                <div class="w-full bg-ink/10 h-2 rounded-full overflow-hidden">
+                                    <div id="macro-p-bar" class="bg-cobalt h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Sacharidy -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-ink flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-ochre"></span>Sacharidy
+                                    </span>
+                                    <span class="text-muted tabular-num"><strong id="macro-c-val" class="text-ink">0</strong> / <span id="macro-c-goal">245</span> g</span>
+                                </div>
+                                <div class="w-full bg-ink/10 h-2 rounded-full overflow-hidden">
+                                    <div id="macro-c-bar" class="bg-ochre h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Tuky -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-ink flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-terracotta"></span>Tuky
+                                    </span>
+                                    <span class="text-muted tabular-num"><strong id="macro-f-val" class="text-ink">0</strong> / <span id="macro-f-goal">70</span> g</span>
+                                </div>
+                                <div class="w-full bg-ink/10 h-2 rounded-full overflow-hidden">
+                                    <div id="macro-f-bar" class="bg-terracotta h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Vláknina -->
+                            <div>
+                                <div class="flex justify-between text-xs mb-1.5">
+                                    <span class="font-semibold text-ink flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-sage"></span>Vláknina
+                                    </span>
+                                    <span class="text-muted tabular-num"><strong id="macro-fib-val" class="text-ink">0</strong> / <span id="macro-fib-goal">30</span> g</span>
+                                </div>
+                                <div class="w-full bg-ink/10 h-2 rounded-full overflow-hidden">
+                                    <div id="macro-fib-bar" class="bg-sage h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pitný režim -->
+                        <div class="bg-surface p-5 rounded-2xl border hairline shadow-editorial flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-11 h-11 rounded-xl bg-cobalt/10 text-cobalt flex items-center justify-center">
+                                    <i data-lucide="droplets" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Hydratace</span>
+                                    <div class="font-editorial text-xl font-semibold text-ink tabular-num">
+                                        <span id="water-val">0.00</span>
+                                        <span class="font-sans text-xs font-medium text-muted">/ <span id="water-goal">2.75</span> l</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="addWater(-0.25)" class="p-2 rounded-xl border hairline bg-paper text-muted hover:text-ink transition active:scale-95" title="Odebrat 0,25 l">
+                                    <i data-lucide="minus" class="w-4 h-4"></i>
+                                </button>
+                                <button onclick="addWater(0.25)" class="px-3 py-2 rounded-xl border hairline bg-paper hover:bg-ink/5 text-xs font-semibold text-ink transition active:scale-95">
+                                    + 0,25 l
+                                </button>
+                                <button onclick="addWater(0.5)" class="px-3.5 py-2 rounded-xl bg-cobalt text-paper hover:bg-cobalt/90 text-xs font-semibold transition active:scale-95">
+                                    + 0,50 l
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CELKOVÉ HODNOCENÍ DENNÍHO JÍDELNÍČKU UŽIVATELE -->
+                <div id="daily-overall-evaluation" class="bg-surface p-6 rounded-2xl border hairline shadow-editorial">
+                    <!-- Dynamicky generováno JS -->
+                </div>
+
+                <!-- PERSONALIZOVANÉ DOPORUČENÍ POTRAVIN PODLE PROFILU -->
+                <div id="personalized-recommendations-card" class="bg-surface p-6 rounded-2xl border hairline shadow-editorial">
+                    <!-- Dynamicky generováno JS -->
+                </div>
+
+                <!-- JEDNOTLIVÁ JÍDLA DNE (každé s vlastním hodnocením) & POHYBOVÉ AKTIVITY -->
+                <div id="meals-container" class="space-y-5">
+                    <!-- Dynamicky generováno JS -->
+                </div>
+
+            </section>
+
+            <!-- ====================================================== -->
+            <!-- SEKCE 2: DATABÁZE & SKEN                               -->
+            <!-- ====================================================== -->
+            <section id="view-database" class="view-section hidden space-y-6">
+
+                <div class="bg-surface p-6 rounded-2xl border hairline shadow-editorial space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Katalog &amp; Analýza aditiv</span>
+                            <h1 class="font-editorial text-3xl font-semibold text-ink mt-0.5">Databáze potravin &amp; skener</h1>
+                            <p class="text-sm text-muted mt-1">Každá potravina má 5kritériové hodnocení (1–10), vysvětlení důvodu i přehled chemických a přídatných látek.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="openScannerModal()" class="px-4 py-2.5 rounded-xl bg-ink text-paper hover:bg-ink/90 text-xs font-semibold flex items-center gap-2 transition">
+                                <i data-lucide="scan-barcode" class="w-4 h-4 text-terracotta"></i>
+                                <span>Skenovat EAN</span>
+                            </button>
+                            <button onclick="openCustomFoodModal()" class="px-4 py-2.5 rounded-xl bg-terracotta text-paper hover:bg-terracotta/90 text-xs font-semibold flex items-center gap-2 transition">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Vlastní potravina</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Vyhledávání -->
+                    <div class="relative">
+                        <i data-lucide="search" class="w-4 h-4 text-muted absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="db-search-input" onkeyup="handleDbSearch(event)" placeholder="Hledejte potravinu, značku nebo EAN kód (např. tvaroh, svíčková, rohlík, Skyr, losos)..." class="w-full pl-11 pr-28 py-3.5 bg-paper border hairline rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-terracotta transition">
+                        <button onclick="triggerApiSearch()" class="absolute right-2 top-1/2 -translate-y-1/2 px-3.5 py-2 bg-ink text-paper text-xs font-semibold rounded-lg hover:bg-ink/90 transition">
+                            Hledat online
+                        </button>
+                    </div>
+
+                    <!-- Filtry zdrojů -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="setDbFilter('all')" data-filter="all" class="db-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-paper transition">Všechny zdroje</button>
+                        <button onclick="setDbFilter('local')" data-filter="local" class="db-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border hairline text-muted hover:text-ink transition">Český katalog (80+)</button>
+                        <button onclick="setDbFilter('custom')" data-filter="custom" class="db-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border hairline text-muted hover:text-ink transition">Moje vlastní</button>
+                        <button onclick="setDbFilter('api')" data-filter="api" class="db-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border hairline text-muted hover:text-ink transition">Open Food Facts (Online)</button>
+                    </div>
+                </div>
+
+                <!-- Indikátor načítání -->
+                <div id="db-status-bar" class="hidden items-center justify-center gap-3 py-5 text-xs font-mono text-muted">
+                    <div class="w-4 h-4 border-2 border-terracotta border-t-transparent rounded-full animate-spin"></div>
+                    <span>Prohledávám Open Food Facts a analyzuji složení a aditiva...</span>
+                </div>
+
+                <!-- Seznam potravin -->
+                <div id="db-results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Dynamicky generováno JS -->
+                </div>
+            </section>
+
+            <!-- ====================================================== -->
+            <!-- SEKCE 3: ANALÝZA & VÁHA                                -->
+            <!-- ====================================================== -->
+            <section id="view-stats" class="view-section hidden space-y-6">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Trendy &amp; biometrie</span>
+                    <h1 class="font-editorial text-3xl font-semibold text-ink mt-0.5">Analýza příjmu &amp; tělesná váha</h1>
+                    <p class="text-sm text-muted mt-1">Sedmidenní přehled kalorií vůči cíli, poměr makroživin a záznam hmotnosti.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- 7denní sloupcový/čárový graf -->
+                    <div class="lg:col-span-8 bg-surface p-6 rounded-2xl border hairline shadow-editorial">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-editorial text-xl font-semibold text-ink">Energie za posledních 7 dní</h2>
+                            <span class="font-mono text-xs px-2.5 py-1 rounded-md bg-sage/10 text-sage font-semibold">Cíl: <span id="stats-target-kcal">2250</span> kcal</span>
+                        </div>
+                        <div class="h-64 w-full">
+                            <canvas id="caloriesChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Poměr makroživin dne -->
+                    <div class="lg:col-span-4 bg-surface p-6 rounded-2xl border hairline shadow-editorial flex flex-col justify-between">
+                        <h2 class="font-editorial text-xl font-semibold text-ink mb-2">Energetický podíl makra</h2>
+                        <div class="h-48 w-full flex items-center justify-center relative">
+                            <canvas id="macrosChart"></canvas>
+                            <div id="macros-empty-msg" class="hidden absolute font-mono text-xs text-muted">Žádná zapsaná jídla</div>
+                        </div>
+                        <div id="macros-legend" class="grid grid-cols-3 gap-2 text-center pt-4 border-t hairline text-xs">
+                            <!-- Dynamicky -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vývoj váhy -->
+                <div class="bg-surface p-6 rounded-2xl border hairline shadow-editorial space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="font-editorial text-xl font-semibold text-ink">Vývoj tělesné hmotnosti</h2>
+                            <p class="text-xs text-muted mt-0.5">Aktuální cílová váha v profilu: <strong id="stats-goal-weight" class="text-ink">76,0 kg</strong></p>
+                        </div>
+                        <form onsubmit="logWeight(event)" class="flex items-center gap-2">
+                            <input type="number" step="0.1" min="30" max="300" id="weight-input" placeholder="Např. 81.4" required class="w-32 px-3.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono font-semibold text-ink focus:outline-none focus:border-terracotta">
+                            <button type="submit" class="px-4 py-2 bg-ink text-paper text-xs font-semibold rounded-xl hover:bg-ink/90 transition">Zapsat kg</button>
+                        </form>
+                    </div>
+                    <div class="h-64 w-full">
+                        <canvas id="weightChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ====================================================== -->
+            <!-- SEKCE 4: O MNĚ & CÍLE                                  -->
+            <!-- ====================================================== -->
+            <section id="view-profile" class="view-section hidden space-y-6">
+                <div>
+                    <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Osobní nastavení</span>
+                    <h1 class="font-editorial text-3xl font-semibold text-ink mt-0.5">O mně &amp; výpočet cílů</h1>
+                    <p class="text-sm text-muted mt-1">Tvé údaje určují výpočet BMR, denní kalorický limit i doporučené potraviny na míru.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Formulář osobních údajů -->
+                    <form onsubmit="saveProfileAndCalculate(event)" class="lg:col-span-7 bg-surface p-6 rounded-2xl border hairline shadow-editorial space-y-5">
+                        <h2 class="font-editorial text-xl font-semibold text-ink border-b hairline pb-3">Osobní profil &amp; cíl</h2>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted mb-1.5">Jméno / Přezdívka</label>
+                                <input type="text" id="prof-name" placeholder="Např. Jakub" class="w-full px-3.5 py-2.5 bg-paper border hairline rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-terracotta">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[11px] uppercase tracking-wider text-muted mb-1.5">Pohlaví</label>
+                                <select id="prof-sex" class="w-full px-3.5 py-2.5 bg-paper border hairline rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-terracotta">
+                                    <option value="male">Muž</option>
+                                    <option value="female">Žena</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">Věk (roky)</label>
+                                <input type="number" id="prof-age" min="15" max="105" required class="w-full px-3 py-2.5 bg-paper border hairline rounded-xl text-sm font-mono font-semibold text-ink focus:outline-none focus:border-terracotta">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">Výška (cm)</label>
+                                <input type="number" id="prof-height" min="120" max="235" required class="w-full px-3 py-2.5 bg-paper border hairline rounded-xl text-sm font-mono font-semibold text-ink focus:outline-none focus:border-terracotta">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">Váha (kg)</label>
+                                <input type="number" step="0.1" id="prof-weight" min="35" max="260" required class="w-full px-3 py-2.5 bg-paper border hairline rounded-xl text-sm font-mono font-semibold text-ink focus:outline-none focus:border-terracotta">
+                            </div>
+                            <div>
+                                <label class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1.5">Cíl váhy (kg)</label>
+                                <input type="number" step="0.1" id="prof-target-weight" min="35" max="260" required class="w-full px-3 py-2.5 bg-paper border hairline rounded-xl text-sm font-mono font-semibold text-ink focus:outline-none focus:border-terracotta">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted mb-1.5">Pohybová aktivita</label>
+                            <select id="prof-activity" class="w-full px-3.5 py-2.5 bg-paper border hairline rounded-xl text-sm font-medium text-ink focus:outline-none focus:border-terracotta">
+                                <option value="1.2">Sedavý režim (kancelář, málo pohybu)</option>
+                                <option value="1.375">Lehká aktivita (pohyb 1–3× týdně)</option>
+                                <option value="1.55">Střední aktivita (sport 3–5× týdně)</option>
+                                <option value="1.725">Vysoká aktivita (intenzivní trénink 6–7× týdně)</option>
+                                <option value="1.9">Velmi vysoká aktivita (fyzická práce + trénink)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block font-mono text-[11px] uppercase tracking-wider text-muted mb-1.5">Co chceš udělat (Cíl)</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="goalType" value="lose" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border hairline bg-paper text-center peer-checked:border-terracotta peer-checked:bg-terracotta/10 peer-checked:text-terracotta transition">
+                                        <span class="block text-xs font-bold">Hubnutí</span>
+                                        <span class="font-mono text-[10px] text-muted block mt-0.5">Kalorický deficit</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="goalType" value="maintain" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border hairline bg-paper text-center peer-checked:border-sage peer-checked:bg-sage/10 peer-checked:text-sage transition">
+                                        <span class="block text-xs font-bold">Udržování</span>
+                                        <span class="font-mono text-[10px] text-muted block mt-0.5">Vyrovnaná bilance</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="goalType" value="gain" class="peer sr-only">
+                                    <div class="p-3 rounded-xl border hairline bg-paper text-center peer-checked:border-cobalt peer-checked:bg-cobalt/10 peer-checked:text-cobalt transition">
+                                        <span class="block text-xs font-bold">Nabírání</span>
+                                        <span class="font-mono text-[10px] text-muted block mt-0.5">Kontrolovaný nadbytek</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-terracotta text-paper font-semibold text-sm hover:bg-terracotta/90 transition">
+                            Uložit profil a přepočítat cíle
+                        </button>
+                    </form>
+
+                    <!-- Vypočtené limity + záloha -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <div class="bg-surface p-6 rounded-2xl border hairline shadow-editorial space-y-4">
+                            <h2 class="font-editorial text-xl font-semibold text-ink border-b hairline pb-3">Vypočtené denní normy</h2>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-3.5 rounded-xl bg-paper border hairline">
+                                    <span class="font-mono text-[10px] uppercase text-muted block">BMR (Klidový)</span>
+                                    <span id="calc-bmr" class="font-editorial text-xl font-semibold text-ink tabular-num">1 780 kcal</span>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-sage/10 border border-sage/20">
+                                    <span class="font-mono text-[10px] uppercase text-sage block font-semibold">Denní limit</span>
+                                    <span id="calc-tdee" class="font-editorial text-xl font-semibold text-sage tabular-num">2 250 kcal</span>
+                                </div>
+                            </div>
+                            <div class="space-y-2 text-sm pt-1">
+                                <div class="flex justify-between py-1.5 border-b hairline">
+                                    <span class="text-muted">Bílkoviny</span>
+                                    <strong id="calc-p" class="font-mono text-ink">155 g</strong>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b hairline">
+                                    <span class="text-muted">Sacharidy</span>
+                                    <strong id="calc-c" class="font-mono text-ink">245 g</strong>
+                                </div>
+                                <div class="flex justify-between py-1.5 border-b hairline">
+                                    <span class="text-muted">Tuky</span>
+                                    <strong id="calc-f" class="font-mono text-ink">70 g</strong>
+                                </div>
+                                <div class="flex justify-between py-1.5">
+                                    <span class="text-muted">Voda</span>
+                                    <strong id="calc-water" class="font-mono text-cobalt">2.75 l</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Záloha & Reset -->
+                        <div class="bg-surface p-6 rounded-2xl border hairline shadow-editorial space-y-4">
+                            <h2 class="font-editorial text-xl font-semibold text-ink">Záloha a správa dat</h2>
+                            <p class="text-xs text-muted leading-relaxed">Data jsou ukládána lokálně ve vašem prohlížeči. Můžete si stáhnout JSON zálohu nebo vymazat deník.</p>
+                            <div class="flex gap-2.5">
+                                <button onclick="exportBackup()" class="flex-1 py-2.5 px-3 rounded-xl bg-paper border hairline hover:bg-ink/5 text-ink text-xs font-semibold flex items-center justify-center gap-2 transition">
+                                    <i data-lucide="download" class="w-4 h-4"></i>
+                                    <span>Export JSON</span>
+                                </button>
+                                <label class="flex-1 py-2.5 px-3 rounded-xl bg-paper border hairline hover:bg-ink/5 text-ink text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    <span>Import JSON</span>
+                                    <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                                </label>
+                            </div>
+                            <button onclick="resetJournalOnly()" class="w-full py-2 rounded-xl border border-crimson/30 text-crimson hover:bg-crimson/5 text-xs font-semibold transition">
+                                Vymazat všechna zapsaná jídla a aktivity
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- ========================================================== -->
+    <!-- MOBILNÍ SPODNÍ NAVIGACE                                     -->
+    <!-- ========================================================== -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-md border-t hairline z-30 flex justify-around items-center h-16 px-1">
+        <button onclick="switchTab('diary')" data-nav="diary" class="nav-btn-mob flex flex-col items-center justify-center gap-1 w-full h-full text-terracotta">
+            <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold">Deník</span>
+        </button>
+        <button onclick="switchTab('database')" data-nav="database" class="nav-btn-mob flex flex-col items-center justify-center gap-1 w-full h-full text-muted">
+            <i data-lucide="flask-conical" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Databáze</span>
+        </button>
+        <button onclick="switchTab('stats')" data-nav="stats" class="nav-btn-mob flex flex-col items-center justify-center gap-1 w-full h-full text-muted">
+            <i data-lucide="line-chart" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">Analýza</span>
+        </button>
+        <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn-mob flex flex-col items-center justify-center gap-1 w-full h-full text-muted">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium">O mně</span>
+        </button>
+    </nav>
+
+    <!-- ========================================================== -->
+    <!-- MODÁLNÍ OKNA                                               -->
+    <!-- ========================================================== -->
+
+    <!-- 1. MODAL: Detail potraviny, 5kritériové hodnocení, chemie & zápis -->
+    <div id="food-detail-modal" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-surface rounded-2xl max-w-2xl w-full p-6 shadow-sheet border hairline space-y-5 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 border-b hairline pb-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="modal-food-source" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-paper border hairline text-muted">Český katalog</span>
+                        <span id="modal-food-ai-badge" class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded border">Skóre 8.5 / 10</span>
+                    </div>
+                    <h3 id="modal-food-name" class="font-editorial text-2xl font-semibold text-ink mt-1.5">Název potraviny</h3>
+                    <p id="modal-food-brand" class="text-xs text-muted">Kategorie / výrobce</p>
+                </div>
+                <button onclick="closeModal('food-detail-modal')" class="p-2 rounded-xl bg-paper border hairline text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Proč má toto hodnocení -->
+            <div class="p-4 rounded-xl bg-paper border hairline space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] uppercase tracking-wider font-semibold text-ink flex items-center gap-1.5">
+                        <i data-lucide="microscope" class="w-3.5 h-3.5 text-terracotta"></i>
+                        Proč má toto hodnocení
+                    </span>
+                    <span id="modal-ai-verdict" class="font-mono text-xs font-semibold text-sage">8.5 / 10</span>
+                </div>
+                <p id="modal-ai-why" class="text-xs sm:text-sm text-ink/90 leading-relaxed"></p>
+            </div>
+
+            <!-- Chemické a přídatné látky -->
+            <div class="p-4 rounded-xl bg-paper border hairline space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-mono text-[11px] uppercase tracking-wider font-semibold text-ink flex items-center gap-1.5">
+                        <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-ochre"></i>
+                        Chemické a přídatné látky (E-kódy &amp; aditiva)
+                    </span>
+                    <span id="modal-chem-count" class="font-mono text-[11px] text-muted">0 položek</span>
+                </div>
+                <div id="modal-chem-list" class="flex flex-wrap gap-1.5 pt-1"></div>
+                <p id="modal-chem-note" class="text-xs text-muted leading-relaxed"></p>
+            </div>
+
+            <!-- Rozpad všech 5 kritérií -->
+            <div class="space-y-2">
+                <span class="font-mono text-[11px] uppercase tracking-wider font-semibold text-muted block">Rozpad 5 hodnoticích kritérií</span>
+                <div id="modal-criteria-breakdown" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Gramáž a přepočet -->
+            <div class="bg-paper p-4 rounded-xl border hairline space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <label class="text-xs font-semibold text-ink">Množství (gramy / ml)</label>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="modal-food-grams" value="100" min="1" max="5000" oninput="updateModalMacros()" class="w-24 px-3 py-1.5 bg-surface border hairline rounded-lg text-right font-mono font-semibold text-ink focus:outline-none focus:border-terracotta">
+                        <span class="font-mono text-xs text-muted">g</span>
+                    </div>
+                </div>
+                <div id="modal-quick-portions" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Přepočtené hodnoty -->
+            <div class="grid grid-cols-5 gap-2 text-center">
+                <div class="p-2.5 rounded-xl bg-sage/10 border border-sage/20">
+                    <span class="block font-mono text-[10px] uppercase text-sage">Energie</span>
+                    <strong id="modal-calc-kcal" class="font-mono text-sm font-semibold text-ink">0</strong>
+                    <span class="block text-[10px] text-muted">kcal</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-paper border hairline">
+                    <span class="block font-mono text-[10px] uppercase text-cobalt">Bílkoviny</span>
+                    <strong id="modal-calc-p" class="font-mono text-sm font-semibold text-ink">0.0</strong>
+                    <span class="block text-[10px] text-muted">g</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-paper border hairline">
+                    <span class="block font-mono text-[10px] uppercase text-ochre">Sacharidy</span>
+                    <strong id="modal-calc-c" class="font-mono text-sm font-semibold text-ink">0.0</strong>
+                    <span class="block text-[10px] text-muted">g</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-paper border hairline">
+                    <span class="block font-mono text-[10px] uppercase text-terracotta">Tuky</span>
+                    <strong id="modal-calc-f" class="font-mono text-sm font-semibold text-ink">0.0</strong>
+                    <span class="block text-[10px] text-muted">g</span>
+                </div>
+                <div class="p-2.5 rounded-xl bg-paper border hairline">
+                    <span class="block font-mono text-[10px] uppercase text-muted">Vláknina</span>
+                    <strong id="modal-calc-fib" class="font-mono text-sm font-semibold text-ink">0.0</strong>
+                    <span class="block text-[10px] text-muted">g</span>
+                </div>
+            </div>
+
+            <!-- Výběr jídla dne -->
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+                <div class="flex-1">
+                    <label class="block font-mono text-[10px] uppercase tracking-wider text-muted mb-1">Zařadit do denního jídla</label>
+                    <select id="modal-meal-select" class="w-full px-3.5 py-2.5 bg-paper border hairline rounded-xl text-sm font-semibold text-ink">
+                        <option value="breakfast">Snídaně</option>
+                        <option value="snack1">Svačina dopoledne</option>
+                        <option value="lunch" selected>Oběd</option>
+                        <option value="snack2">Svačina odpoledne</option>
+                        <option value="dinner">Večeře</option>
+                    </select>
+                </div>
+                <button onclick="confirmAddFoodToDiary()" class="px-6 py-3 rounded-xl bg-terracotta text-paper font-semibold text-sm hover:bg-terracotta/90 transition shrink-0">
+                    Zapsat do deníku
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MODAL: Nová vlastní potravina včetně volby chemických aditiv -->
+    <div id="custom-food-modal" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <form onsubmit="saveCustomFood(event)" class="bg-surface rounded-2xl max-w-lg w-full p-6 shadow-sheet border hairline space-y-4 my-auto">
+            <div class="flex items-center justify-between border-b hairline pb-3">
+                <h3 class="font-editorial text-2xl font-semibold text-ink">Vlastní potravina</h3>
+                <button type="button" onclick="closeModal('custom-food-modal')" class="p-2 rounded-xl bg-paper border hairline text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-muted">Zadejte hodnoty na 100 g. Systém automaticky spočítá 5kritériové skóre i vliv přídatných látek.</p>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block font-mono text-[10px] uppercase text-muted mb-1">Název potraviny *</label>
+                    <input type="text" id="cf-name" required placeholder="Např. Domácí ovesné sušenky" class="w-full px-3.5 py-2 bg-paper border hairline rounded-xl text-sm text-ink">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-muted mb-1">Značka / Původ</label>
+                        <input type="text" id="cf-brand" placeholder="Např. Domácí příprava" class="w-full px-3.5 py-2 bg-paper border hairline rounded-xl text-sm text-ink">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-muted mb-1">Porce (g)</label>
+                        <input type="number" id="cf-portion" value="100" min="1" class="w-full px-3.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono text-ink">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-sage mb-1">Kcal *</label>
+                        <input type="number" step="0.1" id="cf-kcal" required min="0" class="w-full px-2.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono font-semibold text-ink">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-cobalt mb-1">Bílkoviny *</label>
+                        <input type="number" step="0.1" id="cf-p" required min="0" class="w-full px-2.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono text-ink">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-ochre mb-1">Sacharidy *</label>
+                        <input type="number" step="0.1" id="cf-c" required min="0" class="w-full px-2.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono text-ink">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-terracotta mb-1">Tuky *</label>
+                        <input type="number" step="0.1" id="cf-f" required min="0" class="w-full px-2.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono text-ink">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-muted mb-1">Vláknina</label>
+                        <input type="number" step="0.1" id="cf-fib" value="0" min="0" class="w-full px-2.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono text-ink">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-mono text-[10px] uppercase text-muted mb-1">Přítomné chemické / přídatné látky (oddělené čárkou)</label>
+                    <input type="text" id="cf-additives" placeholder="Např. E250 dusitan sodný, E621 glutaman, nebo nechte prázdné" class="w-full px-3.5 py-2 bg-paper border hairline rounded-xl text-sm text-ink">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-terracotta text-paper font-semibold text-sm hover:bg-terracotta/90 transition">
+                Uložit do databáze
+            </button>
+        </form>
+    </div>
+
+    <!-- 3. MODAL: Skener čárových kódů (EAN) -->
+    <div id="scanner-modal" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-sheet border hairline space-y-4">
+            <div class="flex items-center justify-between border-b hairline pb-3">
+                <h3 class="font-editorial text-xl font-semibold text-ink flex items-center gap-2">
+                    <i data-lucide="scan-barcode" class="w-5 h-5 text-terracotta"></i>
+                    <span>Skener čárového kódu</span>
+                </h3>
+                <button onclick="closeScannerModal()" class="p-2 rounded-xl bg-paper border hairline text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="camera-container" class="relative bg-ink rounded-xl overflow-hidden h-48 flex items-center justify-center">
+                <video id="scanner-video" class="w-full h-full object-cover hidden" playsinline></video>
+                <div id="camera-placeholder" class="text-center p-4 space-y-2.5">
+                    <i data-lucide="camera" class="w-7 h-7 text-paper/60 mx-auto"></i>
+                    <p class="text-xs text-paper/80 max-w-xs mx-auto">Spusťte kameru nebo zadejte EAN kód produktu ručně.</p>
+                    <button type="button" onclick="startCameraScanner()" class="px-4 py-2 rounded-xl bg-terracotta text-paper text-xs font-semibold hover:bg-terracotta/90 transition">
+                        Spustit kameru
+                    </button>
+                </div>
+                <div id="scanner-laser" class="hidden absolute inset-x-8 top-1/2 h-0.5 bg-terracotta shadow-[0_0_8px_#C85A32]"></div>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block font-mono text-[10px] uppercase text-muted">Číslo EAN / čárového kódu</label>
+                <div class="flex gap-2">
+                    <input type="text" id="ean-manual-input" placeholder="Např. 8594001248019" class="flex-1 px-3.5 py-2.5 bg-paper border hairline rounded-xl text-sm font-mono text-ink">
+                    <button type="button" onclick="lookupEAN(document.getElementById('ean-manual-input').value)" class="px-4 py-2.5 bg-ink text-paper text-xs font-semibold rounded-xl hover:bg-ink/90">
+                        Najít
+                    </button>
+                </div>
+            </div>
+            <div id="scanner-status" class="text-xs text-center font-mono text-muted"></div>
+        </div>
+    </div>
+
+    <!-- 4. MODAL: Pohybová aktivita -->
+    <div id="activity-modal" class="fixed inset-0 bg-ink/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <form onsubmit="saveActivity(event)" class="bg-surface rounded-2xl max-w-md w-full p-6 shadow-sheet border hairline space-y-4">
+            <div class="flex items-center justify-between border-b hairline pb-3">
+                <h3 class="font-editorial text-2xl font-semibold text-ink">Pohybová aktivita</h3>
+                <button type="button" onclick="closeModal('activity-modal')" class="p-2 rounded-xl bg-paper border hairline text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block font-mono text-[10px] uppercase text-muted mb-1">Typ pohybu</label>
+                    <select id="act-preset" onchange="applyActivityPreset()" class="w-full px-3.5 py-2.5 bg-paper border hairline rounded-xl text-sm font-medium text-ink mb-2">
+                        <option value="Rychlá chůze|320">Rychlá chůze (~320 kcal / hod)</option>
+                        <option value="Běh souvislý|620">Běh (~620 kcal / hod)</option>
+                        <option value="Silový trénink|420">Silový trénink (~420 kcal / hod)</option>
+                        <option value="Jízda na kole|500">Jízda na kole (~500 kcal / hod)</option>
+                        <option value="Plavání|480">Plavání (~480 kcal / hod)</option>
+                        <option value="Vlastní pohyb|300">Vlastní pohyb</option>
+                    </select>
+                    <input type="text" id="act-name" value="Rychlá chůze" required class="w-full px-3.5 py-2 bg-paper border hairline rounded-xl text-sm text-ink">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-muted mb-1">Doba (minuty)</label>
+                        <input type="number" id="act-mins" value="45" min="1" max="600" oninput="recalcActivityKcal()" class="w-full px-3.5 py-2 bg-paper border hairline rounded-xl text-sm font-mono font-semibold text-ink">
+                    </div>
+                    <div>
+                        <label class="block font-mono text-[10px] uppercase text-terracotta mb-1">Výdej (kcal)</label>
+                        <input type="number" id="act-kcal" value="240" min="1" max="5000" required class="w-full px-3.5 py-2 bg-paper border border-terracotta/30 rounded-xl text-sm font-mono font-semibold text-terracotta">
+                    </div>
+                </div>
+            </div>
+            <button type="submit" class="w-full py-3 rounded-xl bg-terracotta text-paper font-semibold text-sm hover:bg-terracotta/90 transition">
+                Zapsat aktivitu
+            </button>
+        </form>
+    </div>
+
+    <!-- TOAST UPOZORNĚNÍ -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-ink text-paper px-4 py-3 rounded-xl shadow-sheet flex items-center gap-2.5 text-xs font-semibold">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-sage"></i>
+        <span id="toast-msg">Uloženo</span>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- JAVASCRIPT APLIKACE                                        -->
+    <!-- ========================================================== -->
+    <script>
+        // ----------------------------------------------------------
+        // 1. ROZSÁHLÝ ČESKÝ KATALOG POTRAVIN (82 položek)
+        // Každá položka má: kcal, p, c, f, fib, sugar, satFat, salt,
+        // nova (1-4), additives: [{ code, name, risk: 'none'|'low'|'medium'|'high', note }]
+        // ----------------------------------------------------------
+        const CZECH_FOOD_DB = [
+            // Maso, ryby a vejce
+            { id: 'cz_1', name: 'Kuřecí prsa čerstvá', brand: 'Maso', kcal: 110, p: 23.1, c: 0.0, f: 1.2, fib: 0.0, sugar: 0, satFat: 0.3, salt: 0.1, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_2', name: 'Kuřecí prsa na přírodno (restovaná)', brand: 'Hotové jídlo', kcal: 145, p: 28.5, c: 0.2, f: 3.1, fib: 0.0, sugar: 0, satFat: 0.8, salt: 0.7, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_3', name: 'Kuřecí stehenní řízek bez kůže', brand: 'Maso', kcal: 132, p: 19.8, c: 0.0, f: 5.7, fib: 0.0, sugar: 0, satFat: 1.6, salt: 0.1, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_4', name: 'Krůtí prsa čerstvá', brand: 'Maso', kcal: 107, p: 24.0, c: 0.0, f: 1.0, fib: 0.0, sugar: 0, satFat: 0.3, salt: 0.1, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_5', name: 'Hovězí zadní libové', brand: 'Maso', kcal: 135, p: 21.5, c: 0.0, f: 5.2, fib: 0.0, sugar: 0, satFat: 2.1, salt: 0.1, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_6', name: 'Vepřová panenka', brand: 'Maso', kcal: 125, p: 21.8, c: 0.0, f: 4.0, fib: 0.0, sugar: 0, satFat: 1.4, salt: 0.1, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_7', name: 'Vepřová krkovice', brand: 'Maso', kcal: 245, p: 17.5, c: 0.0, f: 19.2, fib: 0.0, sugar: 0, satFat: 7.4, salt: 0.1, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_8', name: 'Losos obecný (filet)', brand: 'Ryby', kcal: 208, p: 20.4, c: 0.0, f: 13.4, fib: 0.0, sugar: 0, satFat: 3.1, salt: 0.1, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_9', name: 'Treska obecná (filet)', brand: 'Ryby', kcal: 82, p: 17.8, c: 0.0, f: 0.7, fib: 0.0, sugar: 0, satFat: 0.1, salt: 0.2, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_10', name: 'Tuňák ve vlastní šťávě (pevný podíl)', brand: 'Konzervy', kcal: 108, p: 25.0, c: 0.0, f: 0.8, fib: 0.0, sugar: 0, satFat: 0.2, salt: 1.1, nova: 3, portion: 130, portionName: '130 g', additives: [{ code: 'Sůl', name: 'Chlorid sodný (konzervace)', risk: 'low', note: 'Vyšší obsah sodíku v nálevu' }], source: 'local' },
+            { id: 'cz_11', name: 'Vejce slepičí celé (velikost M)', brand: 'Vejce', kcal: 143, p: 12.6, c: 0.7, f: 9.5, fib: 0.0, sugar: 0.4, satFat: 3.1, salt: 0.4, nova: 1, portion: 55, portionName: '1 kus (55 g)', additives: [], source: 'local' },
+            { id: 'cz_12', name: 'Vaječný bílek tekutý/čerstvý', brand: 'Vejce', kcal: 52, p: 10.9, c: 0.7, f: 0.2, fib: 0.0, sugar: 0.7, satFat: 0.0, salt: 0.4, nova: 1, portion: 100, portionName: '100 g', additives: [], source: 'local' },
+
+            // Uzeniny a masné výrobky (s typickými aditivy)
+            { id: 'cz_13', name: 'Šunka od kosti nejvyšší jakosti (95 % masa)', brand: 'Uzeniny', kcal: 112, p: 19.5, c: 0.8, f: 3.2, fib: 0.0, sugar: 0.5, satFat: 1.1, salt: 2.2, nova: 3, portion: 50, portionName: '50 g (3 plátky)', additives: [{ code: 'E250', name: 'Dusitan sodný', risk: 'medium', note: 'Konzervant udržující barvu masa; při přehřívání může tvořit nitrosaminy' }], source: 'local' },
+            { id: 'cz_14', name: 'Kuřecí prsní šunka', brand: 'Uzeniny', kcal: 98, p: 18.8, c: 1.0, f: 1.9, fib: 0.0, sugar: 0.6, satFat: 0.6, salt: 2.0, nova: 3, portion: 50, portionName: '50 g', additives: [{ code: 'E250', name: 'Dusitan sodný', risk: 'medium', note: 'Dusitanový konzervant' }, { code: 'E451', name: 'Trifosforečnany', risk: 'medium', note: 'Fosfáty vázající vodu; vyšší příjem fosfátů zatěžuje metabolismus vápníku' }], source: 'local' },
+            { id: 'cz_15', name: 'Vepřové párky (běžné)', brand: 'Uzeniny', kcal: 278, p: 11.4, c: 2.5, f: 24.8, fib: 0.0, sugar: 0.5, satFat: 9.8, salt: 2.5, nova: 4, portion: 100, portionName: '100 g (2 ks)', additives: [{ code: 'E250', name: 'Dusitan sodný', risk: 'medium', note: 'Dusitanová sůl' }, { code: 'E450/E451', name: 'Difosforečnany a trifosforečnany', risk: 'medium', note: 'Tavicí a pojivé fosfáty' }, { code: 'E621', name: 'Glutaman sodný', risk: 'medium', note: 'Látka zvýrazňující chuť a vůni' }], source: 'local' },
+            { id: 'cz_16', name: 'Vysočina salám trvanlivý', brand: 'Uzeniny', kcal: 412, p: 19.0, c: 1.8, f: 36.5, fib: 0.0, sugar: 0.6, satFat: 14.2, salt: 3.4, nova: 4, portion: 50, portionName: '50 g', additives: [{ code: 'E250', name: 'Dusitan sodný', risk: 'medium', note: 'Konzervant uzenin' }, { code: 'E316', name: 'Erythorban sodný', risk: 'low', note: 'Antioxidant bránící oxidaci tuku a barvy' }, { code: 'E621', name: 'Glutaman sodný', risk: 'medium', note: 'Zvýrazňovač chuti' }], source: 'local' },
+
+            // Mléčné výrobky a sýry
+            { id: 'cz_17', name: 'Tvaroh polotučný (vanička)', brand: 'Mléčné výrobky', kcal: 104, p: 11.2, c: 3.9, f: 4.5, fib: 0.0, sugar: 3.9, satFat: 2.9, salt: 0.1, nova: 1, portion: 250, portionName: '250 g (vanička)', additives: [], source: 'local' },
+            { id: 'cz_18', name: 'Tvaroh odtučněný (vanička)', brand: 'Mléčné výrobky', kcal: 68, p: 12.2, c: 4.0, f: 0.3, fib: 0.0, sugar: 4.0, satFat: 0.2, salt: 0.1, nova: 1, portion: 250, portionName: '250 g (vanička)', additives: [], source: 'local' },
+            { id: 'cz_19', name: 'Skyr bílý přírodní', brand: 'Mléčné výrobky', kcal: 62, p: 11.0, c: 4.0, f: 0.2, fib: 0.0, sugar: 4.0, satFat: 0.1, salt: 0.1, nova: 1, portion: 140, portionName: '140 g (kelímek)', additives: [], source: 'local' },
+            { id: 'cz_20', name: 'Řecký jogurt bílý 0 % tuku', brand: 'Mléčné výrobky', kcal: 57, p: 10.3, c: 3.8, f: 0.0, fib: 0.0, sugar: 3.8, satFat: 0.0, salt: 0.1, nova: 1, portion: 140, portionName: '140 g', additives: [], source: 'local' },
+            { id: 'cz_21', name: 'Jogurt bílý selský (3,5 % tuku)', brand: 'Mléčné výrobky', kcal: 66, p: 3.5, c: 4.6, f: 3.6, fib: 0.0, sugar: 4.6, satFat: 2.3, salt: 0.1, nova: 1, portion: 200, portionName: '200 g', additives: [], source: 'local' },
+            { id: 'cz_22', name: 'Ovocný jogurt slazený (jahoda)', brand: 'Mléčné výrobky', kcal: 96, p: 3.2, c: 14.8, f: 2.5, fib: 0.4, sugar: 13.2, satFat: 1.6, salt: 0.1, nova: 4, portion: 150, portionName: '150 g', additives: [{ code: 'E1442', name: 'Síťovaný adipát škrobu (modifikovaný škrob)', risk: 'medium', note: 'Zahušťovadlo typické pro průmyslově zahuštěné jogurty' }, { code: 'E120 / Karmin', name: 'Přírodní/syntetická barviva & aroma', risk: 'low', note: 'Upravuje barvu a ovocný profil' }], source: 'local' },
+            { id: 'cz_23', name: 'Sýr Eidam 30 % t.v.s.', brand: 'Sýry', kcal: 264, p: 27.5, c: 0.5, f: 16.5, fib: 0.0, sugar: 0.5, satFat: 10.8, salt: 1.5, nova: 3, portion: 30, portionName: '30 g', additives: [], source: 'local' },
+            { id: 'cz_24', name: 'Sýr Eidam 45 % t.v.s.', brand: 'Sýry', kcal: 335, p: 25.0, c: 0.5, f: 26.0, fib: 0.0, sugar: 0.5, satFat: 17.2, salt: 1.6, nova: 3, portion: 30, portionName: '30 g', additives: [], source: 'local' },
+            { id: 'cz_25', name: 'Cottage sýr bílý', brand: 'Sýry', kcal: 98, p: 12.5, c: 3.0, f: 4.0, fib: 0.0, sugar: 3.0, satFat: 2.5, salt: 0.9, nova: 3, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_26', name: 'Mozzarella light (pevný podíl)', brand: 'Sýry', kcal: 165, p: 20.5, c: 1.5, f: 8.5, fib: 0.0, sugar: 1.0, satFat: 5.2, salt: 0.7, nova: 3, portion: 125, portionName: '125 g', additives: [], source: 'local' },
+            { id: 'cz_27', name: 'Olomoucké tvarůžky', brand: 'Sýry', kcal: 127, p: 28.0, c: 1.5, f: 0.6, fib: 0.0, sugar: 0.5, satFat: 0.4, salt: 3.2, nova: 3, portion: 100, portionName: '100 g', additives: [{ code: 'Vyšší sůl', name: 'Vysoký obsah sodíku (3,2 g soli/100g)', risk: 'medium', note: 'Výrazně slaný sýr – hlídat celkový denní sodík' }], source: 'local' },
+            { id: 'cz_28', name: 'Tavený sýr trojúhelníkový', brand: 'Sýry', kcal: 230, p: 11.5, c: 3.2, f: 19.0, fib: 0.0, sugar: 2.5, satFat: 12.5, salt: 2.1, nova: 4, portion: 50, portionName: '50 g (2 ks)', additives: [{ code: 'E452 / E339', name: 'Polyfosforečnany a fosforečnany sodné', risk: 'high', note: 'Tavicí soli s vysokým obsahem fosforu; nadbytek fosfátů není vhodný pro častou konzumaci' }], source: 'local' },
+            { id: 'cz_29', name: 'Mléko polotučné 1,5 %', brand: 'Mléčné výrobky', kcal: 47, p: 3.3, c: 4.8, f: 1.5, fib: 0.0, sugar: 4.8, satFat: 1.0, salt: 0.1, nova: 1, portion: 250, portionName: '250 ml', additives: [], source: 'local' },
+            { id: 'cz_30', name: 'Máslo čerstvé (82 % tuku)', brand: 'Tuky', kcal: 742, p: 0.7, c: 0.6, f: 82.0, fib: 0.0, sugar: 0.6, satFat: 51.5, salt: 0.05, nova: 2, portion: 10, portionName: '10 g', additives: [], source: 'local' },
+
+            // Pečivo, obiloviny, přílohy a luštěniny
+            { id: 'cz_31', name: 'Rohlík bílý pšeničný', brand: 'Pečivo', kcal: 305, p: 9.2, c: 58.0, f: 3.4, fib: 2.8, sugar: 2.4, satFat: 0.8, salt: 1.4, nova: 3, portion: 43, portionName: '1 rohlík (43 g)', additives: [{ code: 'E300', name: 'Kyselina L-askorbová (zlepšující přípravek)', risk: 'none', note: 'Běžný pekařský antioxidant / vitamín C pro objem těsta' }], source: 'local' },
+            { id: 'cz_32', name: 'Chléb konzumní kmínový', brand: 'Pečivo', kcal: 244, p: 8.1, c: 48.5, f: 1.2, fib: 4.2, sugar: 1.2, satFat: 0.2, salt: 1.4, nova: 3, portion: 60, portionName: '60 g (krajíc)', additives: [], source: 'local' },
+            { id: 'cz_33', name: 'Chléb žitný celozrnný', brand: 'Pečivo', kcal: 215, p: 6.8, c: 41.0, f: 1.4, fib: 7.5, sugar: 1.5, satFat: 0.3, salt: 1.3, nova: 3, portion: 50, portionName: '50 g', additives: [], source: 'local' },
+            { id: 'cz_34', name: 'Ovesné vločky jemné', brand: 'Obiloviny', kcal: 372, p: 13.2, c: 60.5, f: 6.8, fib: 9.8, sugar: 1.1, satFat: 1.2, salt: 0.02, nova: 1, portion: 50, portionName: '50 g', additives: [], source: 'local' },
+            { id: 'cz_35', name: 'Rýže basmati (syrová)', brand: 'Přílohy', kcal: 354, p: 8.5, c: 77.5, f: 0.8, fib: 1.4, sugar: 0.2, satFat: 0.2, salt: 0.0, nova: 1, portion: 70, portionName: '70 g (v suchém stavu)', additives: [], source: 'local' },
+            { id: 'cz_36', name: 'Rýže basmati (vařená)', brand: 'Přílohy', kcal: 125, p: 3.0, c: 27.5, f: 0.3, fib: 0.5, sugar: 0.1, satFat: 0.1, salt: 0.0, nova: 1, portion: 180, portionName: '180 g', additives: [], source: 'local' },
+            { id: 'cz_37', name: 'Těstoviny semolinové (syrové)', brand: 'Přílohy', kcal: 358, p: 12.5, c: 71.0, f: 1.5, fib: 3.0, sugar: 2.5, satFat: 0.3, salt: 0.0, nova: 1, portion: 80, portionName: '80 g', additives: [], source: 'local' },
+            { id: 'cz_38', name: 'Těstoviny semolinové (vařené)', brand: 'Přílohy', kcal: 145, p: 5.0, c: 29.0, f: 0.6, fib: 1.2, sugar: 1.0, satFat: 0.1, salt: 0.4, nova: 1, portion: 200, portionName: '200 g', additives: [], source: 'local' },
+            { id: 'cz_39', name: 'Brambory vařené', brand: 'Přílohy', kcal: 78, p: 1.9, c: 16.8, f: 0.1, fib: 1.8, sugar: 0.8, satFat: 0.0, salt: 0.0, nova: 1, portion: 200, portionName: '200 g', additives: [], source: 'local' },
+            { id: 'cz_40', name: 'Batáty pečené', brand: 'Přílohy', kcal: 90, p: 2.0, c: 20.7, f: 0.1, fib: 3.3, sugar: 6.5, satFat: 0.0, salt: 0.0, nova: 1, portion: 200, portionName: '200 g', additives: [], source: 'local' },
+            { id: 'cz_41', name: 'Pohanka loupaná kroupy (syrová)', brand: 'Obiloviny', kcal: 343, p: 13.3, c: 71.5, f: 3.4, fib: 10.0, sugar: 0.8, satFat: 0.7, salt: 0.0, nova: 1, portion: 70, portionName: '70 g', additives: [], source: 'local' },
+            { id: 'cz_42', name: 'Čočka červená (syrová)', brand: 'Luštěniny', kcal: 342, p: 24.6, c: 53.0, f: 1.5, fib: 10.8, sugar: 1.8, satFat: 0.2, salt: 0.02, nova: 1, portion: 70, portionName: '70 g', additives: [], source: 'local' },
+            { id: 'cz_43', name: 'Cizrna sterilovaná (pevný podíl)', brand: 'Luštěniny', kcal: 139, p: 7.3, c: 20.5, f: 2.4, fib: 5.3, sugar: 2.0, satFat: 0.3, salt: 0.8, nova: 3, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+
+            // Ovoce a zelenina
+            { id: 'cz_44', name: 'Banán čerstvý (bez slupky)', brand: 'Ovoce', kcal: 89, p: 1.1, c: 20.2, f: 0.3, fib: 2.6, sugar: 12.2, satFat: 0.1, salt: 0.0, nova: 1, portion: 120, portionName: '120 g (1 ks)', additives: [], source: 'local' },
+            { id: 'cz_45', name: 'Jablko čerstvé', brand: 'Ovoce', kcal: 52, p: 0.3, c: 11.8, f: 0.2, fib: 2.4, sugar: 10.4, satFat: 0.0, salt: 0.0, nova: 1, portion: 150, portionName: '150 g (1 ks)', additives: [], source: 'local' },
+            { id: 'cz_46', name: 'Borůvky čerstvé', brand: 'Ovoce', kcal: 57, p: 0.7, c: 12.1, f: 0.3, fib: 2.4, sugar: 10.0, satFat: 0.0, salt: 0.0, nova: 1, portion: 100, portionName: '100 g', additives: [], source: 'local' },
+            { id: 'cz_47', name: 'Jahody čerstvé', brand: 'Ovoce', kcal: 33, p: 0.7, c: 5.7, f: 0.3, fib: 2.0, sugar: 4.9, satFat: 0.0, salt: 0.0, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_48', name: 'Avokádo (dužina)', brand: 'Ovoce', kcal: 160, p: 2.0, c: 1.8, f: 14.7, fib: 6.7, sugar: 0.7, satFat: 2.1, salt: 0.0, nova: 1, portion: 75, portionName: '75 g (1/2 ks)', additives: [], source: 'local' },
+            { id: 'cz_49', name: 'Okurka salátová', brand: 'Zelenina', kcal: 15, p: 0.7, c: 2.6, f: 0.1, fib: 0.7, sugar: 1.7, satFat: 0.0, salt: 0.0, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_50', name: 'Rajče čerstvé', brand: 'Zelenina', kcal: 18, p: 0.9, c: 2.7, f: 0.2, fib: 1.2, sugar: 2.6, satFat: 0.0, salt: 0.0, nova: 1, portion: 120, portionName: '120 g', additives: [], source: 'local' },
+            { id: 'cz_51', name: 'Paprika červená', brand: 'Zelenina', kcal: 31, p: 1.0, c: 4.2, f: 0.3, fib: 2.1, sugar: 4.2, satFat: 0.0, salt: 0.0, nova: 1, portion: 120, portionName: '120 g', additives: [], source: 'local' },
+            { id: 'cz_52', name: 'Brokolice čerstvá / vařená', brand: 'Zelenina', kcal: 34, p: 2.8, c: 4.0, f: 0.4, fib: 2.6, sugar: 1.5, satFat: 0.1, salt: 0.0, nova: 1, portion: 150, portionName: '150 g', additives: [], source: 'local' },
+            { id: 'cz_53', name: 'Mrkev čerstvá', brand: 'Zelenina', kcal: 41, p: 0.9, c: 6.8, f: 0.2, fib: 2.8, sugar: 4.7, satFat: 0.0, salt: 0.1, nova: 1, portion: 100, portionName: '100 g', additives: [], source: 'local' },
+            { id: 'cz_54', name: 'Špenát listový čerstvý', brand: 'Zelenina', kcal: 23, p: 2.9, c: 1.4, f: 0.4, fib: 2.2, sugar: 0.4, satFat: 0.1, salt: 0.1, nova: 1, portion: 100, portionName: '100 g', additives: [], source: 'local' },
+
+            // Ořechy, tuky, sladkosti a doplňky
+            { id: 'cz_55', name: 'Olivový olej extra panenský', brand: 'Tuky', kcal: 884, p: 0.0, c: 0.0, f: 100.0, fib: 0.0, sugar: 0, satFat: 14.0, salt: 0.0, nova: 2, portion: 10, portionName: '10 g (lžíce)', additives: [], source: 'local' },
+            { id: 'cz_56', name: 'Arašídové máslo 100 %', brand: 'Ořechová másla', kcal: 598, p: 25.8, c: 12.0, f: 49.2, fib: 8.5, sugar: 4.2, satFat: 8.8, salt: 0.0, nova: 1, portion: 20, portionName: '20 g', additives: [], source: 'local' },
+            { id: 'cz_57', name: 'Mandle natural', brand: 'Ořechy', kcal: 579, p: 21.2, c: 9.1, f: 49.9, fib: 12.5, sugar: 4.4, satFat: 3.8, salt: 0.0, nova: 1, portion: 25, portionName: '25 g', additives: [], source: 'local' },
+            { id: 'cz_58', name: 'Vlašské ořechy', brand: 'Ořechy', kcal: 654, p: 15.2, c: 7.0, f: 65.2, fib: 6.7, sugar: 2.6, satFat: 6.1, salt: 0.0, nova: 1, portion: 25, portionName: '25 g', additives: [], source: 'local' },
+            { id: 'cz_59', name: 'Med květový', brand: 'Sladidla', kcal: 304, p: 0.3, c: 82.0, f: 0.0, fib: 0.2, sugar: 80.5, satFat: 0.0, salt: 0.0, nova: 2, portion: 15, portionName: '15 g (lžička)', additives: [], source: 'local' },
+            { id: 'cz_60', name: 'Hořká čokoláda 70 % kakaa', brand: 'Sladkosti', kcal: 565, p: 8.5, c: 33.0, f: 42.0, fib: 10.5, sugar: 28.0, satFat: 25.5, salt: 0.02, nova: 3, portion: 20, portionName: '20 g', additives: [{ code: 'E322', name: 'Sójový/slunečnicový lecitin', risk: 'none', note: 'Běžný emulgátor zajišťující hladkou texturu čokolády' }], source: 'local' },
+            { id: 'cz_61', name: 'Mléčná čokoláda s náplní', brand: 'Sladkosti', kcal: 542, p: 6.2, c: 55.0, f: 32.5, fib: 2.1, sugar: 51.0, satFat: 18.4, salt: 0.25, nova: 4, portion: 30, portionName: '30 g', additives: [{ code: 'E322', name: 'Lecitin', risk: 'none', note: 'Emulgátor' }, { code: 'Palmový tuk & aroma', name: 'Rafinovaný palmový tuk a aromata', risk: 'medium', note: 'Vysoký obsah nasycených tuků a přidaných cukrů' }], source: 'local' },
+            { id: 'cz_62', name: 'Syrovátkový protein (WPC 80 natural)', brand: 'Sportovní výživa', kcal: 385, p: 78.0, c: 6.5, f: 5.2, fib: 0.0, sugar: 5.5, satFat: 3.1, salt: 0.4, nova: 3, portion: 30, portionName: '30 g (odměrka)', additives: [{ code: 'E322', name: 'Slunečnicový lecitin', risk: 'none', note: 'Zlepšuje rozpustnost prášku ve vodě' }], source: 'local' },
+            { id: 'cz_63', name: 'Ochucený protein se sladidly (sukralóza)', brand: 'Sportovní výživa', kcal: 372, p: 74.0, c: 8.0, f: 4.8, fib: 1.5, sugar: 2.0, satFat: 2.8, salt: 0.5, nova: 4, portion: 30, portionName: '30 g', additives: [{ code: 'E955', name: 'Sukralóza', risk: 'low', note: 'Intenzivní sladidlo; u citlivých jedinců může dráždit trávení' }, { code: 'E415', name: 'Xanthanová guma', risk: 'low', note: 'Zahušťovadlo / stabilizátor' }], source: 'local' },
+
+            // Česká jídla, polévky a nápoje
+            { id: 'cz_64', name: 'Svíčková omáčka s hovězím masem', brand: 'Česká klasika', kcal: 168, p: 9.5, c: 8.2, f: 10.8, fib: 1.1, sugar: 3.4, satFat: 5.6, salt: 1.1, nova: 3, portion: 250, portionName: '250 g', additives: [], source: 'local' },
+            { id: 'cz_65', name: 'Houskový knedlík', brand: 'Přílohy', kcal: 235, p: 7.2, c: 47.0, f: 1.6, fib: 2.1, sugar: 1.5, satFat: 0.3, salt: 1.2, nova: 3, portion: 120, portionName: '120 g (4 plátky)', additives: [], source: 'local' },
+            { id: 'cz_66', name: 'Hovězí guláš', brand: 'Česká klasika', kcal: 138, p: 11.2, c: 6.8, f: 7.4, fib: 1.2, sugar: 1.4, satFat: 3.1, salt: 1.2, nova: 3, portion: 250, portionName: '250 g', additives: [], source: 'local' },
+            { id: 'cz_67', name: 'Kuřecí řízek smažený v trojobalu', brand: 'Česká klasika', kcal: 265, p: 21.0, c: 12.5, f: 14.5, fib: 0.8, sugar: 0.9, satFat: 2.6, salt: 1.1, nova: 4, portion: 150, portionName: '150 g (1 řízek)', additives: [{ code: 'Přepálený tuk / Maillard', name: 'Produkty hlubokého smažení', risk: 'medium', note: 'Vyšší energetická hustota a oxidační produkty tuků' }], source: 'local' },
+            { id: 'cz_68', name: 'Smažený sýr Eidam', brand: 'Česká klasika', kcal: 345, p: 19.5, c: 16.0, f: 22.5, fib: 0.9, sugar: 1.1, satFat: 11.5, salt: 1.5, nova: 4, portion: 130, portionName: '130 g', additives: [{ code: 'Tuky ze smažení', name: 'Vysoký obsah nasycených tuků ze smažení', risk: 'medium', note: 'Výrazně zvyšuje kalorickou vydatnost porce' }], source: 'local' },
+            { id: 'cz_69', name: 'Tatarská omáčka kupovaná', brand: 'Omáčky', kcal: 445, p: 1.1, c: 5.8, f: 46.5, fib: 0.2, sugar: 4.5, satFat: 4.2, salt: 1.6, nova: 4, portion: 40, portionName: '40 g', additives: [{ code: 'E202', name: 'Sorban draselný', risk: 'low', note: 'Konzervant proti plísním a kvasinkám' }, { code: 'E412 / E415', name: 'Guarová a xanthanová guma', risk: 'low', note: 'Stabilizátory emulze' }, { code: 'E385', name: 'Kalcium-dinatrium EDTA', risk: 'medium', note: 'Sekvestrant vážící kovy pro prodloužení trvanlivosti' }], source: 'local' },
+            { id: 'cz_70', name: 'Bramborový salát s majonézou', brand: 'Česká klasika', kcal: 162, p: 2.4, c: 13.5, f: 10.8, fib: 1.8, sugar: 2.2, satFat: 1.9, salt: 1.2, nova: 3, portion: 200, portionName: '200 g', additives: [], source: 'local' },
+            { id: 'cz_71', name: 'Kuřecí vývar domácí s nudlemi', brand: 'Polévky', kcal: 36, p: 2.2, c: 3.8, f: 1.2, fib: 0.3, sugar: 0.5, satFat: 0.4, salt: 0.8, nova: 1, portion: 300, portionName: '300 ml (talíř)', additives: [], source: 'local' },
+            { id: 'cz_72', name: 'Buclón / instantní polévka v sáčku', brand: 'Polévky', kcal: 74, p: 1.8, c: 9.2, f: 3.1, fib: 0.5, sugar: 1.2, satFat: 1.6, salt: 2.9, nova: 4, portion: 250, portionName: '250 ml', additives: [{ code: 'E621', name: 'Glutaman sodný', risk: 'medium', note: 'Zvýrazňovač chuti' }, { code: 'E631 / E627', name: 'Inosinan a guanylan sodný', risk: 'medium', note: 'Nukleotidové zvýrazňovače chuti (nevhodné při dně)' }, { code: 'Vysoký sodík', name: 'Vysoký obsah soli v porci', risk: 'medium', note: 'Zatěžuje krevní tlak' }], source: 'local' },
+            { id: 'cz_73', name: 'Slazený kolový nápoj', brand: 'Nápoje', kcal: 42, p: 0.0, c: 10.6, f: 0.0, fib: 0.0, sugar: 10.6, satFat: 0.0, salt: 0.0, nova: 4, portion: 250, portionName: '250 ml', additives: [{ code: 'E150d', name: 'Siřičitanový amoniakový karamel', risk: 'medium', note: 'Tmavé barvivo; u některých sloučenin vznikajících při výrobě se sleduje bezpečnost' }, { code: 'E338', name: 'Kyselina fosforečná', risk: 'medium', note: 'Okyselující látka; oslabuje zubní sklovinu a ovlivňuje minerální bilanci' }], source: 'local' },
+            { id: 'cz_74', name: 'Káva Cappuccino s mlékem', brand: 'Nápoje', kcal: 42, p: 2.1, c: 3.1, f: 2.3, fib: 0.0, sugar: 3.1, satFat: 1.5, salt: 0.07, nova: 1, portion: 180, portionName: '180 ml', additives: [], source: 'local' },
+            { id: 'cz_75', name: 'Káva Espresso bez cukru', brand: 'Nápoje', kcal: 2, p: 0.1, c: 0.3, f: 0.0, fib: 0.0, sugar: 0, satFat: 0.0, salt: 0.0, nova: 1, portion: 35, portionName: '35 ml', additives: [], source: 'local' },
+            { id: 'cz_76', name: 'Zelený čaj neslazený', brand: 'Nápoje', kcal: 1, p: 0.0, c: 0.2, f: 0.0, fib: 0.0, sugar: 0, satFat: 0.0, salt: 0.0, nova: 1, portion: 250, portionName: '250 ml', additives: [], source: 'local' },
+            { id: 'cz_77', name: 'Kefírové mléko polotučné', brand: 'Mléčné výrobky', kcal: 48, p: 3.4, c: 4.5, f: 1.6, fib: 0.0, sugar: 4.5, satFat: 1.0, salt: 0.1, nova: 1, portion: 250, portionName: '250 ml', additives: [], source: 'local' },
+            { id: 'cz_78', name: 'Žervé přírodní smetanové', brand: 'Sýry', kcal: 225, p: 8.5, c: 3.2, f: 19.8, fib: 0.0, sugar: 3.2, satFat: 12.6, salt: 0.9, nova: 3, portion: 70, portionName: '70 g', additives: [], source: 'local' },
+            { id: 'cz_79', name: 'Lněné semínko mleté', brand: 'Semínka', kcal: 534, p: 18.3, c: 28.9, f: 42.2, fib: 27.3, sugar: 1.6, satFat: 3.7, salt: 0.03, nova: 1, portion: 15, portionName: '15 g (lžíce)', additives: [], source: 'local' },
+            { id: 'cz_80', name: 'Chia semínka', brand: 'Semínka', kcal: 486, p: 16.5, c: 42.1, f: 30.7, fib: 34.4, sugar: 0.0, satFat: 3.3, salt: 0.02, nova: 1, portion: 15, portionName: '15 g', additives: [], source: 'local' },
+            { id: 'cz_81', name: 'Tofu bílé natural', brand: 'Rostlinné bílkoviny', kcal: 120, p: 13.5, c: 1.5, f: 6.5, fib: 0.8, sugar: 0.5, satFat: 1.0, salt: 0.05, nova: 1, portion: 180, portionName: '180 g', additives: [{ code: 'E511 / E509', name: 'Chlorid hořečnatý / vápenatý (koagulant)', risk: 'none', note: 'Tradiční srážedlo sójového mléka; obohacuje o vápník a hořčík' }], source: 'local' },
+            { id: 'cz_82', name: 'Tempeh natural', brand: 'Rostlinné bílkoviny', kcal: 193, p: 20.3, c: 7.6, f: 10.8, fib: 4.5, sugar: 0.5, satFat: 2.2, salt: 0.05, nova: 3, portion: 120, portionName: '120 g', additives: [], source: 'local' }
+        ];
+
+        // Slovník známých E-kódů pro analýzu Open Food Facts a vlastních potravin
+        const KNOWN_ADDITIVES_DB = {
+            'E250': { name: 'Dusitan sodný', risk: 'medium', note: 'Konzervant uzenin; při vysokých teplotách může vznikat karcinogenní nitrosamin.' },
+            'E251': { name: 'Dusičnan sodný', risk: 'medium', note: 'Přeměňuje se na dusitan; sleduje se při dlouhodobém příjmu.' },
+            'E252': { name: 'Dusičnan draselný', risk: 'medium', note: 'Konzervant masných výrobků a některých sýrů.' },
+            'E621': { name: 'Glutaman sodný', risk: 'medium', note: 'Zvýrazňovač chuti; může způsobovat bolesti hlavy nebo nežádoucí reakce u citlivých osob.' },
+            'E627': { name: 'Guanylan disodný', risk: 'medium', note: 'Zvýrazňovač chuti; nevhodný při zvýšené hladině kyseliny močové.' },
+            'E631': { name: 'Inosinan disodný', risk: 'medium', note: 'Zvýrazňovač chuti; zvyšuje purinovou zátěž.' },
+            'E450': { name: 'Difosforečnany', risk: 'medium', note: 'Fosfátová aditiva; nadbytek fosforu narušuje rovnováhu vápníku.' },
+            'E451': { name: 'Trifosforečnany', risk: 'medium', note: 'Fosfátový stabilizátor/pojivo.' },
+            'E452': { name: 'Polyfosforečnany', risk: 'high', note: 'Tavicí fosfáty s výraznou fosforovou zátěží.' },
+            'E338': { name: 'Kyselina fosforečná', risk: 'medium', note: 'Okyselující látka; demineralizuje zubní sklovinu a zatěžuje minerální rovnováhu.' },
+            'E150D': { name: 'Siřičitanový amoniakový karamel', risk: 'medium', note: 'Barvivo; u některých vedlejších produktů (4-MEI) se doporučuje opatrnost.' },
+            'E951': { name: 'Aspartam', risk: 'low', note: 'Umělé sladidlo; zdroj fenylalaninu (nevhodné při fenylketonurii).' },
+            'E950': { name: 'Acesulfam K', risk: 'low', note: 'Syntetické náhradní sladidlo.' },
+            'E955': { name: 'Sukralóza', risk: 'low', note: 'Chlorované sladidlo; u části lidí zhoršuje trávicí komfort.' },
+            'E202': { name: 'Sorban draselný', risk: 'low', note: 'Konzervant proti plísním a kvasinkám.' },
+            'E211': { name: 'Benzoan sodný', risk: 'medium', note: 'Konzervant; v kombinaci s kyselinou askorbovou může za určitých podmínek tvořit benzen.' },
+            'E1442': { name: 'Modifikovaný škrob (E1442)', risk: 'medium', note: 'Chemicky/fyzikálně upravený zahušťující škrob.' },
+            'E322': { name: 'Lecitiny', risk: 'none', note: 'Běžný emulgátor rostlinného původu.' },
+            'E415': { name: 'Xanthanová guma', risk: 'low', note: 'Biosyntetický polysacharid – zahušťovadlo.' }
+        };
+
+        // ----------------------------------------------------------
+        // 2. HLUBOKÉ 5KRITÉRIOVÉ HODNOCENÍ POTRAVIN (1.0 – 10.0)
+        // Kritéria:
+        //  1) Nutriční hustota & makroživiny
+        //  2) Kalorická sytivost & energetická bilance
+        //  3) Přidané cukry, sůl & nasycené tuky
+        //  4) Míra zpracování (NOVA)
+        //  5) Chemické a přídatné látky
+        // ----------------------------------------------------------
+        function normalizeAdditives(food) {
+            if (Array.isArray(food.additives) && food.additives.length > 0) {
+                return food.additives;
+            }
+            if (typeof food.rawAdditivesText === 'string' && food.rawAdditivesText.trim()) {
+                return food.rawAdditivesText.split(',').map(part => {
+                    const clean = part.trim();
+                    const upper = clean.toUpperCase();
+                    const matchedKey = Object.keys(KNOWN_ADDITIVES_DB).find(k => upper.includes(k));
+                    if (matchedKey) {
+                        return { code: matchedKey, ...KNOWN_ADDITIVES_DB[matchedKey] };
+                    }
+                    return {
+                        code: clean,
+                        name: clean,
+                        risk: 'low',
+                        note: 'Uvedená přídatná nebo chemická látka ve složení'
+                    };
+                }).filter(x => x.code);
+            }
+            return [];
+        }
+
+        function evaluateFoodComprehensive(food) {
+            const kcal = Math.max(0, Number(food.kcal) || 0);
+            const p = Math.max(0, Number(food.p) || 0);
+            const c = Math.max(0, Number(food.c) || 0);
+            const f = Math.max(0, Number(food.f) || 0);
+            const fib = Math.max(0, Number(food.fib) || 0);
+            const sugar = food.sugar !== undefined && food.sugar !== null ? Number(food.sugar) : null;
+            const satFat = food.satFat !== undefined && food.satFat !== null ? Number(food.satFat) : null;
+            const salt = food.salt !== undefined && food.salt !== null ? Number(food.salt) : null;
+            const nova = Number(food.nova) || (food.source === 'local' ? 1 : 3);
+            const additives = normalizeAdditives(food);
+
+            // --- KRITÉRIUM 1: Nutriční hustota & makroživiny (0 - 10) ---
+            let s1 = 5.5;
+            const pCalShare = kcal > 0 ? (p * 4) / kcal : 0;
+            if (p >= 18 || pCalShare >= 0.35) s1 += 2.2;
+            else if (p >= 9 || pCalShare >= 0.18) s1 += 1.2;
+            else if (p < 3 && kcal > 180) s1 -= 1.2;
+
+            if (fib >= 7) s1 += 2.0;
+            else if (fib >= 3) s1 += 1.1;
+            else if (fib >= 1.5) s1 += 0.4;
+
+            // Bonus pro kvalitní zdroje omega-3 / nenasycených tuků
+            const nameLower = (food.name || '').toLowerCase();
+            if (nameLower.includes('losos') || nameLower.includes('avokádo') || nameLower.includes('ořech') || nameLower.includes('mandle') || nameLower.includes('lněné') || nameLower.includes('chia') || nameLower.includes('olivový')) {
+                s1 += 0.9;
+            }
+            s1 = clampScore(s1);
+
+            const c1Text = s1 >= 7.5
+                ? `Silný nutriční profil: ${p} g bílkovin a ${fib} g vlákniny na 100 g podporují regeneraci i mikrobiom.`
+                : s1 >= 5.0
+                ? `Střední nutriční hodnota (${p} g bílkovin, ${fib} g vlákniny / 100 g) – vhodné doplnit dalšími surovinami.`
+                : `Nízká nutriční hustota vůči energii (${p} g bílkovin, ${fib} g vlákniny / 100 g).`;
+
+            // --- KRITÉRIUM 2: Kalorická sytivost & energetická bilance (0 - 10) ---
+            let s2 = 6.0;
+            if (kcal <= 75) s2 += 2.5;
+            else if (kcal <= 150) s2 += 1.5;
+            else if (kcal <= 260) s2 += 0.3;
+            else if (kcal <= 420) s2 -= 1.2;
+            else s2 -= 2.6;
+
+            // Vláknina a bílkoviny zvyšují sytivost na kalorii
+            if (fib >= 5 || p >= 16) s2 += 1.0;
+            s2 = clampScore(s2);
+
+            const c2Text = kcal <= 130
+                ? `Nízká energetická hustota (${kcal} kcal/100 g) – dobrý objem a sytost bez prudkého navýšení kalorií.`
+                : kcal <= 280
+                ? `Střední energetická hustota (${kcal} kcal/100 g) – vyžaduje hlídání velikosti porce.`
+                : `Vysoká energetická hustota (${kcal} kcal/100 g) – i malá porce rychle zaplní denní kalorický rozpočet.`;
+
+            // --- KRITÉRIUM 3: Přidané cukry, sůl & nasycené tuky (0 - 10) ---
+            let s3 = 8.2;
+            const estSugar = sugar !== null ? sugar : (fib < 1.5 && c > 25 ? c * 0.45 : c * 0.15);
+            const estSat = satFat !== null ? satFat : f * 0.35;
+            const estSalt = salt !== null ? salt : 0.2;
+
+            if (estSugar > 25) s3 -= 2.8;
+            else if (estSugar > 12) s3 -= 1.4;
+            else if (estSugar > 6 && nova >= 3) s3 -= 0.6;
+
+            if (estSat > 12) s3 -= 2.2;
+            else if (estSat > 6) s3 -= 1.0;
+
+            if (estSalt > 2.5) s3 -= 2.0;
+            else if (estSalt > 1.5) s3 -= 0.9;
+
+            s3 = clampScore(s3);
+
+            const c3Text = s3 >= 7.5
+                ? `Příznivý profil cukrů, nasycených tuků a soli (${estSat.toFixed(1)} g nasyc. tuků, ${estSalt.toFixed(1)} g soli / 100 g).`
+                : `Vyšší zátěž cukry, nasycenými mastnými kyselinami (${estSat.toFixed(1)} g/100 g) nebo solí (${estSalt.toFixed(1)} g/100 g).`;
+
+            // --- KRITÉRIUM 4: Míra zpracování (NOVA) (0 - 10) ---
+            let s4 = 7.0;
+            if (nova === 1) s4 = 9.5;
+            else if (nova === 2) s4 = 7.4;
+            else if (nova === 3) s4 = 5.4;
+            else s4 = 2.6;
+            s4 = clampScore(s4);
+
+            const novaLabels = {
+                1: 'Minimálně zpracovaná / základní surovina (NOVA 1).',
+                2: 'Kulinářská surovina / tuk či sladidlo (NOVA 2).',
+                3: 'Zpracovaná potravina (NOVA 3).',
+                4: 'Vysoce průmyslově zpracovaná potravina (NOVA 4).'
+            };
+            const c4Text = novaLabels[nova] || novaLabels[3];
+
+            // --- KRITÉRIUM 5: Chemické a přídatné látky (0 - 10) ---
+            let s5 = 9.6;
+            let highRiskCount = 0;
+            let medRiskCount = 0;
+            let lowRiskCount = 0;
+
+            additives.forEach(ad => {
+                if (ad.risk === 'high') {
+                    s5 -= 3.2;
+                    highRiskCount++;
+                } else if (ad.risk === 'medium') {
+                    s5 -= 1.8;
+                    medRiskCount++;
+                } else if (ad.risk === 'low') {
+                    s5 -= 0.6;
+                    lowRiskCount++;
+                }
+            });
+
+            if (nova >= 4 && additives.length === 0) {
+                s5 -= 1.2;
+            }
+            s5 = clampScore(s5);
+
+            let c5Text = 'Bez rizikových chemických aditiv a konzervantů.';
+            if (highRiskCount > 0 || medRiskCount > 0) {
+                c5Text = `Obsahuje ${highRiskCount + medRiskCount} problematičtější látku/látky (dusitany, fosfáty, glutamany či barviva), což snižuje bodové hodnocení.`;
+            } else if (lowRiskCount > 0) {
+                c5Text = `Obsahuje pouze běžná technologická aditiva nižšího rizika (${lowRiskCount}).`;
+            }
+
+            // Vážený celkový výsledek 1.0 - 10.0
+            const weighted = (s1 * 0.24) + (s2 * 0.16) + (s3 * 0.22) + (s4 * 0.18) + (s5 * 0.20);
+            const totalScore = clampScore(weighted);
+
+            // Stručné shrnutí "Proč má toto hodnocení"
+            const reasons = [];
+            if (totalScore >= 8.0) {
+                reasons.push('vysokou nutriční hodnotu');
+                if (additives.length === 0 || (highRiskCount === 0 && medRiskCount === 0)) reasons.push('čisté složení bez rizikových chemických látek');
+                if (kcal <= 160) reasons.push('příznivý poměr energie a sytosti');
+            } else if (totalScore >= 5.5) {
+                reasons.push('střední nutriční bilanci');
+                if (highRiskCount + medRiskCount > 0) reasons.push('přítomnost některých přídatných látek');
+                if (kcal > 250) reasons.push('vyšší kalorickou hustotu');
+            } else {
+                reasons.push('nižší nutriční hustotu vůči energii');
+                if (highRiskCount + medRiskCount > 0) reasons.push('nevhodné chemické/přídatné látky');
+                if (estSat > 10 || estSugar > 20 || estSalt > 2.2) reasons.push('vyšší obsah rizikových živin (tuky, cukry nebo sůl)');
+            }
+
+            const whySummary = `Skóre ${totalScore.toFixed(1)}/10 získala potravina zejména pro ${reasons.join(', ')}.`;
+
+            let verdict = 'Vyvážená volba';
+            let badgeClass = 'bg-sage/15 text-sage border-sage/30';
+            if (totalScore >= 8.0) {
+                verdict = 'Výborná volba';
+                badgeClass = 'bg-sage/15 text-sage border-sage/30';
+            } else if (totalScore >= 5.5) {
+                verdict = 'S rozvahou';
+                badgeClass = 'bg-ochre/15 text-ochre border-ochre/30';
+            } else {
+                verdict = 'Spíše výjimečně';
+                badgeClass = 'bg-crimson/15 text-crimson border-crimson/30';
+            }
+
+            return {
+                score: totalScore,
+                scoreFormatted: totalScore.toFixed(1),
+                verdict,
+                badgeClass,
+                whySummary,
+                additives,
+                criteria: [
+                    { name: '1. Nutriční hustota', score: s1.toFixed(1), desc: c1Text },
+                    { name: '2. Sytost a energie', score: s2.toFixed(1), desc: c2Text },
+                    { name: '3. Cukry, tuky a sůl', score: s3.toFixed(1), desc: c3Text },
+                    { name: '4. Míra zpracování', score: s4.toFixed(1), desc: c4Text },
+                    { name: '5. Chemické látky', score: s5.toFixed(1), desc: c5Text }
+                ]
+            };
+        }
+
+        function clampScore(val) {
+            return Math.min(10.0, Math.max(1.0, +Number(val).toFixed(1)));
+        }
+
+        // ----------------------------------------------------------
+        // 3. HODNOCENÍ JEDNOTLIVÝCH JÍDEL A CELÉHO DNE
+        // ----------------------------------------------------------
+        function evaluateMealSection(items, mealKey) {
+            if (!items || items.length === 0) {
+                return {
+                    hasItems: false,
+                    scoreFormatted: '—',
+                    verdict: 'Bez zápisu',
+                    badgeClass: 'bg-paper text-muted border hairline',
+                    summary: 'Zatím zde nejsou zapsány žádné potraviny.'
+                };
+            }
+
+            const totalKcal = items.reduce((s, i) => s + i.kcal, 0);
+            const totalP = items.reduce((s, i) => s + i.p, 0);
+            const totalC = items.reduce((s, i) => s + i.c, 0);
+            const totalF = items.reduce((s, i) => s + i.f, 0);
+            const totalFib = items.reduce((s, i) => s + (i.fib || 0), 0);
+
+            // Průměrné skóre zapsaných potravin
+            const avgItemScore = items.reduce((s, i) => s + (parseFloat(i.aiScore) || 7.0), 0) / items.length;
+
+            // Bonus/postih za bílkoviny a vlákninu v rámci jídla
+            let mealAdjust = 0;
+            const feedbackParts = [];
+
+            if (totalP >= 18) {
+                mealAdjust += 0.5;
+                feedbackParts.push(`solidní bílkoviny (${Math.round(totalP)} g)`);
+            } else if (totalKcal > 250 && totalP < 10) {
+                mealAdjust -= 0.9;
+                feedbackParts.push(`nízký podíl bílkovin (${Math.round(totalP)} g)`);
+            }
+
+            if (totalFib >= 4) {
+                mealAdjust += 0.4;
+                feedbackParts.push(`dobrá vláknina (${totalFib.toFixed(1)} g)`);
+            } else if (totalKcal > 300 && totalFib < 1.5) {
+                mealAdjust -= 0.5;
+                feedbackParts.push('málo vlákniny');
+            }
+
+            if (totalKcal > 850) {
+                mealAdjust -= 0.7;
+                feedbackParts.push(`vysoká kalorická nálož (${Math.round(totalKcal)} kcal)`);
+            }
+
+            const finalScore = clampScore(avgItemScore + mealAdjust);
+            let badgeClass = 'bg-sage/15 text-sage border-sage/30';
+            let verdict = 'Vyvážené';
+            if (finalScore < 5.5) {
+                badgeClass = 'bg-crimson/15 text-crimson border-crimson/30';
+                verdict = 'Ke zlepšení';
+            } else if (finalScore < 7.8) {
+                badgeClass = 'bg-ochre/15 text-ochre border-ochre/30';
+                verdict = 'Průměrné';
+            }
+
+            const summary = feedbackParts.length > 0
+                ? `${Math.round(totalKcal)} kcal · B ${Math.round(totalP)}g / S ${Math.round(totalC)}g / T ${Math.round(totalF)}g — ${feedbackParts.join(', ')}.`
+                : `${Math.round(totalKcal)} kcal · B ${Math.round(totalP)}g / S ${Math.round(totalC)}g / T ${Math.round(totalF)}g.`;
+
+            return {
+                hasItems: true,
+                scoreFormatted: finalScore.toFixed(1),
+                verdict,
+                badgeClass,
+                summary
+            };
+        }
+
+        function evaluateOverallDay(dayData, profile) {
+            const mealKeys = ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner'];
+            const allItems = mealKeys.flatMap(k => dayData[k] || []);
+
+            if (allItems.length === 0) {
+                return {
+                    hasData: false,
+                    scoreFormatted: '—',
+                    verdict: 'Deník je prázdný',
+                    badgeClass: 'bg-paper text-muted border hairline',
+                    summary: 'Zapište první jídlo dne a systém vyhodnotí kalorickou shodu s vaším cílem, makroživiny, vlákninu i zastoupení chemických látek.',
+                    pills: []
+                };
+            }
+
+            const sumKcal = allItems.reduce((s, i) => s + i.kcal, 0);
+            const sumP = allItems.reduce((s, i) => s + i.p, 0);
+            const sumC = allItems.reduce((s, i) => s + i.c, 0);
+            const sumF = allItems.reduce((s, i) => s + i.f, 0);
+            const sumFib = allItems.reduce((s, i) => s + (i.fib || 0), 0);
+            const burned = (dayData.activities || []).reduce((s, a) => s + a.kcal, 0);
+            const targetKcal = profile.kcalGoal + burned;
+
+            // 1. Kalorická shoda
+            const ratioKcal = sumKcal / (targetKcal || 1);
+            let sCal = 8.5;
+            let calNote = 'Kalorie odpovídají cíli';
+            if (ratioKcal < 0.45) {
+                sCal = 6.2;
+                calNote = 'Zatím nízký denní příjem';
+            } else if (ratioKcal >= 0.85 && ratioKcal <= 1.1) {
+                sCal = 9.5;
+                calNote = 'Přesně v cílovém pásmu';
+            } else if (ratioKcal > 1.2) {
+                sCal = 4.5;
+                calNote = 'Výrazné překročení limitu';
+            } else if (ratioKcal > 1.1) {
+                sCal = 6.8;
+                calNote = 'Mírně nad limitem';
+            }
+
+            // 2. Plnění bílkovin a vlákniny
+            const pRatio = sumP / (profile.pGoal || 1);
+            const fibRatio = sumFib / (profile.fibGoal || 30);
+            let sMacro = 7.0;
+            if (pRatio >= 0.8 && fibRatio >= 0.7) sMacro = 9.2;
+            else if (pRatio >= 0.55 || fibRatio >= 0.5) sMacro = 7.3;
+            else sMacro = 5.2;
+
+            // 3. Kvalita položek a chemické látky
+            const avgFoodScore = allItems.reduce((s, i) => s + (parseFloat(i.aiScore) || 7.0), 0) / allItems.length;
+            const highChemItems = allItems.filter(i => (parseFloat(i.aiScore) || 7.0) < 5.5).length;
+
+            let sQuality = clampScore(avgFoodScore - (highChemItems * 0.4));
+            const chemNote = highChemItems === 0
+                ? 'Bez položek s výraznou chemickou zátěží'
+                : `${highChemItems} položka/položky s horším hodnocením`;
+
+            // 4. Rozložení jídel během dne
+            const activeMealsCount = mealKeys.filter(k => (dayData[k] || []).length > 0).length;
+            const sDist = activeMealsCount >= 3 ? 8.8 : activeMealsCount === 2 ? 7.2 : 6.0;
+
+            const dayScore = clampScore((sCal * 0.30) + (sMacro * 0.25) + (sQuality * 0.30) + (sDist * 0.15));
+
+            let verdict = 'Vyvážený jídelníček';
+            let badgeClass = 'bg-sage/15 text-sage border-sage/30';
+            if (dayScore < 5.5) {
+                verdict = 'Vyžaduje úpravu';
+                badgeClass = 'bg-crimson/15 text-crimson border-crimson/30';
+            } else if (dayScore < 7.8) {
+                verdict = 'Solidní základ';
+                badgeClass = 'bg-ochre/15 text-ochre border-ochre/30';
+            }
+
+            const recommendations = [];
+            if (sumP < profile.pGoal * 0.75) recommendations.push(`doplňte bílkoviny (chybí cca ${Math.max(0, Math.round(profile.pGoal - sumP))} g)`);
+            if (sumFib < profile.fibGoal * 0.65) recommendations.push(`přidejte zeleninu, luštěniny nebo celozrnné přílohy kvůli vláknině`);
+            if (highChemItems > 0) recommendations.push(`omezujte silně zpracované potraviny s aditivy`);
+            if (recommendations.length === 0) recommendations.push('udržujte nastavený rytmus i zbytek dne');
+
+            return {
+                hasData: true,
+                scoreFormatted: dayScore.toFixed(1),
+                verdict,
+                badgeClass,
+                summary: `Celkové hodnocení dne je ${dayScore.toFixed(1)}/10. Doporučení: ${recommendations.join(', ')}.`,
+                pills: [
+                    { label: 'Energie', value: `${Math.round(sumKcal)} / ${targetKcal} kcal`, ok: sCal >= 7.0 },
+                    { label: 'Bílkoviny', value: `${Math.round(sumP)} / ${profile.pGoal} g`, ok: pRatio >= 0.7 },
+                    { label: 'Vláknina', value: `${sumFib.toFixed(1)} / ${profile.fibGoal} g`, ok: fibRatio >= 0.6 },
+                    { label: 'Kvalita & aditiva', value: chemNote, ok: highChemItems === 0 }
+                ]
+            };
+        }
+
+        // ----------------------------------------------------------
+        // 4. PERSONALIZOVANÉ DOPORUČENÍ POTRAVIN PODLE PROFILU
+        // ----------------------------------------------------------
+        function getPersonalizedFoodRecommendations(profile, dayData) {
+            const mealKeys = ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner'];
+            const allItems = mealKeys.flatMap(k => dayData[k] || []);
+            const eatenKcal = allItems.reduce((s, i) => s + i.kcal, 0);
+            const eatenP = allItems.reduce((s, i) => s + i.p, 0);
+            const remainingKcal = profile.kcalGoal - eatenKcal;
+            const remainingP = Math.max(0, profile.pGoal - eatenP);
+
+            const name = profile.name && profile.name.trim() ? profile.name.trim() : 'uživateli';
+            const bmi = (profile.weight / Math.pow(profile.height / 100, 2)).toFixed(1);
+
+            let pool = [];
+            let goalExplanation = '';
+
+            if (profile.goalType === 'lose') {
+                const diffKg = (profile.weight - profile.targetWeight).toFixed(1);
+                goalExplanation = `Pro cíl hubnutí (${profile.weight} kg → ${profile.targetWeight} kg, rozdíl ${diffKg > 0 ? '-' + diffKg : diffKg} kg, výška ${profile.height} cm, BMI ${bmi}) upřednostňujeme potraviny s vysokým podílem bílkovin, vlákniny a nízkou energetickou hustotou bez zbytečných aditiv.`;
+                pool = CZECH_FOOD_DB.filter(f => {
+                    const ev = evaluateFoodComprehensive(f);
+                    return ev.score >= 8.0 && f.kcal <= 175 && (f.p >= 10 || f.fib >= 2.2 || f.kcal <= 60);
+                });
+            } else if (profile.goalType === 'gain') {
+                const diffKg = (profile.targetWeight - profile.weight).toFixed(1);
+                goalExplanation = `Pro cíl nabírání (${profile.weight} kg → ${profile.targetWeight} kg, výška ${profile.height} cm, BMI ${bmi}) vybíráme kvalitní zdroje bílkovin a vydatné komplexní sacharidy či zdravé tuky se silným skóre a čistým složením.`;
+                pool = CZECH_FOOD_DB.filter(f => {
+                    const ev = evaluateFoodComprehensive(f);
+                    return ev.score >= 7.2 && (f.p >= 12 || f.kcal >= 250 || f.fib >= 5);
+                });
+            } else {
+                goalExplanation = `Pro udržování váhy (${profile.weight} kg, cíl ${profile.targetWeight} kg, výška ${profile.height} cm, BMI ${bmi}) doporučujeme pestré, nutričně hodnotné potraviny s nízkou chemickou zátěží.`;
+                pool = CZECH_FOOD_DB.filter(f => evaluateFoodComprehensive(f).score >= 8.0);
+            }
+
+            // Pokud zbývá hodně bílkovin, preferuj potraviny bohaté na bílkoviny
+            const sorted = [...pool].sort((a, b) => {
+                const scoreA = evaluateFoodComprehensive(a).score + (remainingP > 30 ? a.p * 0.05 : 0);
+                const scoreB = evaluateFoodComprehensive(b).score + (remainingP > 30 ? b.p * 0.05 : 0);
+                return scoreB - scoreA;
+            });
+
+            const topPicks = sorted.slice(0, 4);
+
+            return {
+                title: `Doporučení pro: ${name}`,
+                goalExplanation,
+                remainingKcal: Math.round(remainingKcal),
+                remainingP: Math.round(remainingP),
+                picks: topPicks.map(item => {
+                    const ev = evaluateFoodComprehensive(item);
+                    let reason = `Skóre ${ev.scoreFormatted}/10, ${item.p} g bílkovin a ${item.kcal} kcal/100 g.`;
+                    if (profile.goalType === 'lose' && item.kcal <= 120) {
+                        reason = `Nízká kalorická hustota (${item.kcal} kcal/100 g) a vysoká sytost pro hubnutí.`;
+                    } else if (profile.goalType === 'gain' && item.kcal >= 300) {
+                        reason = `Vydatný zdroj energie (${item.kcal} kcal/100 g) a živin pro růst.`;
+                    } else if (item.p >= 18) {
+                        reason = `Vysoký obsah bílkovin (${item.p} g/100 g) na podporu svalové hmoty.`;
+                    }
+                    return { item, ev, reason };
+                })
+            };
+        }
+
+        // ----------------------------------------------------------
+        // 5. STAV APLIKACE (ČISTÝ START BEZ JÍDEL A AKTIVIT)
+        // ----------------------------------------------------------
+        const STORAGE_KEY = 'nutripulse_editorial_v1';
+
+        const DEFAULT_PROFILE = {
+            name: 'Host',
+            sex: 'male',
+            age: 30,
+            height: 180,
+            weight: 82.0,
+            targetWeight: 76.0,
+            activity: 1.55,
+            goalType: 'lose',
+            kcalGoal: 2250,
+            pGoal: 164,
+            cGoal: 240,
+            fGoal: 70,
+            fibGoal: 30,
+            waterGoal: 2.71
+        };
+
+        let appState = {
+            currentDate: getTodayStr(),
+            profile: { ...DEFAULT_PROFILE },
+            days: {},
+            customFoods: [],
+            weightLog: []
+        };
+
+        let selectedFoodForModal = null;
+        let currentDbFilter = 'all';
+        let apiSearchResults = [];
+        let searchDebounceTimer = null;
+        let caloriesChartInstance = null;
+        let macrosChartInstance = null;
+        let weightChartInstance = null;
+
+        function getTodayStr() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = {
+                        ...appState,
+                        ...parsed,
+                        profile: { ...DEFAULT_PROFILE, ...(parsed.profile || {}) },
+                        days: parsed.days || {},
+                        customFoods: parsed.customFoods || [],
+                        weightLog: parsed.weightLog || []
+                    };
+                } else {
+                    saveAppState();
+                }
+            } catch (err) {
+                console.error('Chyba při načítání stavu:', err);
+            }
+            appState.currentDate = getTodayStr();
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.error('Chyba při ukládání stavu:', err);
+            }
+        }
+
+        function ensureDayExists(dateStr) {
+            if (!appState.days[dateStr]) {
+                appState.days[dateStr] = {
+                    breakfast: [],
+                    snack1: [],
+                    lunch: [],
+                    snack2: [],
+                    dinner: [],
+                    activities: [],
+                    water: 0
+                };
+            }
+            return appState.days[dateStr];
+        }
+
+        // ----------------------------------------------------------
+        // 6. NAVIGACE MEZI 4 SEKCMI
+        // ----------------------------------------------------------
+        function switchTab(tabName) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`view-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.nav === tabName) {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-ink text-paper';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-muted hover:bg-paper hover:text-ink';
+                }
+            });
+
+            document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+                if (btn.dataset.nav === tabName) {
+                    btn.classList.add('text-terracotta', 'font-bold');
+                    btn.classList.remove('text-muted');
+                } else {
+                    btn.classList.remove('text-terracotta', 'font-bold');
+                    btn.classList.add('text-muted');
+                }
+            });
+
+            if (tabName === 'diary') renderDiary();
+            if (tabName === 'database') renderDatabaseResults();
+            if (tabName === 'stats') renderCharts();
+            if (tabName === 'profile') populateProfileForm();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ----------------------------------------------------------
+        // 7. VYKRESLENÍ DENÍKU, HODNOCENÍ A DOPORUČENÍ
+        // ----------------------------------------------------------
+        function changeDate(delta) {
+            const d = new Date(appState.currentDate);
+            d.setDate(d.getDate() + delta);
+            appState.currentDate = d.toISOString().split('T')[0];
+            renderDiary();
+        }
+
+        function setToday() {
+            appState.currentDate = getTodayStr();
+            renderDiary();
+        }
+
+        function setDateFromInput(val) {
+            if (val) {
+                appState.currentDate = val;
+                renderDiary();
+            }
+        }
+
+        function formatDateCzech(dateStr) {
+            const today = getTodayStr();
+            const y = new Date(); y.setDate(y.getDate() - 1);
+            const t = new Date(); t.setDate(t.getDate() + 1);
+            if (dateStr === today) return 'Dnes';
+            if (dateStr === y.toISOString().split('T')[0]) return 'Včera';
+            if (dateStr === t.toISOString().split('T')[0]) return 'Zítra';
+            const parts = dateStr.split('-');
+            return `${parts[2]}. ${parts[1]}. ${parts[0]}`;
+        }
+
+        function renderDiary() {
+            const dayData = ensureDayExists(appState.currentDate);
+            const prof = appState.profile;
+
+            document.getElementById('current-date-label').textContent = formatDateCzech(appState.currentDate);
+            document.getElementById('date-picker').value = appState.currentDate;
+
+            // Aktualizace podpisu profilu v sidebaru
+            document.getElementById('sidebar-user-name').textContent = prof.name || 'Host';
+            document.getElementById('sidebar-user-stats').textContent = `${prof.height} cm · ${Number(prof.weight).toFixed(1)} kg`;
+            const goalMap = { lose: 'Hubnutí', maintain: 'Udržování', gain: 'Nabírání' };
+            document.getElementById('sidebar-goal-pill').textContent = goalMap[prof.goalType] || 'Cíl';
+
+            const mealKeys = ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner'];
+            let totalKcal = 0, totalP = 0, totalC = 0, totalF = 0, totalFib = 0;
+
+            mealKeys.forEach(k => {
+                (dayData[k] || []).forEach(item => {
+                    totalKcal += item.kcal;
+                    totalP += item.p;
+                    totalC += item.c;
+                    totalF += item.f;
+                    totalFib += (item.fib || 0);
+                });
+            });
+
+            const totalBurned = (dayData.activities || []).reduce((s, a) => s + a.kcal, 0);
+            const netGoal = prof.kcalGoal + totalBurned;
+            const remaining = Math.round(netGoal - totalKcal);
+
+            // Kruhový ukazatel
+            const ring = document.getElementById('kcal-ring');
+            const circumference = 464.96;
+            const pct = Math.min(Math.max(totalKcal / (netGoal || 1), 0), 1);
+            ring.style.strokeDashoffset = circumference - (pct * circumference);
+
+            const statusBadge = document.getElementById('kcal-status-badge');
+            const ringSubtitle = document.getElementById('ring-subtitle');
+
+            if (remaining >= 0) {
+                ring.style.stroke = '#2E6F5E';
+                ringSubtitle.textContent = 'Zbývá';
+                document.getElementById('kcal-remaining').textContent = remaining.toLocaleString('cs-CZ');
+                statusBadge.textContent = 'V limitu';
+                statusBadge.className = 'font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-sage/10 text-sage';
+            } else {
+                ring.style.stroke = '#B33A3A';
+                ringSubtitle.textContent = 'Nad limit';
+                document.getElementById('kcal-remaining').textContent = Math.abs(remaining).toLocaleString('cs-CZ');
+                statusBadge.textContent = 'Překročeno';
+                statusBadge.className = 'font-mono text-[11px] font-semibold px-2.5 py-1 rounded-md bg-crimson/10 text-crimson';
+            }
+
+            document.getElementById('summary-goal').textContent = prof.kcalGoal.toLocaleString('cs-CZ');
+            document.getElementById('summary-eaten').textContent = Math.round(totalKcal).toLocaleString('cs-CZ');
+            document.getElementById('summary-burned').textContent = `+${Math.round(totalBurned)}`;
+
+            // Sidebar
+            const pctInt = Math.min(100, Math.round((totalKcal / (prof.kcalGoal || 1)) * 100));
+            document.getElementById('sidebar-kcal-goal').textContent = prof.kcalGoal.toLocaleString('cs-CZ');
+            document.getElementById('sidebar-kcal-pct').textContent = `${pctInt} %`;
+            document.getElementById('sidebar-progress-bar').style.width = `${pctInt}%`;
+
+            // Makra
+            updateMacroBar('p', totalP, prof.pGoal);
+            updateMacroBar('c', totalC, prof.cGoal);
+            updateMacroBar('f', totalF, prof.fGoal);
+            updateMacroBar('fib', totalFib, prof.fibGoal);
+
+            // Voda
+            document.getElementById('water-val').textContent = (dayData.water || 0).toFixed(2);
+            document.getElementById('water-goal').textContent = prof.waterGoal.toFixed(2);
+
+            // Celkové hodnocení denního jídelníčku
+            renderOverallDayEvaluation(dayData, prof);
+
+            // Personalizovaná doporučení potravin
+            renderPersonalizedRecommendations(prof, dayData);
+
+            // Jednotlivá jídla s hodnocením + aktivity
+            renderMealsAndActivities(dayData);
+        }
+
+        function updateMacroBar(key, current, goal) {
+            document.getElementById(`macro-${key}-val`).textContent = Math.round(current);
+            document.getElementById(`macro-${key}-goal`).textContent = Math.round(goal);
+            const pct = Math.min(100, Math.round((current / (goal || 1)) * 100));
+            document.getElementById(`macro-${key}-bar`).style.width = `${pct}%`;
+        }
+
+        function renderOverallDayEvaluation(dayData, prof) {
+            const ev = evaluateOverallDay(dayData, prof);
+            const box = document.getElementById('daily-overall-evaluation');
+
+            if (!ev.hasData) {
+                box.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Denní souhrn kvality</span>
+                            <h2 class="font-editorial text-xl font-semibold text-ink mt-0.5">Celkové hodnocení jídelníčku dne</h2>
+                            <p class="text-sm text-muted mt-1">${ev.summary}</p>
+                        </div>
+                        <span class="font-mono text-sm font-semibold px-3 py-1.5 rounded-lg ${ev.badgeClass} self-start sm:self-center shrink-0">Skóre ${ev.scoreFormatted}</span>
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = `
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-4 border-b hairline">
+                    <div>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-muted">Celodenní nutriční audit</span>
+                        <h2 class="font-editorial text-2xl font-semibold text-ink mt-0.5">Celkové hodnocení jídelníčku dne</h2>
+                        <p class="text-sm text-ink/90 mt-1.5 leading-relaxed">${escapeHtml(ev.summary)}</p>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span class="font-mono text-xs font-semibold px-2.5 py-1 rounded-md border ${ev.badgeClass}">${escapeHtml(ev.verdict)}</span>
+                        <span class="font-editorial text-2xl font-semibold px-3 py-1 rounded-xl bg-paper border hairline text-ink tabular-num">${ev.scoreFormatted}<span class="font-mono text-xs text-muted">/10</span></span>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+                    ${ev.pills.map(p => `
+                        <div class="p-3 rounded-xl bg-paper border hairline">
+                            <div class="flex items-center justify-between">
+                                <span class="font-mono text-[10px] uppercase text-muted">${escapeHtml(p.label)}</span>
+                                <span class="w-2 h-2 rounded-full ${p.ok ? 'bg-sage' : 'bg-terracotta'}"></span>
+                            </div>
+                            <div class="text-xs font-semibold text-ink mt-1">${escapeHtml(p.value)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function renderPersonalizedRecommendations(prof, dayData) {
+            const rec = getPersonalizedFoodRecommendations(prof, dayData);
+            const card = document.getElementById('personalized-recommendations-card');
+
+            card.innerHTML = `
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b hairline">
+                    <div>
+                        <span class="font-mono text-[10px] uppercase tracking-widest text-terracotta font-semibold">Doporučení na míru profilu</span>
+                        <h2 class="font-editorial text-2xl font-semibold text-ink mt-0.5">${escapeHtml(rec.title)}</h2>
+                        <p class="text-xs sm:text-sm text-muted mt-1 leading-relaxed max-w-3xl">${escapeHtml(rec.goalExplanation)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <div class="px-3 py-2 rounded-xl bg-paper border hairline text-xs">
+                            <span class="text-muted block font-mono text-[10px] uppercase">Zbývá kcal</span>
+                            <strong class="font-mono text-ink">${rec.remainingKcal.toLocaleString('cs-CZ')}</strong>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-paper border hairline text-xs">
+                            <span class="text-muted block font-mono text-[10px] uppercase">Doplnit bílkovin</span>
+                            <strong class="font-mono text-cobalt">${rec.remainingP} g</strong>
+                        </div>
+                        <button onclick="switchTab('profile')" class="px-3 py-2 rounded-xl border hairline hover:bg-paper text-xs font-semibold text-ink transition">
+                            Upravit profil
+                        </button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+                    ${rec.picks.map(({ item, ev, reason }) => `
+                        <div onclick='openFoodDetailModal(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="p-4 rounded-xl bg-paper border hairline hover:border-terracotta transition cursor-pointer flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border ${ev.badgeClass}">${ev.scoreFormatted}/10</span>
+                                    <span class="font-mono text-xs font-semibold text-ink">${item.kcal} kcal/100g</span>
+                                </div>
+                                <h3 class="font-semibold text-sm text-ink leading-snug">${escapeHtml(item.name)}</h3>
+                                <p class="text-xs text-muted mt-1.5 leading-relaxed">${escapeHtml(reason)}</p>
+                            </div>
+                            <span class="font-mono text-[11px] font-semibold text-terracotta flex items-center gap-1">
+                                <span>Zapsat do deníku</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function renderMealsAndActivities(dayData) {
+            const container = document.getElementById('meals-container');
+            const sections = [
+                { key: 'breakfast', title: 'Snídaně', num: '01' },
+                { key: 'snack1', title: 'Svačina dopoledne', num: '02' },
+                { key: 'lunch', title: 'Oběd', num: '03' },
+                { key: 'snack2', title: 'Svačina odpoledne', num: '04' },
+                { key: 'dinner', title: 'Večeře', num: '05' }
+            ];
+
+            let html = '';
+
+            sections.forEach(sec => {
+                const items = dayData[sec.key] || [];
+                const mealEval = evaluateMealSection(items, sec.key);
+                const secKcal = Math.round(items.reduce((s, i) => s + i.kcal, 0));
+
+                html += `
+                <div class="bg-surface rounded-2xl border hairline shadow-editorial overflow-hidden">
+                    <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b hairline bg-paper/40">
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono text-xs font-semibold text-muted w-6">${sec.num}</span>
+                            <div>
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <h3 class="font-editorial text-xl font-semibold text-ink">${sec.title}</h3>
+                                    <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border ${mealEval.badgeClass}">
+                                        Jídlo ${mealEval.scoreFormatted}${mealEval.hasItems ? '/10' : ''} · ${mealEval.verdict}
+                                    </span>
+                                </div>
+                                <p class="text-xs text-muted mt-0.5">${escapeHtml(mealEval.summary)}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-3 self-end sm:self-center">
+                            <span class="font-mono text-sm font-semibold text-ink tabular-num">${secKcal} kcal</span>
+                            <button onclick="openFoodSearchModal('${sec.key}')" class="px-3.5 py-2 rounded-xl bg-surface border hairline hover:border-terracotta text-xs font-semibold text-ink flex items-center gap-1.5 transition active:scale-95">
+                                <i data-lucide="plus" class="w-3.5 h-3.5 text-terracotta"></i>
+                                <span>Přidat</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="divide-y hairline">
+                        ${items.length === 0 ? `
+                            <div class="px-5 py-3.5 text-xs text-muted font-mono">Prázdný blok – zatím nic nezapsáno.</div>
+                        ` : items.map((item, idx) => `
+                            <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-paper/60 transition">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="font-semibold text-sm text-ink truncate">${escapeHtml(item.name)}</span>
+                                        ${item.aiScore ? `<span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded border ${item.aiBadgeClass || 'bg-sage/15 text-sage border-sage/30'}">${item.aiScore}/10</span>` : ''}
+                                        ${item.chemCount > 0 ? `<span class="font-mono text-[10px] text-ochre">(${item.chemCount} aditiv)</span>` : ''}
+                                    </div>
+                                    <div class="text-xs text-muted flex flex-wrap items-center gap-x-2 mt-0.5 tabular-num">
+                                        <span class="font-mono font-semibold text-ink">${item.grams} g</span>
+                                        <span>·</span>
+                                        <span class="text-cobalt">B ${item.p.toFixed(1)}g</span>
+                                        <span class="text-ochre">S ${item.c.toFixed(1)}g</span>
+                                        <span class="text-terracotta">T ${item.f.toFixed(1)}g</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-3 shrink-0">
+                                    <span class="font-mono text-sm font-semibold text-ink tabular-num">${Math.round(item.kcal)} kcal</span>
+                                    <button onclick="removeDiaryItem('${sec.key}', ${idx})" class="p-1.5 rounded-lg text-muted hover:text-crimson hover:bg-crimson/10 transition" title="Smazat">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>`;
+            });
+
+            // Pohybové aktivity
+            const activities = dayData.activities || [];
+            const burnedTotal = Math.round(activities.reduce((s, a) => s + a.kcal, 0));
+
+            html += `
+            <div class="bg-surface rounded-2xl border hairline shadow-editorial overflow-hidden">
+                <div class="px-5 py-4 flex items-center justify-between gap-3 border-b hairline bg-paper/40">
+                    <div class="flex items-center gap-3">
+                        <span class="font-mono text-xs font-semibold text-terracotta w-6">EX</span>
+                        <div>
+                            <h3 class="font-editorial text-xl font-semibold text-ink">Pohybové aktivity</h3>
+                            <p class="text-xs text-muted">Navyšují denní energetický limit o <span class="font-mono text-terracotta font-semibold">+${burnedTotal} kcal</span></p>
+                        </div>
+                    </div>
+                    <button onclick="openActivityModal()" class="px-3.5 py-2 rounded-xl bg-surface border hairline hover:border-terracotta text-xs font-semibold text-ink flex items-center gap-1.5 transition active:scale-95">
+                        <i data-lucide="plus" class="w-3.5 h-3.5 text-terracotta"></i>
+                        <span>Přidat pohyb</span>
+                    </button>
+                </div>
+                <div class="divide-y hairline">
+                    ${activities.length === 0 ? `
+                        <div class="px-5 py-3.5 text-xs text-muted font-mono">Žádná pohybová aktivita.</div>
+                    ` : activities.map((act, idx) => `
+                        <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-semibold text-sm text-ink">${escapeHtml(act.name)}</div>
+                                <div class="font-mono text-xs text-muted">${act.mins} min</div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="font-mono text-sm font-semibold text-terracotta">+${Math.round(act.kcal)} kcal</span>
+                                <button onclick="removeActivityItem(${idx})" class="p-1.5 rounded-lg text-muted hover:text-crimson hover:bg-crimson/10 transition">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>`;
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function removeDiaryItem(mealKey, idx) {
+            const dayData = ensureDayExists(appState.currentDate);
+            dayData[mealKey].splice(idx, 1);
+            saveAppState();
+            renderDiary();
+            showToast('Položka odstraněna');
+        }
+
+        function removeActivityItem(idx) {
+            const dayData = ensureDayExists(appState.currentDate);
+            dayData.activities.splice(idx, 1);
+            saveAppState();
+            renderDiary();
+            showToast('Aktivita odstraněna');
+        }
+
+        function addWater(liters) {
+            const dayData = ensureDayExists(appState.currentDate);
+            dayData.water = Math.max(0, +((dayData.water || 0) + liters).toFixed(2));
+            saveAppState();
+            renderDiary();
+        }
+
+        // ----------------------------------------------------------
+        // 8. DATABÁZE & OPEN FOOD FACTS
+        // ----------------------------------------------------------
+        function openFoodSearchModal(mealKey) {
+            document.getElementById('modal-meal-select').value = mealKey;
+            switchTab('database');
+            setTimeout(() => document.getElementById('db-search-input').focus(), 140);
+        }
+
+        function setDbFilter(filter) {
+            currentDbFilter = filter;
+            document.querySelectorAll('.db-filter-btn').forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'db-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ink text-paper transition';
+                } else {
+                    btn.className = 'db-filter-btn px-3.5 py-1.5 rounded-full text-xs font-medium bg-paper border hairline text-muted hover:text-ink transition';
+                }
+            });
+            renderDatabaseResults();
+        }
+
+        function handleDbSearch(event) {
+            const q = event.target.value.trim();
+            renderDatabaseResults();
+
+            clearTimeout(searchDebounceTimer);
+            if (q.length >= 3) {
+                searchDebounceTimer = setTimeout(() => {
+                    if (/^\d{8,14}$/.test(q)) {
+                        lookupEAN(q, true);
+                    } else {
+                        searchOpenFoodFacts(q);
+                    }
+                }, 650);
+            }
+        }
+
+        function triggerApiSearch() {
+            const q = document.getElementById('db-search-input').value.trim();
+            if (!q) {
+                showToast('Zadejte hledaný výraz');
+                return;
+            }
+            if (/^\d{8,14}$/.test(q)) lookupEAN(q, true);
+            else searchOpenFoodFacts(q);
+        }
+
+        function parseOffAdditives(additivesTags = [], ingredientsText = '') {
+            const found = [];
+            const seen = new Set();
+
+            (additivesTags || []).forEach(tag => {
+                const codeMatch = tag.toUpperCase().match(/E\d{3,4}[A-Z]?/);
+                const code = codeMatch ? codeMatch[0] : tag.replace(/^[a-z]{2}:/i, '').toUpperCase();
+                if (!code || seen.has(code)) return;
+                seen.add(code);
+
+                if (KNOWN_ADDITIVES_DB[code]) {
+                    found.push({ code, ...KNOWN_ADDITIVES_DB[code] });
+                } else {
+                    found.push({
+                        code,
+                        name: `Přídatná látka ${code}`,
+                        risk: 'low',
+                        note: 'Uvedeno v Open Food Facts'
+                    });
+                }
+            });
+
+            if (found.length === 0 && ingredientsText) {
+                const ingUpper = ingredientsText.toUpperCase();
+                Object.keys(KNOWN_ADDITIVES_DB).forEach(code => {
+                    if (ingUpper.includes(code) && !seen.has(code)) {
+                        seen.add(code);
+                        found.push({ code, ...KNOWN_ADDITIVES_DB[code] });
+                    }
+                });
+            }
+
+            return found;
+        }
+
+        async function searchOpenFoodFacts(query) {
+            const statusBar = document.getElementById('db-status-bar');
+            statusBar.classList.remove('hidden');
+            statusBar.classList.add('flex');
+
+            try {
+                const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=24&fields=code,product_name,product_name_cs,brands,nutriments,nova_group,additives_tags,ingredients_text`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Síťová chyba');
+                const data = await res.json();
+
+                apiSearchResults = (data.products || [])
+                    .filter(p => (p.product_name_cs || p.product_name) && p.nutriments)
+                    .map(p => {
+                        const n = p.nutriments;
+                        const kcal = n['energy-kcal_100g'] || (n['energy_100g'] ? Math.round(n['energy_100g'] / 4.184) : 0);
+                        return {
+                            id: 'off_' + (p.code || Math.random()),
+                            name: p.product_name_cs || p.product_name,
+                            brand: p.brands || 'Open Food Facts',
+                            kcal: Math.round(kcal || 0),
+                            p: +(n.proteins_100g || 0).toFixed(1),
+                            c: +(n.carbohydrates_100g || 0).toFixed(1),
+                            f: +(n.fat_100g || 0).toFixed(1),
+                            fib: +(n.fiber_100g || 0).toFixed(1),
+                            sugar: n.sugars_100g !== undefined ? +n.sugars_100g.toFixed(1) : undefined,
+                            satFat: n['saturated-fat_100g'] !== undefined ? +n['saturated-fat_100g'].toFixed(1) : undefined,
+                            salt: n.salt_100g !== undefined ? +n.salt_100g.toFixed(2) : undefined,
+                            nova: p.nova_group || 3,
+                            portion: 100,
+                            portionName: '100 g',
+                            additives: parseOffAdditives(p.additives_tags, p.ingredients_text),
+                            source: 'api'
+                        };
+                    })
+                    .filter(item => item.kcal > 0 || item.p > 0 || item.c > 0 || item.f > 0);
+            } catch (err) {
+                console.error(err);
+                showToast('Online vyhledávání se nepodařilo dokončit.');
+            } finally {
+                statusBar.classList.add('hidden');
+                statusBar.classList.remove('flex');
+                renderDatabaseResults();
+            }
+        }
+
+        function renderDatabaseResults() {
+            const grid = document.getElementById('db-results-grid');
+            const q = document.getElementById('db-search-input').value.trim().toLowerCase();
+
+            let pool = [];
+            if (currentDbFilter === 'all' || currentDbFilter === 'custom') pool = pool.concat(appState.customFoods);
+            if (currentDbFilter === 'all' || currentDbFilter === 'local') pool = pool.concat(CZECH_FOOD_DB);
+            if (currentDbFilter === 'all' || currentDbFilter === 'api') pool = pool.concat(apiSearchResults);
+
+            const filtered = pool.filter(item => {
+                if (item.source === 'api') return true;
+                if (!q) return true;
+                const advMatch = (item.additives || []).some(a =>
+                    (a.code && a.code.toLowerCase().includes(q)) ||
+                    (a.name && a.name.toLowerCase().includes(q))
+                );
+                return item.name.toLowerCase().includes(q) ||
+                    (item.brand && item.brand.toLowerCase().includes(q)) ||
+                    advMatch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-surface p-8 rounded-2xl border hairline text-center space-y-2">
+                        <h3 class="font-editorial text-xl font-semibold text-ink">Žádná shoda</h3>
+                        <p class="text-xs text-muted">Zkuste „Hledat online“ nebo založte vlastní potravinu.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.slice(0, 60).map(item => {
+                const ev = evaluateFoodComprehensive(item);
+                const srcBadge = item.source === 'custom' ? 'Vlastní' : item.source === 'api' ? 'Online' : 'CZ katalog';
+                const chemSummary = ev.additives.length > 0
+                    ? ev.additives.map(a => a.code).join(', ')
+                    : 'Bez chemických aditiv';
+
+                return `
+                <div onclick='openFoodDetailModal(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="bg-surface p-5 rounded-2xl border hairline hover:border-terracotta transition cursor-pointer flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                                <span class="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-paper border hairline text-muted">${srcBadge}</span>
+                                <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded border ${ev.badgeClass}">${ev.scoreFormatted}/10</span>
+                                <span class="text-[11px] text-muted truncate">${escapeHtml(item.brand || '')}</span>
+                            </div>
+                            <h3 class="font-editorial text-lg font-semibold text-ink leading-snug">${escapeHtml(item.name)}</h3>
+                            <p class="text-xs text-muted mt-1 line-clamp-2">${escapeHtml(ev.whySummary)}</p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-mono text-base font-semibold text-ink tabular-num">${item.kcal}</div>
+                            <div class="font-mono text-[10px] text-muted">kcal/100g</div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t hairline flex items-center justify-between gap-2 text-xs">
+                        <div class="font-mono text-[11px] text-muted truncate">
+                            <span class="text-cobalt">B ${item.p}</span> · <span class="text-ochre">S ${item.c}</span> · <span class="text-terracotta">T ${item.f}</span>
+                        </div>
+                        <div class="font-mono text-[10px] ${ev.additives.some(a => a.risk === 'high' || a.risk === 'medium') ? 'text-ochre font-semibold' : 'text-muted'} truncate max-w-[45%]">
+                            ${escapeHtml(chemSummary)}
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // ----------------------------------------------------------
+        // 9. DETAIL POTRAVINY, 5 KRITÉRIÍ, CHEMIE & ZÁPIS
+        // ----------------------------------------------------------
+        function openFoodDetailModal(foodItem) {
+            selectedFoodForModal = foodItem;
+            const ev = evaluateFoodComprehensive(foodItem);
+            selectedFoodForModal._ev = ev;
+
+            document.getElementById('modal-food-name').textContent = foodItem.name;
+            document.getElementById('modal-food-brand').textContent = foodItem.brand || 'Potravina';
+
+            const srcLabels = { local: 'Český katalog', custom: 'Moje vlastní', api: 'Open Food Facts' };
+            document.getElementById('modal-food-source').textContent = srcLabels[foodItem.source] || 'Databáze';
+
+            const badge = document.getElementById('modal-food-ai-badge');
+            badge.textContent = `Skóre ${ev.scoreFormatted} / 10 · ${ev.verdict}`;
+            badge.className = `font-mono text-xs font-semibold px-2.5 py-0.5 rounded border ${ev.badgeClass}`;
+
+            document.getElementById('modal-ai-verdict').textContent = `${ev.scoreFormatted} / 10`;
+            document.getElementById('modal-ai-why').textContent = ev.whySummary;
+
+            // Chemické a přídatné látky
+            const chemListEl = document.getElementById('modal-chem-list');
+            const chemNoteEl = document.getElementById('modal-chem-note');
+            document.getElementById('modal-chem-count').textContent = `${ev.additives.length} látek`;
+
+            if (ev.additives.length === 0) {
+                chemListEl.innerHTML = `<span class="font-mono text-xs px-2.5 py-1 rounded-md bg-sage/10 text-sage font-semibold">Žádné evidované chemické látky / E-kódy</span>`;
+                chemNoteEl.textContent = 'Přirozená nebo standardní surovina bez zjištěných rizikových přídatných látek.';
+            } else {
+                chemListEl.innerHTML = ev.additives.map(ad => {
+                    const riskStyle = ad.risk === 'high'
+                        ? 'bg-crimson/15 text-crimson border-crimson/30'
+                        : ad.risk === 'medium'
+                        ? 'bg-ochre/15 text-ochre border-ochre/30'
+                        : 'bg-surface text-ink border hairline';
+                    return `
+                        <div class="px-2.5 py-1.5 rounded-lg border ${riskStyle} text-xs">
+                            <span class="font-mono font-semibold">${escapeHtml(ad.code)}</span>
+                            <span class="mx-1">·</span>
+                            <span>${escapeHtml(ad.name)}</span>
+                            ${ad.note ? `<span class="block text-[11px] opacity-85 mt-0.5">${escapeHtml(ad.note)}</span>` : ''}
+                        </div>
+                    `;
+                }).join('');
+                chemNoteEl.textContent = 'Uvedené látky byly započítány do 5. kritéria („Chemické látky“) i do celkového skóre.';
+            }
+
+            // Rozpad 5 kritérií
+            document.getElementById('modal-criteria-breakdown').innerHTML = ev.criteria.map(cr => `
+                <div class="p-3 rounded-xl bg-paper border hairline">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="text-xs font-semibold text-ink">${escapeHtml(cr.name)}</span>
+                        <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-surface border hairline text-ink">${cr.score}/10</span>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed">${escapeHtml(cr.desc)}</p>
+                </div>
+            `).join('');
+
+            const defGrams = foodItem.portion || 100;
+            document.getElementById('modal-food-grams').value = defGrams;
+
+            const portionsEl = document.getElementById('modal-quick-portions');
+            let pHtml = `
+                <button type="button" onclick="setModalGrams(50)" class="px-2.5 py-1 rounded-lg bg-surface border hairline text-xs font-mono hover:border-terracotta">50 g</button>
+                <button type="button" onclick="setModalGrams(100)" class="px-2.5 py-1 rounded-lg bg-surface border hairline text-xs font-mono hover:border-terracotta">100 g</button>
+            `;
+            if (foodItem.portion && foodItem.portion !== 100 && foodItem.portion !== 50) {
+                pHtml += `<button type="button" onclick="setModalGrams(${foodItem.portion})" class="px-2.5 py-1 rounded-lg bg-terracotta/10 border border-terracotta/30 text-terracotta text-xs font-mono font-semibold">${escapeHtml(foodItem.portionName || foodItem.portion + ' g')}</button>`;
+            }
+            portionsEl.innerHTML = pHtml;
+
+            updateModalMacros();
+            openModal('food-detail-modal');
+            lucide.createIcons();
+        }
+
+        function setModalGrams(g) {
+            document.getElementById('modal-food-grams').value = g;
+            updateModalMacros();
+        }
+
+        function updateModalMacros() {
+            if (!selectedFoodForModal) return;
+            const grams = parseFloat(document.getElementById('modal-food-grams').value) || 0;
+            const r = grams / 100;
+
+            document.getElementById('modal-calc-kcal').textContent = Math.round(selectedFoodForModal.kcal * r);
+            document.getElementById('modal-calc-p').textContent = (selectedFoodForModal.p * r).toFixed(1);
+            document.getElementById('modal-calc-c').textContent = (selectedFoodForModal.c * r).toFixed(1);
+            document.getElementById('modal-calc-f').textContent = (selectedFoodForModal.f * r).toFixed(1);
+            document.getElementById('modal-calc-fib').textContent = ((selectedFoodForModal.fib || 0) * r).toFixed(1);
+        }
+
+        function confirmAddFoodToDiary() {
+            if (!selectedFoodForModal) return;
+            const grams = parseFloat(document.getElementById('modal-food-grams').value);
+            if (!grams || grams <= 0) {
+                showToast('Zadejte platné množství');
+                return;
+            }
+
+            const mealKey = document.getElementById('modal-meal-select').value;
+            const r = grams / 100;
+            const ev = selectedFoodForModal._ev || evaluateFoodComprehensive(selectedFoodForModal);
+
+            const entry = {
+                uid: 'entry_' + Date.now(),
+                name: selectedFoodForModal.name,
+                grams,
+                kcal: +(selectedFoodForModal.kcal * r).toFixed(1),
+                p: +(selectedFoodForModal.p * r).toFixed(1),
+                c: +(selectedFoodForModal.c * r).toFixed(1),
+                f: +(selectedFoodForModal.f * r).toFixed(1),
+                fib: +((selectedFoodForModal.fib || 0) * r).toFixed(1),
+                aiScore: ev.scoreFormatted,
+                aiBadgeClass: ev.badgeClass,
+                chemCount: ev.additives.length
+            };
+
+            const dayData = ensureDayExists(appState.currentDate);
+            dayData[mealKey].push(entry);
+            saveAppState();
+
+            closeModal('food-detail-modal');
+            switchTab('diary');
+            showToast(`Zapsáno: ${entry.name} (${grams} g)`);
+        }
+
+        // ----------------------------------------------------------
+        // 10. VLASTNÍ POTRAVINY
+        // ----------------------------------------------------------
+        function openCustomFoodModal() {
+            openModal('custom-food-modal');
+        }
+
+        function saveCustomFood(e) {
+            e.preventDefault();
+            const rawAdd = document.getElementById('cf-additives').value.trim();
+            const parsedAdd = rawAdd ? rawAdd.split(',').map(s => {
+                const t = s.trim();
+                const up = t.toUpperCase();
+                const key = Object.keys(KNOWN_ADDITIVES_DB).find(k => up.includes(k));
+                return key ? { code: key, ...KNOWN_ADDITIVES_DB[key] } : { code: t, name: t, risk: 'low', note: 'Uživatelský záznam aditiva' };
+            }).filter(x => x.code) : [];
+
+            const item = {
+                id: 'custom_' + Date.now(),
+                name: document.getElementById('cf-name').value.trim(),
+                brand: document.getElementById('cf-brand').value.trim() || 'Vlastní potravina',
+                portion: parseFloat(document.getElementById('cf-portion').value) || 100,
+                portionName: `${parseFloat(document.getElementById('cf-portion').value) || 100} g`,
+                kcal: parseFloat(document.getElementById('cf-kcal').value) || 0,
+                p: parseFloat(document.getElementById('cf-p').value) || 0,
+                c: parseFloat(document.getElementById('cf-c').value) || 0,
+                f: parseFloat(document.getElementById('cf-f').value) || 0,
+                fib: parseFloat(document.getElementById('cf-fib').value) || 0,
+                nova: parsedAdd.length > 0 ? 4 : 2,
+                additives: parsedAdd,
+                source: 'custom'
+            };
+
+            appState.customFoods.unshift(item);
+            saveAppState();
+            closeModal('custom-food-modal');
+            e.target.reset();
+            setDbFilter('custom');
+            showToast('Vlastní potravina uložena');
+        }
+
+        // ----------------------------------------------------------
+        // 11. SKENER ČÁROVÝCH KÓDŮ & AKTIVITY
+        // ----------------------------------------------------------
+        let videoStream = null;
+        let barcodeTimer = null;
+
+        function openScannerModal() {
+            document.getElementById('scanner-status').textContent = '';
+            openModal('scanner-modal');
+        }
+
+        function closeScannerModal() {
+            stopCameraScanner();
+            closeModal('scanner-modal');
+        }
+
+        async function startCameraScanner() {
+            const video = document.getElementById('scanner-video');
+            const placeholder = document.getElementById('camera-placeholder');
+            const laser = document.getElementById('scanner-laser');
+            const status = document.getElementById('scanner-status');
+
+            if (!('BarcodeDetector' in window)) {
+                status.textContent = 'Prohlížeč nepodporuje přímé čtení EAN z kamery. Zadejte kód ručně.';
+                return;
+            }
+
+            try {
+                videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = videoStream;
+                await video.play();
+                video.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                laser.classList.remove('hidden');
+                status.textContent = 'Skenuji čárový kód...';
+
+                const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] });
+                barcodeTimer = setInterval(async () => {
+                    try {
+                        const codes = await detector.detect(video);
+                        if (codes.length > 0) {
+                            const code = codes[0].rawValue;
+                            stopCameraScanner();
+                            document.getElementById('ean-manual-input').value = code;
+                            lookupEAN(code);
+                        }
+                    } catch (_) {}
+                }, 400);
+            } catch (_) {
+                status.textContent = 'Kamera nebyla povolena. Zadejte EAN ručně.';
+            }
+        }
+
+        function stopCameraScanner() {
+            if (barcodeTimer) clearInterval(barcodeTimer);
+            if (videoStream) {
+                videoStream.getTracks().forEach(t => t.stop());
+                videoStream = null;
+            }
+            const v = document.getElementById('scanner-video');
+            const p = document.getElementById('camera-placeholder');
+            const l = document.getElementById('scanner-laser');
+            if (v) v.classList.add('hidden');
+            if (p) p.classList.remove('hidden');
+            if (l) l.classList.add('hidden');
+        }
+
+        async function lookupEAN(ean, fromSearch = false) {
+            const clean = (ean || '').trim();
+            if (!clean) return;
+            const status = document.getElementById('scanner-status');
+            if (!fromSearch) status.textContent = `Hledám EAN ${clean}...`;
+
+            try {
+                const res = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(clean)}.json`);
+                const data = await res.json();
+                if (data.status === 1 && data.product) {
+                    const p = data.product;
+                    const n = p.nutriments || {};
+                    const kcal = n['energy-kcal_100g'] || (n['energy_100g'] ? Math.round(n['energy_100g'] / 4.184) : 0);
+
+                    const item = {
+                        id: 'ean_' + clean,
+                        name: p.product_name_cs || p.product_name || `Produkt ${clean}`,
+                        brand: p.brands || `EAN ${clean}`,
+                        kcal: Math.round(kcal),
+                        p: +(n.proteins_100g || 0).toFixed(1),
+                        c: +(n.carbohydrates_100g || 0).toFixed(1),
+                        f: +(n.fat_100g || 0).toFixed(1),
+                        fib: +(n.fiber_100g || 0).toFixed(1),
+                        sugar: n.sugars_100g !== undefined ? +n.sugars_100g.toFixed(1) : undefined,
+                        satFat: n['saturated-fat_100g'] !== undefined ? +n['saturated-fat_100g'].toFixed(1) : undefined,
+                        salt: n.salt_100g !== undefined ? +n.salt_100g.toFixed(2) : undefined,
+                        nova: p.nova_group || 3,
+                        portion: 100,
+                        portionName: '100 g',
+                        additives: parseOffAdditives(p.additives_tags, p.ingredients_text),
+                        source: 'api'
+                    };
+
+                    if (!fromSearch) closeScannerModal();
+                    openFoodDetailModal(item);
+                } else {
+                    const msg = `Kód ${clean} nebyl nalezen.`;
+                    if (!fromSearch) status.textContent = msg;
+                    else showToast(msg);
+                }
+            } catch (_) {
+                if (!fromSearch) status.textContent = 'Chyba při vyhledávání.';
+            }
+        }
+
+        let currentActRate = 320;
+        function openActivityModal() { openModal('activity-modal'); }
+        function applyActivityPreset() {
+            const parts = document.getElementById('act-preset').value.split('|');
+            document.getElementById('act-name').value = parts[0];
+            currentActRate = parseFloat(parts[1]) || 300;
+            recalcActivityKcal();
+        }
+        function recalcActivityKcal() {
+            const mins = parseFloat(document.getElementById('act-mins').value) || 0;
+            document.getElementById('act-kcal').value = Math.round((currentActRate / 60) * mins);
+        }
+        function saveActivity(e) {
+            e.preventDefault();
+            const act = {
+                uid: 'act_' + Date.now(),
+                name: document.getElementById('act-name').value.trim(),
+                mins: parseInt(document.getElementById('act-mins').value) || 30,
+                kcal: parseInt(document.getElementById('act-kcal').value) || 100
+            };
+            const dayData = ensureDayExists(appState.currentDate);
+            dayData.activities.push(act);
+            saveAppState();
+            closeModal('activity-modal');
+            renderDiary();
+            showToast(`Přidán pohyb (+${act.kcal} kcal)`);
+        }
+
+        // ----------------------------------------------------------
+        // 12. GRAFY & ANALÝZA
+        // ----------------------------------------------------------
+        function renderCharts() {
+            document.getElementById('stats-target-kcal').textContent = appState.profile.kcalGoal;
+            document.getElementById('stats-goal-weight').textContent = `${Number(appState.profile.targetWeight).toFixed(1)} kg`;
+
+            const labels7 = [];
+            const data7 = [];
+            const goal7 = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const ds = d.toISOString().split('T')[0];
+                const pts = ds.split('-');
+                labels7.push(`${pts[2]}.${pts[1]}.`);
+
+                const dayObj = appState.days[ds];
+                let sum = 0;
+                if (dayObj) {
+                    ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner'].forEach(k => {
+                        (dayObj[k] || []).forEach(it => sum += it.kcal);
+                    });
+                }
+                data7.push(Math.round(sum));
+                goal7.push(appState.profile.kcalGoal);
+            }
+
+            const ctxC = document.getElementById('caloriesChart').getContext('2d');
+            if (caloriesChartInstance) caloriesChartInstance.destroy();
+            caloriesChartInstance = new Chart(ctxC, {
+                type: 'bar',
+                data: {
+                    labels: labels7,
+                    datasets: [
+                        { label: 'Snědeno (kcal)', data: data7, backgroundColor: '#2E6F5E', borderRadius: 6, barThickness: 22 },
+                        { label: 'Cíl', data: goal7, type: 'line', borderColor: '#C85A32', borderDash: [5, 5], borderWidth: 2, pointRadius: 0, fill: false }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: true, grid: { color: 'rgba(19,42,36,0.06)' } }, x: { grid: { display: false } } }
+                }
+            });
+
+            // Makroživiny dnes
+            const curDay = ensureDayExists(appState.currentDate);
+            let p = 0, c = 0, f = 0;
+            ['breakfast', 'snack1', 'lunch', 'snack2', 'dinner'].forEach(k => {
+                (curDay[k] || []).forEach(it => { p += it.p; c += it.c; f += it.f; });
+            });
+            const macroEnergy = Math.round(p * 4 + c * 4 + f * 9);
+            const emptyMsg = document.getElementById('macros-empty-msg');
+
+            const ctxM = document.getElementById('macrosChart').getContext('2d');
+            if (macrosChartInstance) macrosChartInstance.destroy();
+
+            if (macroEnergy === 0) {
+                emptyMsg.classList.remove('hidden');
+                macrosChartInstance = new Chart(ctxM, {
+                    type: 'doughnut',
+                    data: { labels: ['Prázdné'], datasets: [{ data: [1], backgroundColor: ['rgba(19,42,36,0.08)'], borderWidth: 0 }] },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+                });
+            } else {
+                emptyMsg.classList.add('hidden');
+                macrosChartInstance = new Chart(ctxM, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Bílkoviny', 'Sacharidy', 'Tuky'],
+                        datasets: [{
+                            data: [Math.round(p * 4), Math.round(c * 4), Math.round(f * 9)],
+                            backgroundColor: ['#2B5B84', '#B87D24', '#C85A32'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, cutout: '72%', plugins: { legend: { display: false } } }
+                });
+            }
+
+            document.getElementById('macros-legend').innerHTML = `
+                <div><span class="block font-mono text-[10px] text-cobalt font-semibold">Bílkoviny</span><strong class="font-mono text-ink">${Math.round(p)} g</strong></div>
+                <div><span class="block font-mono text-[10px] text-ochre font-semibold">Sacharidy</span><strong class="font-mono text-ink">${Math.round(c)} g</strong></div>
+                <div><span class="block font-mono text-[10px] text-terracotta font-semibold">Tuky</span><strong class="font-mono text-ink">${Math.round(f)} g</strong></div>
+            `;
+
+            // Vývoj váhy
+            const wSeries = appState.weightLog.length > 0
+                ? [...appState.weightLog].sort((a, b) => a.date.localeCompare(b.date)).slice(-14)
+                : [{ date: getTodayStr(), weight: appState.profile.weight }];
+
+            const ctxW = document.getElementById('weightChart').getContext('2d');
+            if (weightChartInstance) weightChartInstance.destroy();
+            weightChartInstance = new Chart(ctxW, {
+                type: 'line',
+                data: {
+                    labels: wSeries.map(w => {
+                        const pts = w.date.split('-');
+                        return `${pts[2]}.${pts[1]}.`;
+                    }),
+                    datasets: [{
+                        label: 'Váha (kg)',
+                        data: wSeries.map(w => w.weight),
+                        borderColor: '#C85A32',
+                        backgroundColor: 'rgba(200, 90, 50, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#C85A32',
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { color: 'rgba(19,42,36,0.06)' } }, x: { grid: { display: false } } }
+                }
+            });
+        }
+
+        function logWeight(e) {
+            e.preventDefault();
+            const val = parseFloat(document.getElementById('weight-input').value);
+            if (!val) return;
+            const today = getTodayStr();
+            const idx = appState.weightLog.findIndex(w => w.date === today);
+            if (idx >= 0) appState.weightLog[idx].weight = val;
+            else appState.weightLog.push({ date: today, weight: val });
+            appState.profile.weight = val;
+            saveAppState();
+            document.getElementById('weight-input').value = '';
+            renderCharts();
+            showToast(`Zapsána váha ${val.toFixed(1)} kg`);
+        }
+
+        // ----------------------------------------------------------
+        // 13. PROFIL "O MNĚ & CÍLE" + ZÁLOHA / RESET
+        // ----------------------------------------------------------
+        function populateProfileForm() {
+            const p = appState.profile;
+            document.getElementById('prof-name').value = p.name || '';
+            document.getElementById('prof-sex').value = p.sex || 'male';
+            document.getElementById('prof-age').value = p.age;
+            document.getElementById('prof-height').value = p.height;
+            document.getElementById('prof-weight').value = p.weight;
+            document.getElementById('prof-target-weight').value = p.targetWeight;
+            document.getElementById('prof-activity').value = p.activity;
+
+            const radio = document.querySelector(`input[name="goalType"][value="${p.goalType}"]`);
+            if (radio) radio.checked = true;
+
+            updateProfileCalcBox();
+        }
+
+        function saveProfileAndCalculate(e) {
+            e.preventDefault();
+            const name = document.getElementById('prof-name').value.trim() || 'Host';
+            const sex = document.getElementById('prof-sex').value;
+            const age = parseInt(document.getElementById('prof-age').value);
+            const height = parseInt(document.getElementById('prof-height').value);
+            const weight = parseFloat(document.getElementById('prof-weight').value);
+            const targetWeight = parseFloat(document.getElementById('prof-target-weight').value);
+            const activity = parseFloat(document.getElementById('prof-activity').value);
+            const goalType = document.querySelector('input[name="goalType"]:checked').value;
+
+            // Mifflin-St Jeor BMR
+            let bmr = (10 * weight) + (6.25 * height) - (5 * age) + (sex === 'male' ? 5 : -161);
+            const tdee = bmr * activity;
+
+            let kcalGoal = tdee;
+            if (goalType === 'lose') kcalGoal = tdee * 0.82;
+            if (goalType === 'gain') kcalGoal = tdee * 1.12;
+            kcalGoal = Math.round(kcalGoal);
+
+            const pGoal = Math.round(weight * (goalType === 'lose' ? 2.0 : 1.8));
+            const fGoal = Math.round((kcalGoal * 0.28) / 9);
+            const cGoal = Math.max(50, Math.round((kcalGoal - (pGoal * 4) - (fGoal * 9)) / 4));
+            const waterGoal = +(weight * 0.033).toFixed(2);
+
+            appState.profile = {
+                name, sex, age, height, weight, targetWeight, activity, goalType,
+                kcalGoal, pGoal, cGoal, fGoal, fibGoal: 30, waterGoal
+            };
+
+            saveAppState();
+            updateProfileCalcBox();
+            renderDiary();
+            showToast('Profil a cíle uloženy');
+        }
+
+        function updateProfileCalcBox() {
+            const p = appState.profile;
+            const bmr = (10 * p.weight) + (6.25 * p.height) - (5 * p.age) + (p.sex === 'male' ? 5 : -161);
+            document.getElementById('calc-bmr').textContent = `${Math.round(bmr).toLocaleString('cs-CZ')} kcal`;
+            document.getElementById('calc-tdee').textContent = `${p.kcalGoal.toLocaleString('cs-CZ')} kcal`;
+            document.getElementById('calc-p').textContent = `${p.pGoal} g`;
+            document.getElementById('calc-c').textContent = `${p.cGoal} g`;
+            document.getElementById('calc-f').textContent = `${p.fGoal} g`;
+            document.getElementById('calc-water').textContent = `${p.waterGoal.toFixed(2)} l`;
+        }
+
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nutripulse_zaloha_${getTodayStr()}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Záloha JSON stažena');
+        }
+
+        function importBackup(ev) {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && parsed.profile && parsed.days) {
+                        appState = parsed;
+                        saveAppState();
+                        renderDiary();
+                        populateProfileForm();
+                        showToast('Data obnovena');
+                    } else {
+                        showToast('Neplatný soubor zálohy');
+                    }
+                } catch (_) {
+                    showToast('Chyba při čtení souboru');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetJournalOnly() {
+            appState.days = {};
+            saveAppState();
+            renderDiary();
+            showToast('Deník byl vynulován');
+        }
+
+        // ----------------------------------------------------------
+        // 14. POMOCNÉ FUNKCE
+        // ----------------------------------------------------------
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2800);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = String(str);
+            return div.innerHTML;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadAppState();
+            renderDiary();
+            renderDatabaseResults();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
