@@ -107,6 +107,13 @@
     text-overflow: ellipsis;
   }
 
+  .header-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
   .save-pill {
     display: inline-flex;
     align-items: center;
@@ -132,6 +139,26 @@
     background: var(--bad-bg);
     color: var(--bad);
     border-color: rgba(185, 28, 28, 0.25);
+  }
+
+  .net-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--info-bg);
+    color: var(--info);
+    border: 1px solid rgba(29, 78, 216, 0.2);
+    white-space: nowrap;
+  }
+
+  .net-pill.is-offline {
+    background: var(--surface-3);
+    color: var(--text-muted);
+    border-color: var(--border-strong);
   }
 
   /* Main layout */
@@ -679,6 +706,9 @@
     .kpi-val {
       font-size: 18px;
     }
+    .brand-sub {
+      display: none;
+    }
   }
 </style>
 </head>
@@ -689,10 +719,13 @@
     <div class="brand-mark">NP</div>
     <div style="min-width:0;">
       <div class="brand-title">NutriPulse</div>
-      <div class="brand-sub">Lokální deník · EFSA &amp; SZÚ limity</div>
+      <div class="brand-sub">Lokální deník + Open Food Facts · EFSA &amp; SZÚ</div>
     </div>
   </div>
-  <div id="saveStatus" class="save-pill num">● Uloženo lokálně</div>
+  <div class="header-pills">
+    <div id="onlineStatusBadge" class="net-pill num">🌐 Online</div>
+    <div id="saveStatus" class="save-pill num">● Uloženo lokálně</div>
+  </div>
 </header>
 
 <main class="container">
@@ -790,8 +823,8 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <h2 class="card-title">Potraviny, hotová jídla a recepty</h2>
-          <p class="card-desc">Vyhledávání podle názvu, značky i celých jídel · rychlá volba porce · skóre 1–10</p>
+          <h2 class="card-title">Potraviny, hotová jídla, recepty &amp; online databáze</h2>
+          <p class="card-desc">Lokální katalog + Open Food Facts (automaticky se ukládá do mezipaměti pro offline režim)</p>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="soft sm" id="openNewFoodModalBtn">+ Vlastní potravina</button>
@@ -802,7 +835,10 @@
       <div class="grid-2" style="margin-bottom:10px;">
         <div>
           <label for="foodSearchInput">Hledat název, značku nebo hotové jídlo</label>
-          <input type="search" id="foodSearchInput" placeholder="např. kari, rýže, Madeta, ovesné, řízek...">
+          <div style="display:flex; gap:6px;">
+            <input type="search" id="foodSearchInput" placeholder="např. kari, rýže, Madeta, ovesné, řízek...">
+            <button type="button" class="soft sm" id="onlineSearchBtn" title="Hledat v online databázi Open Food Facts">🌐 Online</button>
+          </div>
         </div>
         <div>
           <label for="foodSortSelect">Řazení položek</label>
@@ -820,6 +856,7 @@
         <button type="button" class="pill-btn active" data-cat="all">Vše</button>
         <button type="button" class="pill-btn" data-cat="hotove_jidlo">Celá jídla</button>
         <button type="button" class="pill-btn" data-cat="recept">Moje recepty</button>
+        <button type="button" class="pill-btn" data-cat="online_off">Online / mezipaměť</button>
         <button type="button" class="pill-btn" data-cat="oblibene">Oblíbené</button>
         <button type="button" class="pill-btn" data-cat="nedavne">Nedávné</button>
         <button type="button" class="pill-btn" data-cat="napoje">Nápoje</button>
@@ -827,9 +864,11 @@
         <button type="button" class="pill-btn" data-cat="mlecne">Mléčné</button>
       </div>
 
+      <div id="onlineDbStatusBar" class="alert-banner alert-ok" style="display:none; margin-bottom:10px;"></div>
+
       <!-- Barcode & Czech label parser helper -->
       <details style="background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm); padding:10px 12px; margin-bottom:12px;">
-        <summary style="cursor:pointer; font-weight:700; font-size:13.5px;">🏷️ Čárový kód (EAN) &amp; převod české etikety (kJ / sodík → sůl)</summary>
+        <summary style="cursor:pointer; font-weight:700; font-size:13.5px;">🏷️ Čárový kód (EAN — lokální + Open Food Facts) &amp; převod české etikety</summary>
         <div style="margin-top:10px;">
           <div class="grid-2" style="margin-bottom:8px;">
             <div>
@@ -846,7 +885,7 @@
           </div>
           <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
             <button type="button" class="sm" id="parseLabelBtn">Rozpoznat hodnoty a otevřít uložení</button>
-            <span id="eanStatusText" class="card-desc">Lokální paměť kódů je aktivní.</span>
+            <span id="eanStatusText" class="card-desc">Lokální paměť kódů + Open Food Facts jsou připraveny.</span>
           </div>
         </div>
       </details>
@@ -974,6 +1013,20 @@
         <button type="button" class="primary" id="saveProfileBtn">Uložit profil a přepočítat limity</button>
         <span id="calculatedTargetsPreview" class="card-desc num"></span>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Online databáze Open Food Facts &amp; mezipaměť</h2>
+          <p class="card-desc">Vyhledané potraviny a kódy EAN z Open Food Facts se automaticky ukládají lokálně pro offline provoz</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+        <button type="button" class="soft sm" id="prefillPopularOffBtn">🌐 Načíst běžné CZ/EU položky z Open Food Facts</button>
+        <button type="button" class="sm" id="clearOffCacheBtn">Vyčistit online mezipaměť</button>
+      </div>
+      <div id="offCacheSummary" class="card-desc num"></div>
     </div>
 
     <div class="card">
@@ -1206,7 +1259,7 @@
 
 <script>
 /* ============================================================================
-   NutriPulse — Offline-first PWA (IndexedDB + Persistent Storage + EFSA/SZÚ)
+   NutriPulse — Offline-first PWA + Open Food Facts (IndexedDB + EFSA/SZÚ)
    ============================================================================ */
 
 const DB_NAME = 'NutriPulseDB_v1';
@@ -1232,6 +1285,7 @@ const DEFAULT_PROFILE = {
 };
 
 const SEED_FOODS = [
+  // Celá hotová jídla (včetně rýže s masem na kari)
   {
     id: 'meal_kari_rice',
     name: 'Rýže s masem na kari (celé jídlo)',
@@ -1322,6 +1376,8 @@ const SEED_FOODS = [
     salt100: 0.65,
     additives: []
   },
+
+  // Základní suroviny
   {
     id: 'food_oats',
     name: 'Ovesné vločky jemné',
@@ -1430,6 +1486,8 @@ const SEED_FOODS = [
     salt100: 0.0,
     additives: []
   },
+
+  // Mléčné
   {
     id: 'food_tvaroh_soft',
     name: 'Tvaroh měkký odtučněný',
@@ -1484,6 +1542,8 @@ const SEED_FOODS = [
     salt100: 0.85,
     additives: []
   },
+
+  // Nápoje (automatické započítávání tekutin)
   {
     id: 'drink_water',
     name: 'Voda pitná / neperlivá',
@@ -1591,8 +1651,7 @@ const MEAL_TIP_BANK = {
 };
 
 function getTodayIso() {
-  const d = new Date();
-  return formatLocalDate(d);
+  return formatLocalDate(new Date());
 }
 
 function formatLocalDate(d) {
@@ -1612,11 +1671,12 @@ function createInitialState() {
   const today = getTodayIso();
   const yesterday = shiftDateIso(today, -1);
   return {
-    version: 1,
+    version: 2,
     activeDate: today,
     profile: { ...DEFAULT_PROFILE },
     customFoods: [],
     customRecipes: [],
+    onlineCacheFoods: [], // Automaticky ukládané položky z Open Food Facts pro offline režim
     favorites: ['meal_kari_rice', 'food_oats', 'drink_water'],
     recentIds: ['meal_kari_rice', 'food_oats', 'drink_water'],
     barcodeMemory: {},
@@ -1665,6 +1725,231 @@ let reportMode = 'weekly';
 let modalSelectedFood = null;
 let editingEntryContext = null;
 let tempRecipeIngredients = [];
+
+/* ============================================================================
+   Online / Offline Status & Open Food Facts Integration (with local caching)
+   ============================================================================ */
+
+function updateNetworkBadge() {
+  const badge = document.getElementById('onlineStatusBadge');
+  if (!badge) return;
+  const isOnline = navigator.onLine !== false;
+  if (isOnline) {
+    badge.className = 'net-pill num';
+    badge.textContent = '🌐 Online (OFF)';
+  } else {
+    badge.className = 'net-pill is-offline num';
+    badge.textContent = '📴 Offline (mezipaměť)';
+  }
+}
+
+function normalizeOffProduct(prod, fallbackCode = '') {
+  if (!prod || typeof prod !== 'object') return null;
+  const name = (prod.product_name_cs || prod.product_name || prod.generic_name_cs || prod.generic_name || '').trim();
+  if (!name) return null;
+
+  const nut = prod.nutriments || {};
+  let kcal100 = Number(nut['energy-kcal_100g']);
+  if (!Number.isFinite(kcal100) || kcal100 <= 0) {
+    const kj = Number(nut['energy-kj_100g'] ?? nut['energy_100g']);
+    if (Number.isFinite(kj) && kj > 0) {
+      kcal100 = Math.round(kj / 4.184);
+    } else {
+      kcal100 = 0;
+    }
+  }
+
+  let salt100 = Number(nut['salt_100g']);
+  if (!Number.isFinite(salt100)) {
+    const sodium100 = Number(nut['sodium_100g']);
+    salt100 = Number.isFinite(sodium100) ? round2(sodium100 * 2.5) : 0;
+  }
+
+  const additives = Array.isArray(prod.additives_tags)
+    ? prod.additives_tags
+        .map((t) => String(t).replace(/^en:/i, '').toUpperCase())
+        .filter((code) => /^E\d+[A-Z0-9]*$/i.test(code))
+    : [];
+
+  const ean = String(prod.code || fallbackCode || '').trim();
+  const brand = (prod.brands || '').split(',')[0].trim() || 'Open Food Facts';
+  const rawQty = parseFloat(String(prod.product_quantity || prod.quantity || '').replace(',', '.'));
+  const isMl = /ml/i.test(String(prod.quantity || '')) || (prod.categories_tags || []).some((c) => /beverage|water|drink|juice|milk/i.test(c));
+  const unit = isMl ? 'ml' : 'g';
+  const packageGrams = Number.isFinite(rawQty) && rawQty >= 10 && rawQty <= 5000 ? Math.round(rawQty) : (isMl ? 500 : 100);
+
+  return {
+    id: ean ? `off_${ean}` : `off_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    name: name,
+    brand: `${brand} · Open Food Facts`,
+    category: 'online_off',
+    unit,
+    packageGrams,
+    ean,
+    kcal100: Math.max(0, round1(kcal100)),
+    prot100: Math.max(0, round1(nut['proteins_100g'])),
+    carb100: Math.max(0, round1(nut['carbohydrates_100g'])),
+    sugar100: Math.max(0, round1(nut['sugars_100g'])),
+    fat100: Math.max(0, round1(nut['fat_100g'])),
+    satFat100: Math.max(0, round1(nut['saturated-fat_100g'])),
+    fiber100: Math.max(0, round1(nut['fiber_100g'])),
+    salt100: Math.max(0, round2(salt100)),
+    isFluid: unit === 'ml',
+    additives,
+    fromOnlineOff: true
+  };
+}
+
+async function cacheOnlineFoods(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  if (!Array.isArray(state.onlineCacheFoods)) state.onlineCacheFoods = [];
+
+  for (const item of items) {
+    if (!item || !item.name) continue;
+    const idx = state.onlineCacheFoods.findIndex((x) => (item.ean && x.ean === item.ean) || x.id === item.id);
+    if (idx >= 0) {
+      state.onlineCacheFoods[idx] = { ...state.onlineCacheFoods[idx], ...item };
+    } else {
+      state.onlineCacheFoods.unshift(item);
+    }
+    if (item.ean) {
+      state.barcodeMemory[item.ean] = item.id;
+    }
+  }
+  state.onlineCacheFoods = state.onlineCacheFoods.slice(0, 250);
+  await persistState();
+  updateOffCacheSummary();
+}
+
+async function fetchOpenFoodFactsByBarcode(code) {
+  const clean = String(code || '').trim();
+  if (!clean) return null;
+
+  // 1. Lokální mezipaměť / katalog
+  const localMatch = getAllFoods().find((f) => f.ean === clean);
+  if (localMatch) return localMatch;
+
+  if (navigator.onLine === false) return null;
+
+  const endpoints = [
+    `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(clean)}.json`,
+    `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(clean)}.json`
+  ];
+
+  for (const url of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 6500);
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: { 'Accept': 'application/json' }
+      });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (data && data.status === 1 && data.product) {
+        const norm = normalizeOffProduct(data.product, clean);
+        if (norm) {
+          await cacheOnlineFoods([norm]);
+          return norm;
+        }
+      }
+    } catch (_) {
+      // Zkus další endpoint nebo lokální fallback
+    }
+  }
+  return null;
+}
+
+async function searchOpenFoodFactsByQuery(queryText) {
+  const q = String(queryText || '').trim();
+  if (!q) return [];
+  if (navigator.onLine === false) return [];
+
+  const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=15&fields=code,product_name,product_name_cs,generic_name,generic_name_cs,brands,quantity,product_quantity,nutriments,additives_tags,categories_tags`;
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7500);
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'Accept': 'application/json' }
+    });
+    clearTimeout(timer);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const prods = Array.isArray(data.products) ? data.products : [];
+    const mapped = prods.map((p) => normalizeOffProduct(p)).filter(Boolean);
+    if (mapped.length > 0) {
+      await cacheOnlineFoods(mapped);
+    }
+    return mapped;
+  } catch (_) {
+    return [];
+  }
+}
+
+async function handleOnlineSearchClick() {
+  const q = (document.getElementById('foodSearchInput').value || '').trim();
+  const statusEl = document.getElementById('onlineDbStatusBar');
+  if (!q) {
+    showToast('Napiš do vyhledávání název potraviny, značky nebo jídla.');
+    return;
+  }
+  if (navigator.onLine === false) {
+    statusEl.style.display = 'block';
+    statusEl.className = 'alert-banner alert-warn';
+    statusEl.textContent = 'Jsi v offline režimu — prohledávám lokální katalog a dříve uloženou online mezipaměť.';
+    renderCatalog();
+    return;
+  }
+
+  statusEl.style.display = 'block';
+  statusEl.className = 'alert-banner alert-ok';
+  statusEl.textContent = `Hledám „${q}“ v Open Food Facts…`;
+
+  const results = await searchOpenFoodFactsByQuery(q);
+  if (results.length > 0) {
+    statusEl.className = 'alert-banner alert-ok num';
+    statusEl.textContent = `Načteno ${results.length} položek z Open Food Facts a uloženo do místní mezipaměti (dostupné i offline).`;
+  } else {
+    statusEl.className = 'alert-banner alert-warn';
+    statusEl.textContent = `V Open Food Facts pro „${q}“ nic nového nenalezeno (nebo spojení vypršelo). Zobrazuji lokální výsledky.`;
+  }
+  renderCatalog();
+}
+
+async function prefillPopularOffItems() {
+  if (navigator.onLine === false) {
+    showToast('Nelze stáhnout nové položky v offline režimu.');
+    return;
+  }
+  showToast('Stahuji běžné položky z Open Food Facts…');
+  const terms = ['jogurt', 'chleba', 'sýr', 'rýže'];
+  let addedTotal = 0;
+  for (const term of terms) {
+    const found = await searchOpenFoodFactsByQuery(term);
+    addedTotal += found.length;
+  }
+  updateOffCacheSummary();
+  renderCatalog();
+  showToast(`Uloženo ${addedTotal} položek do lokální mezipaměti.`);
+}
+
+async function clearOffCache() {
+  state.onlineCacheFoods = [];
+  await persistState();
+  updateOffCacheSummary();
+  renderCatalog();
+  showToast('Online mezipaměť vyčištěna.');
+}
+
+function updateOffCacheSummary() {
+  const el = document.getElementById('offCacheSummary');
+  if (!el) return;
+  const cnt = (state.onlineCacheFoods || []).length;
+  el.textContent = `Uloženo v lokální online mezipaměti: ${cnt} položek (automaticky dostupné i bez internetu).`;
+}
 
 /* ============================================================================
    IndexedDB & Persistent Storage
@@ -1764,7 +2049,7 @@ async function updateStorageDiag() {
       quotaText = ` · Využito: ${usedKb} kB z ${quotaMb} MB`;
     }
   }
-  el.textContent = `Trvalé úložiště: ${persistedText}${quotaText} · Vlastních položek: ${state.customFoods.length} · Receptů: ${state.customRecipes.length}`;
+  el.textContent = `Trvalé úložiště: ${persistedText}${quotaText} · Vlastních položek: ${state.customFoods.length} · Receptů: ${state.customRecipes.length} · Online mezipaměť: ${(state.onlineCacheFoods || []).length}`;
 }
 
 /* ============================================================================
@@ -1847,7 +2132,7 @@ function getAllFoods() {
       additives: []
     };
   });
-  return [...SEED_FOODS, ...(state.customFoods || []), ...recipeFoods];
+  return [...SEED_FOODS, ...(state.customFoods || []), ...(state.onlineCacheFoods || []), ...recipeFoods];
 }
 
 function round1(n) {
@@ -2127,6 +2412,7 @@ function switchView(viewName) {
     renderReportsView();
   } else if (viewName === 'profile') {
     populateProfileForm();
+    updateOffCacheSummary();
     updateStorageDiag();
   } else if (viewName === 'diary') {
     renderDiaryView();
@@ -2408,7 +2694,7 @@ async function copyFromYesterday() {
 }
 
 /* ============================================================================
-   Catalog, Favorites, Recent, Barcode & Label Parser
+   Catalog, Search, Favorites, Recent, Barcode & Label Parser
    ============================================================================ */
 
 function toggleFavorite(foodId, ev) {
@@ -2461,7 +2747,7 @@ function renderCatalog() {
 
   const container = document.getElementById('catalogList');
   if (items.length === 0) {
-    container.innerHTML = `<div class="empty-state">Žádné položky neodpovídají filtru. Můžeš přidat vlastní potravinu nebo celé jídlo.</div>`;
+    container.innerHTML = `<div class="empty-state">Žádné položky neodpovídají filtru. Klikni na <strong>🌐 Online</strong> pro vyhledání v Open Food Facts nebo přidej vlastní potravinu.</div>`;
     return;
   }
 
@@ -2469,7 +2755,7 @@ function renderCatalog() {
     const ev = evaluateFoodItem(f);
     const isFav = state.favorites.includes(f.id);
     const chipCls = ev.score >= 7.5 ? 'badge-ok' : (ev.score >= 5 ? 'badge-warn' : 'badge-bad');
-    const catLabel = f.category === 'hotove_jidlo' ? 'Celé jídlo' : (f.category === 'recept' ? 'Recept' : (f.brand || ''));
+    const catLabel = f.category === 'hotove_jidlo' ? 'Celé jídlo' : (f.category === 'recept' ? 'Recept' : (f.category === 'online_off' ? 'Open Food Facts' : (f.brand || '')));
     return `
       <div class="entry-item">
         <div class="entry-main">
@@ -2496,9 +2782,9 @@ function openAddModalForFood(foodId) {
   const food = getAllFoods().find((f) => f.id === foodId);
   if (!food) return;
   modalSelectedFood = { ...food };
+  editingEntryContext = null;
 
   const defaultMeal = (editingEntryContext && editingEntryContext.presetMeal) || 'lunch';
-  editingEntryContext = null;
   document.getElementById('entryModalTitle').textContent = 'Zapsat položku do deníku';
   document.getElementById('modalMealSelect').value = defaultMeal;
   document.getElementById('modalAmountLabel').textContent = `Množství (${food.unit || 'g'})`;
@@ -2604,7 +2890,8 @@ async function confirmEntryModal() {
   showToast(`Uloženo: ${entryObj.name} (${amount} ${entryObj.unit}).`);
 }
 
-function lookupBarcodeOrName() {
+/* Barcode (Local memory + Open Food Facts) & Czech Label Parser */
+async function lookupBarcodeOrName() {
   const raw = (document.getElementById('eanLookupInput').value || '').trim();
   const statusEl = document.getElementById('eanStatusText');
   if (!raw) {
@@ -2612,6 +2899,7 @@ function lookupBarcodeOrName() {
     return;
   }
 
+  // 1. Check local memory first
   const memFoodId = state.barcodeMemory[raw];
   if (memFoodId) {
     const foundMem = getAllFoods().find((f) => f.id === memFoodId);
@@ -2622,16 +2910,30 @@ function lookupBarcodeOrName() {
     }
   }
 
+  // 2. Check all local foods by EAN
   const foundEan = getAllFoods().find((f) => f.ean && f.ean === raw);
   if (foundEan) {
     state.barcodeMemory[raw] = foundEan.id;
     persistState();
-    statusEl.textContent = `Nalezeno v databázi: ${foundEan.name}.`;
+    statusEl.textContent = `Nalezeno v lokální databázi: ${foundEan.name}.`;
     openAddModalForFood(foundEan.id);
     return;
   }
 
-  statusEl.textContent = `Kód ${raw} zatím není uložen — můžeš ho uložit napořád.`;
+  // 3. Query Open Food Facts if numeric barcode and online
+  if (/^\d{6,14}$/.test(raw) && navigator.onLine !== false) {
+    statusEl.textContent = `Hledám EAN ${raw} v Open Food Facts…`;
+    const offItem = await fetchOpenFoodFactsByBarcode(raw);
+    if (offItem) {
+      statusEl.textContent = `Nalezeno v Open Food Facts a uloženo do mezipaměti: ${offItem.name}.`;
+      renderCatalog();
+      openAddModalForFood(offItem.id);
+      return;
+    }
+  }
+
+  // 4. Otherwise open custom modal prefilled with EAN
+  statusEl.textContent = `Kód ${raw} zatím není v databázi — můžeš ho uložit napořád.`;
   openCustomFoodModal({ ean: raw, name: `Položka (${raw})` });
 }
 
@@ -2767,6 +3069,7 @@ async function saveCustomFood() {
   showToast(`Uloženo do databáze: ${newItem.name}`);
 }
 
+/* Recipe builder */
 function openRecipeModal() {
   tempRecipeIngredients = [];
   document.getElementById('recName').value = '';
@@ -2931,7 +3234,7 @@ async function quickAddRecommendedTip(mealId, title, kcal, prot, carb, fat, satF
 }
 
 /* ============================================================================
-   Reports: Previous Day, Weekly/Monthly Archive & Comparison, Weight/BLE
+   Reports: Previous Day Report, Weekly/Monthly Archive & Comparison, Weight/BLE
    ============================================================================ */
 
 function renderReportsView() {
@@ -3238,6 +3541,9 @@ function handleImportJsonFile(e) {
             if (!existingRecIds.has(r.id)) state.customRecipes.push(r);
           });
         }
+        if (Array.isArray(incoming.onlineCacheFoods)) {
+          await cacheOnlineFoods(incoming.onlineCacheFoods);
+        }
         state.barcodeMemory = { ...(state.barcodeMemory || {}), ...(incoming.barcodeMemory || {}) };
       } else {
         state = {
@@ -3248,6 +3554,7 @@ function handleImportJsonFile(e) {
       }
       await persistState();
       renderDiaryView();
+      updateOffCacheSummary();
       updateStorageDiag();
       showToast('Záloha úspěšně načtena.');
     } catch (_) {
@@ -3260,12 +3567,13 @@ function handleImportJsonFile(e) {
 }
 
 async function resetAllData() {
-  const ok = confirm('Opravdu chceš smazat všechna lokální data (deník, vlastní jídla, recepty i profil)? Tuto akci nelze vrátit.');
+  const ok = confirm('Opravdu chceš smazat všechna lokální data (deník, vlastní jídla, recepty, online mezipaměť i profil)? Tuto akci nelze vrátit.');
   if (!ok) return;
   state = createInitialState();
   await persistState();
   renderDiaryView();
   populateProfileForm();
+  updateOffCacheSummary();
   updateStorageDiag();
   showToast('Všechna lokální data byla vymazána.');
 }
@@ -3283,14 +3591,25 @@ function escapeHtml(str) {
 }
 
 function escapeJsStr(str) {
-  return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  return String(str || '').replace(/\/g, '\\').replace(/'/g, "\'");
 }
 
 function bindEvents() {
+  window.addEventListener('online', () => {
+    updateNetworkBadge();
+    showToast('Připojení k internetu obnoveno — Open Food Facts je dostupné.');
+  });
+  window.addEventListener('offline', () => {
+    updateNetworkBadge();
+    showToast('Jsi offline — používají se lokální data a uložená mezipaměť.');
+  });
+
+  // Bottom nav
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
+  // Date bar
   document.getElementById('prevDayBtn').addEventListener('click', () => {
     state.activeDate = shiftDateIso(state.activeDate, -1);
     renderDiaryView();
@@ -3304,15 +3623,25 @@ function bindEvents() {
     renderDiaryView();
   });
 
+  // Water custom add
   document.getElementById('addCustomWaterBtn').addEventListener('click', () => {
     const ml = Number(document.getElementById('customWaterInput').value);
     addFluid(ml, 'Voda', 0, true);
   });
 
+  // Quick diary actions
   document.getElementById('copyYesterdayBtn').addEventListener('click', copyFromYesterday);
   document.getElementById('jumpCatalogBtn').addEventListener('click', () => switchView('foods'));
 
+  // Catalog search, online search, sort, categories
   document.getElementById('foodSearchInput').addEventListener('input', renderCatalog);
+  document.getElementById('foodSearchInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleOnlineSearchClick();
+    }
+  });
+  document.getElementById('onlineSearchBtn').addEventListener('click', handleOnlineSearchClick);
   document.getElementById('foodSortSelect').addEventListener('change', renderCatalog);
   document.querySelectorAll('#foodCategoryPills .pill-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3323,9 +3652,11 @@ function bindEvents() {
     });
   });
 
+  // Barcode & label parser
   document.getElementById('eanLookupBtn').addEventListener('click', lookupBarcodeOrName);
   document.getElementById('parseLabelBtn').addEventListener('click', parseCzechLabelText);
 
+  // Entry modal
   document.getElementById('closeEntryModalBtn').addEventListener('click', () => document.getElementById('entryModal').classList.remove('open'));
   document.getElementById('cancelEntryModalBtn').addEventListener('click', () => document.getElementById('entryModal').classList.remove('open'));
   document.getElementById('confirmEntryModalBtn').addEventListener('click', confirmEntryModal);
@@ -3340,6 +3671,7 @@ function bindEvents() {
     refreshEntryModalPreview();
   });
 
+  // Custom food modal
   document.getElementById('openNewFoodModalBtn').addEventListener('click', () => openCustomFoodModal());
   document.getElementById('closeCustomFoodBtn').addEventListener('click', () => document.getElementById('customFoodModal').classList.remove('open'));
   document.getElementById('cancelCustomFoodBtn').addEventListener('click', () => document.getElementById('customFoodModal').classList.remove('open'));
@@ -3348,12 +3680,14 @@ function bindEvents() {
     document.getElementById(id).addEventListener('input', checkCustomFoodSanity);
   });
 
+  // Recipe modal
   document.getElementById('openRecipeModalBtn').addEventListener('click', openRecipeModal);
   document.getElementById('closeRecipeModalBtn').addEventListener('click', () => document.getElementById('recipeModal').classList.remove('open'));
   document.getElementById('cancelRecipeModalBtn').addEventListener('click', () => document.getElementById('recipeModal').classList.remove('open'));
   document.getElementById('addRecIngredientBtn').addEventListener('click', addIngredientToTempRecipe);
   document.getElementById('saveRecipeBtn').addEventListener('click', saveRecipe);
 
+  // Reports mode & period selector
   document.getElementById('modeWeeklyBtn').addEventListener('click', () => {
     reportMode = 'weekly';
     document.getElementById('modeWeeklyBtn').classList.add('active');
@@ -3372,11 +3706,14 @@ function bindEvents() {
   document.getElementById('bleConnectBtn').addEventListener('click', connectBluetoothScale);
   document.getElementById('manualWeightBtn').addEventListener('click', addManualWeight);
 
+  // Profile & Backup
   ['profSex', 'profAge', 'profHeight', 'profWeight', 'profActivity', 'profGoal'].forEach((id) => {
     document.getElementById(id).addEventListener('input', updateCalculatedPreview);
     document.getElementById(id).addEventListener('change', updateCalculatedPreview);
   });
   document.getElementById('saveProfileBtn').addEventListener('click', saveProfileFromForm);
+  document.getElementById('prefillPopularOffBtn').addEventListener('click', prefillPopularOffItems);
+  document.getElementById('clearOffCacheBtn').addEventListener('click', clearOffCache);
   document.getElementById('exportBackupBtn').addEventListener('click', exportBackupJson);
   document.getElementById('importBackupBtn').addEventListener('click', () => document.getElementById('importFileInput').click());
   document.getElementById('importFileInput').addEventListener('change', handleImportJsonFile);
@@ -3385,13 +3722,15 @@ function bindEvents() {
 }
 
 async function initApp() {
+  updateNetworkBadge();
   bindEvents();
   const saved = await idbGetState();
   if (saved && saved.days) {
     state = {
       ...createInitialState(),
       ...saved,
-      profile: { ...DEFAULT_PROFILE, ...(saved.profile || {}) }
+      profile: { ...DEFAULT_PROFILE, ...(saved.profile || {}) },
+      onlineCacheFoods: Array.isArray(saved.onlineCacheFoods) ? saved.onlineCacheFoods : []
     };
     state.activeDate = getTodayIso();
   }
@@ -3400,6 +3739,7 @@ async function initApp() {
   }
   await persistState('● Uloženo lokálně');
   renderDiaryView();
+  updateOffCacheSummary();
   updateStorageDiag();
 }
 
