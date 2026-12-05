@@ -527,7 +527,7 @@
     background: var(--surface);
     border-top: 1px solid var(--border);
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     z-index: 40;
     box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
   }
@@ -1232,7 +1232,6 @@ const DEFAULT_PROFILE = {
 };
 
 const SEED_FOODS = [
-  // Celá hotová jídla (včetně rýže s masem na kari)
   {
     id: 'meal_kari_rice',
     name: 'Rýže s masem na kari (celé jídlo)',
@@ -1323,8 +1322,6 @@ const SEED_FOODS = [
     salt100: 0.65,
     additives: []
   },
-
-  // Základní suroviny
   {
     id: 'food_oats',
     name: 'Ovesné vločky jemné',
@@ -1433,8 +1430,6 @@ const SEED_FOODS = [
     salt100: 0.0,
     additives: []
   },
-
-  // Mléčné
   {
     id: 'food_tvaroh_soft',
     name: 'Tvaroh měkký odtučněný',
@@ -1489,8 +1484,6 @@ const SEED_FOODS = [
     salt100: 0.85,
     additives: []
   },
-
-  // Nápoje (automatické započítávání tekutin)
   {
     id: 'drink_water',
     name: 'Voda pitná / neperlivá',
@@ -1626,7 +1619,7 @@ function createInitialState() {
     customRecipes: [],
     favorites: ['meal_kari_rice', 'food_oats', 'drink_water'],
     recentIds: ['meal_kari_rice', 'food_oats', 'drink_water'],
-    barcodeMemory: {}, // ean -> foodId
+    barcodeMemory: {},
     days: {
       [yesterday]: {
         waterMl: 1850,
@@ -1670,7 +1663,7 @@ let dbInstance = null;
 let currentFoodCategory = 'all';
 let reportMode = 'weekly';
 let modalSelectedFood = null;
-let editingEntryContext = null; // { mealId, index }
+let editingEntryContext = null;
 let tempRecipeIngredients = [];
 
 /* ============================================================================
@@ -1775,7 +1768,7 @@ async function updateStorageDiag() {
 }
 
 /* ============================================================================
-   Realistic EFSA / SZÚ Nutritional Targets (No extreme protein demands)
+   Realistic EFSA / SZÚ Nutritional Targets
    ============================================================================ */
 
 function computeTargets(prof) {
@@ -1785,7 +1778,6 @@ function computeTargets(prof) {
   const act = Number(prof.activity) || 1.375;
   const sex = prof.sex === 'male' ? 'male' : 'female';
 
-  // Mifflin-St Jeor BMR
   const baseBmr = 10 * w + 6.25 * h - 5 * age + (sex === 'male' ? 5 : -161);
   const bmr = Math.max(1150, baseBmr);
   const tdee = bmr * act;
@@ -1794,12 +1786,9 @@ function computeTargets(prof) {
   if (prof.goal === 'lose') kcalTarget = tdee - 400;
   if (prof.goal === 'gain') kcalTarget = tdee + 250;
 
-  // Safe floor without medical supervision (respecting sex)
   const floorKcal = sex === 'male' ? 1550 : 1250;
   kcalTarget = Math.round(Math.max(floorKcal, kcalTarget));
 
-  // Realistic protein ceiling: moderate multiplier without extreme/unrealistic targets
-  // Never blindly multiply very high body weight into absurd grams
   const effectiveWeightForProtein = Math.min(w, 95);
   let protPerKg = 1.0;
   if (act >= 1.55) protPerKg = 1.35;
@@ -1807,27 +1796,15 @@ function computeTargets(prof) {
   else protPerKg = 0.95;
 
   const rawProt = Math.round(effectiveWeightForProtein * protPerKg);
-  // Also cap protein at ~28% of energy so users aren't forced into extreme intake
   const maxProtByEnergy = Math.round((kcalTarget * 0.28) / 4);
   const protTarget = Math.max(50, Math.min(rawProt, maxProtByEnergy, 145));
 
-  // Fats ~28% of energy (EFSA 20-35%), saturated fat < 10% energy
   const fatTarget = Math.round((kcalTarget * 0.28) / 9);
   const satFatLimit = Math.round(((kcalTarget * 0.10) / 9) * 10) / 10;
-
-  // Carbs remainder
   const carbsTarget = Math.max(80, Math.round((kcalTarget - protTarget * 4 - fatTarget * 9) / 4));
-
-  // Free/added sugars cap ~10% energy (in g: kcal * 0.10 / 4)
   const sugarLimit = Math.round((kcalTarget * 0.10) / 4);
-
-  // Fiber SZÚ / EFSA ~25-30g
   const fiberTarget = 25;
-
-  // Salt strict EFSA / WHO / SZÚ cap: 5.0 g / day
   const saltLimit = 5.0;
-
-  // Water ~30-35 ml/kg
   const waterTarget = Math.round((w * 32) / 50) * 50;
 
   return {
@@ -1972,7 +1949,7 @@ function computeDayTotals(iso) {
 }
 
 /* ============================================================================
-   1–10 Quality Evaluation System (Additives, Fats, Salt, Sugars, Fiber, Balance)
+   1–10 Quality Evaluation System
    ============================================================================ */
 
 function evaluateFoodItem(item) {
@@ -2214,7 +2191,6 @@ function renderDiaryView() {
     scoreEl.textContent = `${fmtNum(evalRes.score, 1)} / 10`;
   }
 
-  // Alerts for limit thresholds
   const alerts = [];
   if (totals.salt > targets.salt) {
     alerts.push(`<div class="alert-banner alert-bad num">⚠️ Překročen denní limit soli: <strong>${fmtNum(totals.salt, 2)} g</strong> z max ${fmtNum(targets.salt, 1)} g/den.</div>`);
@@ -2229,7 +2205,6 @@ function renderDiaryView() {
   }
   document.getElementById('dayAlerts').innerHTML = alerts.join('');
 
-  // KPI cards
   document.getElementById('kpiKcal').textContent = `${fmtInt(totals.kcal)} kcal`;
   document.getElementById('kpiKcalSub').textContent = `cíl: ${fmtInt(targets.kcal)} kcal`;
 
@@ -2242,7 +2217,6 @@ function renderDiaryView() {
   document.getElementById('kpiSalt').textContent = `${fmtNum(totals.salt, 2)} g`;
   document.getElementById('kpiSaltSub').textContent = `limit: ${fmtNum(targets.salt, 1)} g / den`;
 
-  // Meters
   const kcalPct = (totals.kcal / targets.kcal) * 100;
   const kcalMode = kcalPct > 110 ? 'over' : (kcalPct > 95 ? 'warn' : 'ok');
 
@@ -2273,13 +2247,11 @@ function renderDiaryView() {
   document.getElementById('dayVerbalFeedback').innerHTML =
     `<strong>Hodnocení dne:</strong> ${evalRes.summary} · <em>Tip:</em> ${evalRes.improvements[0]}`;
 
-  // Water section
   const waterPct = Math.min(100, (totals.totalWaterMl / targets.water) * 100);
   document.getElementById('waterSummaryText').textContent =
     `${fmtInt(totals.totalWaterMl)} ml / ${fmtInt(targets.water)} ml (z toho přímo v sekci Voda: ${fmtInt(day.waterMl)} ml, z nápojů v deníku: ${fmtInt(totals.fluidFromFoodsMl)} ml)`;
   document.getElementById('waterMeterFill').style.width = `${waterPct}%`;
 
-  // Meal sections
   const mealsHtml = MEAL_SLOTS.map((slot) => {
     const items = day.entries[slot.id] || [];
     let slotKcal = 0;
@@ -2336,7 +2308,7 @@ function renderDiaryView() {
 }
 
 /* ============================================================================
-   Fluids (Automatic water integration) & Entry Actions
+   Fluids & Entry Actions
    ============================================================================ */
 
 async function addFluid(ml, label, kcalPer100, countInWaterSection) {
@@ -2436,7 +2408,7 @@ async function copyFromYesterday() {
 }
 
 /* ============================================================================
-   Catalog, Search by Brand, Favorites, Recent, Barcode & Label Parser
+   Catalog, Favorites, Recent, Barcode & Label Parser
    ============================================================================ */
 
 function toggleFavorite(foodId, ev) {
@@ -2524,9 +2496,9 @@ function openAddModalForFood(foodId) {
   const food = getAllFoods().find((f) => f.id === foodId);
   if (!food) return;
   modalSelectedFood = { ...food };
-  editingEntryContext = null;
 
   const defaultMeal = (editingEntryContext && editingEntryContext.presetMeal) || 'lunch';
+  editingEntryContext = null;
   document.getElementById('entryModalTitle').textContent = 'Zapsat položku do deníku';
   document.getElementById('modalMealSelect').value = defaultMeal;
   document.getElementById('modalAmountLabel').textContent = `Množství (${food.unit || 'g'})`;
@@ -2632,7 +2604,6 @@ async function confirmEntryModal() {
   showToast(`Uloženo: ${entryObj.name} (${amount} ${entryObj.unit}).`);
 }
 
-/* Barcode & Czech Label Parser */
 function lookupBarcodeOrName() {
   const raw = (document.getElementById('eanLookupInput').value || '').trim();
   const statusEl = document.getElementById('eanStatusText');
@@ -2641,7 +2612,6 @@ function lookupBarcodeOrName() {
     return;
   }
 
-  // 1. Check local memory first
   const memFoodId = state.barcodeMemory[raw];
   if (memFoodId) {
     const foundMem = getAllFoods().find((f) => f.id === memFoodId);
@@ -2652,7 +2622,6 @@ function lookupBarcodeOrName() {
     }
   }
 
-  // 2. Check all foods by EAN
   const foundEan = getAllFoods().find((f) => f.ean && f.ean === raw);
   if (foundEan) {
     state.barcodeMemory[raw] = foundEan.id;
@@ -2662,7 +2631,6 @@ function lookupBarcodeOrName() {
     return;
   }
 
-  // 3. Otherwise open custom modal prefilled with EAN
   statusEl.textContent = `Kód ${raw} zatím není uložen — můžeš ho uložit napořád.`;
   openCustomFoodModal({ ean: raw, name: `Položka (${raw})` });
 }
@@ -2691,7 +2659,6 @@ function parseCzechLabelText() {
 
   let salt = saltMatch ? parseFloat(saltMatch[1]) : null;
   if (salt === null && sodiumMatch) {
-    // sůl = sodík * 2.5 (pokud je sodík v gramech; pokud > 30, může jít o mg -> přepočet na g)
     let na = parseFloat(sodiumMatch[1]);
     if (na > 30) na = na / 1000;
     salt = Math.round(na * 2.5 * 100) / 100;
@@ -2800,7 +2767,6 @@ async function saveCustomFood() {
   showToast(`Uloženo do databáze: ${newItem.name}`);
 }
 
-/* Recipe builder */
 function openRecipeModal() {
   tempRecipeIngredients = [];
   document.getElementById('recName').value = '';
@@ -2891,7 +2857,7 @@ async function saveRecipe() {
 }
 
 /* ============================================================================
-   3 Recommendations per Meal Slot (Adaptive to Remaining Budget & Limits)
+   3 Recommendations per Meal Slot
    ============================================================================ */
 
 function renderMealRecommendations() {
@@ -2938,7 +2904,6 @@ function renderMealRecommendations() {
 
 async function quickAddRecommendedTip(mealId, title, kcal, prot, carb, fat, satFat, sugar, fiber, salt) {
   const day = ensureDay(state.activeDate);
-  // Convert whole tip into per-100g equivalent based on 250g portion so entry math works uniformly
   const portionG = 250;
   const f100 = 100 / portionG;
   day.entries[mealId].push({
@@ -2966,13 +2931,12 @@ async function quickAddRecommendedTip(mealId, title, kcal, prot, carb, fat, satF
 }
 
 /* ============================================================================
-   Reports: Previous Day Report, Weekly/Monthly Archive & Comparison, Weight/BLE
+   Reports: Previous Day, Weekly/Monthly Archive & Comparison, Weight/BLE
    ============================================================================ */
 
 function renderReportsView() {
   const targets = computeTargets(state.profile);
 
-  // 1. Previous day report
   const prevIso = shiftDateIso(state.activeDate, -1);
   const prevTotals = computeDayTotals(prevIso);
   const prevEval = evaluateDay(prevTotals, targets);
@@ -3005,17 +2969,14 @@ function renderReportsView() {
     `;
   }
 
-  // 2. Archive weekly/monthly periods + comparison with current period
   populateArchiveSelectAndRender(targets);
-
-  // 3. 7-day averages & weight log
   renderSevenDayAndWeight(targets);
 }
 
 function getWeekKey(iso) {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
-  const dayNum = (dt.getDay() + 6) % 7; // Mon=0
+  const dayNum = (dt.getDay() + 6) % 7;
   dt.setDate(dt.getDate() - dayNum + 3);
   const firstThursday = new Date(dt.getFullYear(), 0, 4);
   const weekNo = 1 + Math.round(((dt - firstThursday) / 86400000 - 3 + ((firstThursday.getDay() + 6) % 7)) / 7);
@@ -3171,7 +3132,6 @@ async function connectBluetoothScale() {
     const service = await server.getPrimaryService('weight_scale');
     const char = await service.getCharacteristic('weight_measurement');
     const value = await char.readValue();
-    // Standard Weight Measurement flag bit0: 0 = SI (kg with resolution 0.005)
     const flags = value.getUint8(0);
     const rawWeight = value.getUint16(1, true);
     const kg = (flags & 1) === 0 ? Math.round((rawWeight * 0.005) * 10) / 10 : Math.round((rawWeight * 0.01 * 0.453592) * 10) / 10;
@@ -3327,12 +3287,10 @@ function escapeJsStr(str) {
 }
 
 function bindEvents() {
-  // Bottom nav
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
-  // Date bar
   document.getElementById('prevDayBtn').addEventListener('click', () => {
     state.activeDate = shiftDateIso(state.activeDate, -1);
     renderDiaryView();
@@ -3346,17 +3304,14 @@ function bindEvents() {
     renderDiaryView();
   });
 
-  // Water custom add
   document.getElementById('addCustomWaterBtn').addEventListener('click', () => {
     const ml = Number(document.getElementById('customWaterInput').value);
     addFluid(ml, 'Voda', 0, true);
   });
 
-  // Quick diary actions
   document.getElementById('copyYesterdayBtn').addEventListener('click', copyFromYesterday);
   document.getElementById('jumpCatalogBtn').addEventListener('click', () => switchView('foods'));
 
-  // Catalog search, sort, categories
   document.getElementById('foodSearchInput').addEventListener('input', renderCatalog);
   document.getElementById('foodSortSelect').addEventListener('change', renderCatalog);
   document.querySelectorAll('#foodCategoryPills .pill-btn').forEach((btn) => {
@@ -3368,11 +3323,9 @@ function bindEvents() {
     });
   });
 
-  // Barcode & label parser
   document.getElementById('eanLookupBtn').addEventListener('click', lookupBarcodeOrName);
   document.getElementById('parseLabelBtn').addEventListener('click', parseCzechLabelText);
 
-  // Entry modal
   document.getElementById('closeEntryModalBtn').addEventListener('click', () => document.getElementById('entryModal').classList.remove('open'));
   document.getElementById('cancelEntryModalBtn').addEventListener('click', () => document.getElementById('entryModal').classList.remove('open'));
   document.getElementById('confirmEntryModalBtn').addEventListener('click', confirmEntryModal);
@@ -3387,7 +3340,6 @@ function bindEvents() {
     refreshEntryModalPreview();
   });
 
-  // Custom food modal
   document.getElementById('openNewFoodModalBtn').addEventListener('click', () => openCustomFoodModal());
   document.getElementById('closeCustomFoodBtn').addEventListener('click', () => document.getElementById('customFoodModal').classList.remove('open'));
   document.getElementById('cancelCustomFoodBtn').addEventListener('click', () => document.getElementById('customFoodModal').classList.remove('open'));
@@ -3396,14 +3348,12 @@ function bindEvents() {
     document.getElementById(id).addEventListener('input', checkCustomFoodSanity);
   });
 
-  // Recipe modal
   document.getElementById('openRecipeModalBtn').addEventListener('click', openRecipeModal);
   document.getElementById('closeRecipeModalBtn').addEventListener('click', () => document.getElementById('recipeModal').classList.remove('open'));
   document.getElementById('cancelRecipeModalBtn').addEventListener('click', () => document.getElementById('recipeModal').classList.remove('open'));
   document.getElementById('addRecIngredientBtn').addEventListener('click', addIngredientToTempRecipe);
   document.getElementById('saveRecipeBtn').addEventListener('click', saveRecipe);
 
-  // Reports mode & period selector
   document.getElementById('modeWeeklyBtn').addEventListener('click', () => {
     reportMode = 'weekly';
     document.getElementById('modeWeeklyBtn').classList.add('active');
@@ -3422,7 +3372,6 @@ function bindEvents() {
   document.getElementById('bleConnectBtn').addEventListener('click', connectBluetoothScale);
   document.getElementById('manualWeightBtn').addEventListener('click', addManualWeight);
 
-  // Profile & Backup
   ['profSex', 'profAge', 'profHeight', 'profWeight', 'profActivity', 'profGoal'].forEach((id) => {
     document.getElementById(id).addEventListener('input', updateCalculatedPreview);
     document.getElementById(id).addEventListener('change', updateCalculatedPreview);
