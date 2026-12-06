@@ -437,6 +437,37 @@
                             </button>
                         </div>
 
+
+                        <div id="online-assist-panel" class="hidden pt-3 border-t hairline space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <span class="font-mono text-[10px] uppercase font-bold text-cobalt">Poloautomatické online hledání</span>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <button type="button" onclick="openKalorickeTabulkySearch()" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-paper border hairline hover:border-cobalt font-bold text-cobalt flex items-center gap-1 transition">
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                        <span>Kalorické tabulky</span>
+                                    </button>
+                                    <button type="button" onclick="fetchRecipeAverageOnline()" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-sage text-paper hover:bg-sage/90 font-bold flex items-center gap-1 transition">
+                                        <i data-lucide="sigma" class="w-3.5 h-3.5"></i>
+                                        <span>Průměr z receptů</span>
+                                    </button>
+                                    <button type="button" onclick="toggleQuickPasteImporter()" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-paper border hairline hover:border-terracotta font-bold text-ink flex items-center gap-1 transition">
+                                        <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-terracotta"></i>
+                                        <span>Vložit text</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="recipe-average-box" class="hidden p-3 rounded-xl bg-sage/10 border border-sage/25 space-y-2"></div>
+
+                            <div id="quick-paste-importer-box" class="hidden p-3 rounded-xl bg-paper border hairline space-y-2">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono text-[10px] uppercase font-bold text-ink">Rychlé načtení z tabulky / webu / etikety</span>
+                                    <button type="button" onclick="applyPastedNutritionText()" class="min-h-[32px] px-3 py-1 rounded-lg bg-terracotta text-paper font-bold text-[11px]">Rozparsovat</button>
+                                </div>
+                                <textarea id="quick-paste-textarea" rows="3" placeholder="Vložte sem řádek nebo text s hodnotami (např. Lívance: 215 kcal, B 8.8 g, S 31.2 g, T 5.8 g, cukry 9.4 g, vláknina 1.6 g, sůl 0.48 g)..." class="w-full p-2.5 rounded-xl bg-surface border hairline text-xs font-mono text-ink focus:outline-none focus:border-terracotta"></textarea>
+                            </div>
+                        </div>
+
                         <!-- Rozklikávací další filtry a řazení -->
                         <div id="db-extra-filters-panel" class="hidden pt-2.5 border-t hairline space-y-2.5">
                             <div class="flex flex-wrap gap-1.5">
@@ -1533,7 +1564,7 @@
 
             if (isLiquid && kcal <= 5 && sugar <= 0.5 && salt <= 0.2) {
                 const hasSweeteners = additives.some(a => a.risk === 'low' || a.risk === 'medium' || a.risk === 'high');
-                const sc = hasSweeteners ? 7.8 : 9.8;
+                const sc = hasSweeteners ? 7.6 : 9.9;
                 const humanNote = buildHumanFoodVerdict(food, sc, true, p, fib, sugar, f, sat, salt, kcal, additives, false);
                 return {
                     score: sc,
@@ -1549,67 +1580,88 @@
                     additives,
                     unknownChem: false,
                     criteria: [
-                        { name: 'Hydratace', val: '9.8', note: 'Započítává se do vody' },
+                        { name: 'Hydratace', val: '9.9', note: 'Započítává se do vody' },
                         { name: 'Cukry', val: '10.0', note: `${sugar.toFixed(1)} g / 100 ml` },
-                        { name: 'Sůl', val: '9.6', note: `${salt.toFixed(2)} g / 100 ml` },
-                        { name: 'Aditiva', val: hasSweeteners ? '6.5' : '9.9', note: additives.length ? additives.map(a => a.code).join(', ') : 'Bez aditiv' }
+                        { name: 'Sůl', val: '9.8', note: `${salt.toFixed(2)} g / 100 ml` },
+                        { name: 'Aditiva', val: hasSweeteners ? '6.2' : '10.0', note: additives.length ? additives.map(a => a.code).join(', ') : 'Bez aditiv' }
                     ]
                 };
             }
 
-            let sP = p >= 20 ? 9.5 : p >= 12 ? 8.2 : p >= 7 ? 6.4 : p >= 3 ? 4.8 : 3.2;
-            let sFib = fib >= 6 ? 9.5 : fib >= 3 ? 7.6 : fib >= 1.5 ? 5.8 : 4.0;
+            let sP;
+            if (p >= 22) sP = 9.8;
+            else if (p >= 12) sP = 6.8 + ((p - 12) / 10) * 3.0;
+            else if (p >= 4) sP = 3.8 + ((p - 4) / 8) * 3.0;
+            else sP = 1.6 + (p / 4) * 2.2;
 
-            let sSugar = 9.2;
+            let sFib;
+            if (fib >= 7) sFib = 9.8;
+            else if (fib >= 2) sFib = 5.2 + ((fib - 2) / 5) * 4.6;
+            else sFib = 2.0 + (fib / 2) * 3.2;
+
+            let sSugar;
             if (isLiquid) {
-                if (sugar >= 8) sSugar = 1.2;
-                else if (sugar >= 4) sSugar = 3.5;
-                else if (sugar > 0.5) sSugar = 6.5;
+                sSugar = Math.max(0.5, 9.8 - (sugar / 10) * 9.0);
             } else {
-                if (sugar >= 25) sSugar = 1.4;
-                else if (sugar >= 15) sSugar = 3.5;
-                else if (sugar >= 8) sSugar = 5.8;
-                else if (sugar >= 5) sSugar = 7.4;
+                sSugar = Math.max(0.8, 9.7 - (sugar / 32) * 8.9);
             }
 
-            let sFat = 9.0;
-            if (sat >= 14) sFat = 1.4;
-            else if (sat >= 8) sFat = 3.2;
-            else if (sat >= 4.5) sFat = 5.4;
-            else if (sat >= 2.0) sFat = 7.4;
-            if (f >= 28 && p < 12) sFat = Math.min(sFat, 2.8);
-
-            let sSalt = 9.4;
-            if (salt >= 2.0) sSalt = 1.4;
-            else if (salt >= 1.4) sSalt = 2.6;
-            else if (salt >= 0.9) sSalt = 5.2;
-            else if (salt >= 0.4) sSalt = 7.6;
-
-            let sEnergy = 8.5;
-            if (!isLiquid) {
-                if (kcal >= 480 && p < 12) sEnergy = 2.0;
-                else if (kcal >= 380 && p < 10) sEnergy = 4.0;
-                else if (kcal >= 280 && p < 8) sEnergy = 6.0;
+            let sFat;
+            if (isLiquid) {
+                sFat = Math.max(1.0, 9.6 - (sat / 6) * 8.2);
+            } else {
+                const satPenalty = Math.min(6.5, (sat / 16) * 6.5);
+                const fatOverPenalty = f > 22 ? Math.min(2.5, ((f - 22) / 28) * 2.5) : 0;
+                sFat = Math.max(1.0, 9.6 - satPenalty - fatOverPenalty);
             }
 
-            let sChem = nova === 1 ? 9.6 : nova === 2 ? 8.2 : nova === 3 ? 6.0 : 3.2;
+            let sSalt;
+            if (salt <= 0.15) sSalt = 9.7;
+            else if (salt <= 2.4) sSalt = Math.max(1.0, 9.7 - ((salt - 0.15) / 2.25) * 8.7);
+            else sSalt = 1.0;
+
+            let sEnergy;
+            if (isLiquid) {
+                sEnergy = Math.max(1.2, 9.6 - (kcal / 75) * 8.4);
+            } else {
+                const pShield = Math.min(0.65, p / 35);
+                const rawDensityLoss = Math.max(0, (kcal - 110) / 520) * 7.8;
+                sEnergy = Math.max(1.2, 9.6 - rawDensityLoss * (1 - pShield * 0.55));
+            }
+
+            let sChem = nova === 1 ? 9.8 : nova === 2 ? 8.1 : nova === 3 ? 5.6 : 2.8;
             const riskyChem = [];
             additives.forEach(a => {
-                if (a.risk === 'high') { sChem -= 3.5; riskyChem.push(a.code); }
-                else if (a.risk === 'medium') { sChem -= 2.0; riskyChem.push(a.code); }
-                else if (a.risk === 'low') { sChem -= 0.8; }
+                if (a.risk === 'high') { sChem -= 3.6; riskyChem.push(a.code); }
+                else if (a.risk === 'medium') { sChem -= 2.1; riskyChem.push(a.code); }
+                else if (a.risk === 'low') { sChem -= 0.9; }
             });
             sChem = clamp10(sChem);
 
-            let total = (sP * 0.16) + (sFib * 0.12) + (sSugar * 0.20) + (sFat * 0.18) + (sSalt * 0.15) + (sEnergy * 0.09) + (sChem * 0.10);
+            let weighted =
+                (sP * 0.18) +
+                (sFib * 0.13) +
+                (sSugar * 0.21) +
+                (sFat * 0.19) +
+                (sSalt * 0.14) +
+                (sEnergy * 0.08) +
+                (sChem * 0.07);
+
+            const centered = weighted - 5.8;
+            let total = 5.8 + centered * 1.24;
 
             let penalties = 0;
-            if (nova === 4) penalties += 0.9;
-            if (!isLiquid && sugar >= 25) penalties += 1.2;
-            if (sat >= 10) penalties += 1.1;
-            if (salt >= 1.5) penalties += 0.9;
-            if (kcal >= 500 && p < 10) penalties += 1.1;
-            total = clamp10(total - penalties);
+            if (nova === 4) penalties += 0.95;
+            if (!isLiquid && sugar >= 24) penalties += 1.25;
+            if (sat >= 9.5) penalties += 1.15;
+            if (salt >= 1.45) penalties += 0.95;
+            if (!isLiquid && kcal >= 470 && p < 12) penalties += 1.15;
+
+            let bonuses = 0;
+            if (!isLiquid && p >= 18 && sat <= 2.5 && salt <= 0.5 && sugar <= 5) bonuses += 0.45;
+            if (!isLiquid && fib >= 5.5 && sugar <= 8 && salt <= 0.5) bonuses += 0.35;
+
+            total = clamp10(total - penalties + bonuses);
 
             const pros = [];
             const cons = [];
@@ -1633,9 +1685,9 @@
             const why = `Skóre ${total.toFixed(1)}/10 · Hlavní plus: ${pros[0]} · Hlavní minus: ${cons[0]}.`;
 
             let badgeClass = 'bg-sage/15 text-sage border-sage/30';
-            let label = 'Výborné';
-            if (total < 5.5) { badgeClass = 'bg-crimson/15 text-crimson border-crimson/30'; label = 'Nevhodné / výjimečně'; }
-            else if (total < 7.8) { badgeClass = 'bg-amber/15 text-amber border-amber/30'; label = 'S rozvahou'; }
+            let label = total >= 8.8 ? 'Špičková volba' : 'Výborné';
+            if (total < 5.0) { badgeClass = 'bg-crimson/15 text-crimson border-crimson/30'; label = 'Nevhodné / výjimečně'; }
+            else if (total < 7.6) { badgeClass = 'bg-amber/15 text-amber border-amber/30'; label = 'S rozvahou'; }
 
             return {
                 score: total,
@@ -2587,7 +2639,12 @@
             const satLimit = Math.round((target * 0.10) / 9);
             const satOk = sumSat <= satLimit;
 
-            let dayScore = (sCal * 0.30) + (avgFood * 0.35) + ((pOk ? 9.0 : 5.2) * 0.12) + ((fibOk ? 9.0 : 5.5) * 0.08) + ((saltOk ? 9.5 : 3.0) * 0.08) + ((satOk ? 9.0 : 3.5) * 0.07);
+            const pRatioScore = clamp10(4.0 + Math.min(1.4, sumP / (profile.pGoal || 1)) * 4.5);
+            const fibRatioScore = clamp10(4.0 + Math.min(1.3, sumFib / (profile.fibGoal || 1)) * 4.6);
+            const saltScore = clamp10(10.0 - Math.max(0, sumSalt - 3.5) * 2.6);
+            const satScore = clamp10(10.0 - Math.max(0, sumSat - satLimit * 0.7) * 0.85);
+            const rawDayWeighted = (sCal * 0.28) + (avgFood * 0.36) + (pRatioScore * 0.13) + (fibRatioScore * 0.08) + (saltScore * 0.08) + (satScore * 0.07);
+            let dayScore = 5.8 + (rawDayWeighted - 5.8) * 1.25;
             if (!saltOk) dayScore -= 1.0;
             if (!satOk) dayScore -= 0.7;
             dayScore = clamp10(dayScore);
@@ -2904,6 +2961,73 @@
             lucide.createIcons();
         }
 
+
+        // ----------------------------------------------------------
+        // 10B. SLOUČENÍ DUPLICITNÍCH POLOŽEK V RÁMCI JEDNÉ DENNÍ DOBY
+        // ----------------------------------------------------------
+        function isSameDiaryItemDuplicate(a, b) {
+            if (!a || !b) return false;
+            return normalizeFoodKey(a.name) === normalizeFoodKey(b.name) && Boolean(a.isLiquid) === Boolean(b.isLiquid);
+        }
+
+        function mergeEntryIntoSlotArray(slotArray, incomingEntry) {
+            if (!Array.isArray(slotArray)) return incomingEntry;
+            const matchIdx = slotArray.findIndex(existing => isSameDiaryItemDuplicate(existing, incomingEntry));
+            if (matchIdx === -1) {
+                slotArray.push(incomingEntry);
+                return { merged: false, entry: incomingEntry };
+            }
+
+            const target = slotArray[matchIdx];
+            const g1 = Math.max(0, Number(target.grams) || 0);
+            const g2 = Math.max(0, Number(incomingEntry.grams) || 0);
+            const totalGrams = +(g1 + g2).toFixed(1);
+
+            target.grams = totalGrams;
+            target.kcal = +((Number(target.kcal) || 0) + (Number(incomingEntry.kcal) || 0)).toFixed(1);
+            target.p = +((Number(target.p) || 0) + (Number(incomingEntry.p) || 0)).toFixed(1);
+            target.c = +((Number(target.c) || 0) + (Number(incomingEntry.c) || 0)).toFixed(1);
+            target.sugar = +((Number(target.sugar) || 0) + (Number(incomingEntry.sugar) || 0)).toFixed(1);
+            target.f = +((Number(target.f) || 0) + (Number(incomingEntry.f) || 0)).toFixed(1);
+            target.satFat = +((Number(target.satFat) || 0) + (Number(incomingEntry.satFat) || 0)).toFixed(1);
+            target.fib = +((Number(target.fib) || 0) + (Number(incomingEntry.fib) || 0)).toFixed(1);
+            target.salt = +((Number(target.salt) || 0) + (Number(incomingEntry.salt) || 0)).toFixed(2);
+            if (incomingEntry.hydrationFactor) target.hydrationFactor = incomingEntry.hydrationFactor;
+
+            if (totalGrams > 0) {
+                const per100 = {
+                    name: target.name,
+                    isLiquid: !!target.isLiquid,
+                    hydrationFactor: target.hydrationFactor || 0,
+                    kcal: (target.kcal / totalGrams) * 100,
+                    p: (target.p / totalGrams) * 100,
+                    c: (target.c / totalGrams) * 100,
+                    sugar: (target.sugar / totalGrams) * 100,
+                    f: (target.f / totalGrams) * 100,
+                    satFat: (target.satFat / totalGrams) * 100,
+                    fib: (target.fib / totalGrams) * 100,
+                    salt: (target.salt / totalGrams) * 100
+                };
+                const catalogRecord = ensureCatalogMap()[normalizeFoodKey(target.name)] || getAllFoods().find(x => normalizeFoodKey(x.name) === normalizeFoodKey(target.name));
+                const ev = scoreFoodItem(catalogRecord || per100);
+                target.score = ev.scoreStr;
+                target.scoreReason = ev.why;
+            }
+
+            return { merged: true, entry: target };
+        }
+
+        function deduplicateSlotItems(slotArray) {
+            if (!Array.isArray(slotArray) || slotArray.length <= 1) return slotArray || [];
+            const result = [];
+            for (const item of slotArray) {
+                mergeEntryIntoSlotArray(result, item);
+            }
+            slotArray.length = 0;
+            result.forEach(r => slotArray.push(r));
+            return slotArray;
+        }
+
         function renderOverview() {
             const day = getDay(state.currentDate);
             const prof = state.profile;
@@ -3107,6 +3231,9 @@
             const container = document.getElementById('diary-meals-and-activities');
             mealSlotEvaluationsMap = {};
             const orderedSlots = getOrderedMealSlotsForCurrentTime();
+            orderedSlots.forEach(s => {
+                if (Array.isArray(day[s.key])) deduplicateSlotItems(day[s.key]);
+            });
 
             const mealsHtml = orderedSlots.map(slot => {
                 const items = day[slot.key] || [];
@@ -3289,11 +3416,11 @@
                         if (moved) {
                             if (!day[targetSlot]) day[targetSlot] = [];
                             moved.mealSlot = targetSlot;
-                            day[targetSlot].push(moved);
+                            const res = mergeEntryIntoSlotArray(day[targetSlot], moved);
                             await saveState();
                             renderOverview();
                             const slotName = (MEAL_SLOTS.find(s => s.key === targetSlot) || {}).title || '';
-                            showToast(`Přesunuto: ${slotName}`);
+                            showToast(res.merged ? `Sloučeno do: ${slotName}` : `Přesunuto: ${slotName}`);
                         }
                     }
                 };
@@ -3317,8 +3444,9 @@
                     if (!curDay[s.key]) curDay[s.key] = [];
                     yList.forEach(item => {
                         const cloned = JSON.parse(JSON.stringify(item));
+                        cloned.mealSlot = s.key;
                         persistFoodToDeviceCatalog(null, cloned);
-                        curDay[s.key].push(cloned);
+                        mergeEntryIntoSlotArray(curDay[s.key], cloned);
                         copiedCount++;
                     });
                 }
@@ -3438,6 +3566,7 @@
         function onDbSearchInput() {
             const q = document.getElementById('db-search-input').value.trim();
             document.getElementById('db-clear-btn').classList.toggle('hidden', !q);
+            if (q.length >= 2) showOnlineAssistPanel();
             renderFoodsDb();
             clearTimeout(searchTimer);
             if (q.length >= 2) searchTimer = setTimeout(() => fetchOpenFoodFacts(q, false), 550);
@@ -3452,7 +3581,9 @@
         function searchOnlineNow() {
             const q = document.getElementById('db-search-input').value.trim();
             if (!q) { showToast('Napište název potraviny nebo jídla'); return; }
+            showOnlineAssistPanel();
             fetchOpenFoodFacts(q, true);
+            fetchRecipeAverageOnline();
         }
 
         async function fetchOpenFoodFacts(query, showFeedback = false) {
@@ -3814,10 +3945,12 @@
             const day = getDay(state.currentDate);
             if (!day[targetSlot]) day[targetSlot] = [];
             const entry = buildDiaryEntryFromFood(food, grams, targetSlot);
-            day[targetSlot].push(entry);
+            const mergeRes = mergeEntryIntoSlotArray(day[targetSlot], entry);
             persistFoodToDeviceCatalog(food, entry);
             await recordRecentFood(food);
-            showToast(`Zapsáno: ${food.name} (${grams} ${detectLiquidItem(food) ? 'ml' : 'g'})`);
+            showToast(mergeRes.merged
+                ? `Sloučeno v deníku: ${food.name} (${mergeRes.entry.grams} ${detectLiquidItem(food) ? 'ml' : 'g'})`
+                : `Zapsáno: ${food.name} (${grams} ${detectLiquidItem(food) ? 'ml' : 'g'})`);
             if (activeTab === 'overview') renderOverview();
         }
 
@@ -3838,9 +3971,9 @@
                 showToast('Zápis upraven');
             } else {
                 if (!day[mealSlot]) day[mealSlot] = [];
-                day[mealSlot].push(entry);
+                const mergeRes = mergeEntryIntoSlotArray(day[mealSlot], entry);
                 await recordRecentFood(selectedFood);
-                showToast(`Zapsáno: ${selectedFood.name}`);
+                showToast(mergeRes.merged ? `Sloučeno v deníku: ${selectedFood.name}` : `Zapsáno: ${selectedFood.name}`);
             }
 
             await saveState();
@@ -5138,6 +5271,218 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+
+        // ----------------------------------------------------------
+        // 11B. POLOAUTOMATICKÉ HLEDÁNÍ (KALORICKÉ TABULKY, RECEPTY, TEXT)
+        // ----------------------------------------------------------
+        function showOnlineAssistPanel() {
+            const p = document.getElementById('online-assist-panel');
+            if (p) p.classList.remove('hidden');
+        }
+
+        function openKalorickeTabulkySearch() {
+            const q = (document.getElementById('db-search-input').value || '').trim();
+            if (!q) {
+                showToast('Nejprve napište název potraviny nebo jídla');
+                return;
+            }
+            showOnlineAssistPanel();
+            const url = `https://www.kaloricketabulky.cz/potraviny?q=${encodeURIComponent(q)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            showToast('Otevřeny Kalorické tabulky – hodnoty můžete vložit do „Vložit text“ nebo „Ručně“');
+        }
+
+        function toggleQuickPasteImporter() {
+            showOnlineAssistPanel();
+            const box = document.getElementById('quick-paste-importer-box');
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function applyPastedNutritionText() {
+            const raw = (document.getElementById('quick-paste-textarea').value || '').trim();
+            if (!raw) { showToast('Vložte text s nutričními hodnotami'); return; }
+            const norm = raw.replace(/,/g, '.');
+            const qName = (document.getElementById('db-search-input').value || '').trim();
+            const colonPrefix = raw.split(':')[0];
+            const name = (colonPrefix && colonPrefix.length < 65 && !/kcal|bílkovin|sacharid|tuk/i.test(colonPrefix))
+                ? colonPrefix.trim()
+                : (qName || 'Položka z webu');
+
+            const num = (re) => {
+                const m = norm.match(re);
+                return m ? parseFloat(m[1]) : undefined;
+            };
+
+            const kcal = num(/(?:energie|energy|kcal)[^\d]{0,16}(\d+(?:\.\d+)?)/i) ?? num(/(\d+(?:\.\d+)?)\s*kcal/i) ?? 0;
+            const p = num(/(?:bílkovin[ay]?|b\b|protein[s]?|proteiny?)[^\d]{0,12}(\d+(?:\.\d+)?)/i) ?? 0;
+            const c = num(/(?:sacharid[y]?|s\b|carbohydrat[es]?|sacharidy)[^\d]{0,12}(\d+(?:\.\d+)?)/i) ?? 0;
+            const sugar = num(/(?:cukr[y]?|sugars?)[^\d]{0,12}(\d+(?:\.\d+)?)/i) ?? 0;
+            const f = num(/(?:tuk[y]?|t\b|\bfat\b|tuky)[^\d]{0,12}(\d+(?:\.\d+)?)/i) ?? 0;
+            const sat = num(/(?:nasycen[éea-z]*|saturates?)[^\d]{0,16}(\d+(?:\.\d+)?)/i) ?? 0;
+            const fib = num(/(?:vláknin[a-z]*|fib(?:re|er)?)[^\d]{0,14}(\d+(?:\.\d+)?)/i) ?? 0;
+            const salt = num(/(?:sůl|soli|\bsalt\b)[^\d]{0,14}(\d+(?:\.\d+)?)/i) ?? 0;
+
+            const item = {
+                id: 'web_paste_' + Date.now(),
+                name,
+                brand: 'Kalorické tabulky / web',
+                category: 'Online / ruční import',
+                iconType: 'dish',
+                kcal: +kcal.toFixed(1),
+                p: +p.toFixed(1),
+                c: +c.toFixed(1),
+                sugar: +sugar.toFixed(1),
+                f: +f.toFixed(1),
+                satFat: +sat.toFixed(1),
+                fib: +fib.toFixed(1),
+                salt: +salt.toFixed(2),
+                packageSize: 100,
+                additives: [],
+                source: 'custom'
+            };
+
+            state.customFoods.unshift(item);
+            persistFoodToDeviceCatalog(item);
+            saveState();
+            renderFoodsDb();
+            openFoodDetail(item);
+            showToast(`Načteno: ${name}`);
+        }
+
+        async function fetchRecipeAverageOnline() {
+            const q = (document.getElementById('db-search-input').value || '').trim();
+            if (!q) { showToast('Napište název jídla nebo receptu'); return; }
+            showOnlineAssistPanel();
+            const box = document.getElementById('recipe-average-box');
+            if (!box) return;
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="flex items-center gap-2 font-mono text-xs text-muted"><div class="w-3.5 h-3.5 border-2 border-sage border-t-transparent rounded-full animate-spin"></div><span>Hledám a průměruji recepty pro „${escapeHtml(q)}“...</span></div>`;
+
+            try {
+                const offUrl = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=product_name,product_name_cs,brands,categories,nutriments`;
+                const res = await fetch(offUrl);
+                const data = await res.json();
+                const prods = (data.products || []).filter(p => {
+                    const n = p.nutriments || {};
+                    const k = Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0);
+                    const nm = (p.product_name_cs || p.product_name || '').trim();
+                    return nm && !isNaN(k) && k > 15 && k < 900;
+                });
+
+                const recipeLike = prods.filter(p => {
+                    const hay = `${p.product_name_cs || ''} ${p.product_name || ''} ${p.categories || ''} ${p.brands || ''}`.toLowerCase();
+                    return /recept|recipe|domác|home|hotov|meal|dish|jídlo|polévk|lívanc|guláš|svíčkov|rýž|těstovin|káše|kaše/i.test(hay);
+                });
+                const samplePool = (recipeLike.length >= 2 ? recipeLike : prods).slice(0, 8);
+
+                const localMatches = getAllFoods().filter(f => {
+                    const hay = `${f.name} ${f.category}`.toLowerCase();
+                    return q.toLowerCase().split(/\s+/).filter(w => w.length >= 2).some(w => hay.includes(w));
+                }).slice(0, 4);
+
+                const combinedSamples = [];
+                samplePool.forEach(p => {
+                    const n = p.nutriments || {};
+                    combinedSamples.push({
+                        name: (p.product_name_cs || p.product_name || '').trim(),
+                        src: (p.brands || 'Online recept').split(',')[0].trim(),
+                        kcal: Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0),
+                        p: Number(n.proteins_100g || 0),
+                        c: Number(n.carbohydrates_100g || 0),
+                        sugar: Number(n.sugars_100g || 0),
+                        f: Number(n.fat_100g || 0),
+                        satFat: Number(n['saturated-fat_100g'] || 0),
+                        fib: Number(n.fiber_100g || 0),
+                        salt: Number(n.salt_100g || 0)
+                    });
+                });
+                localMatches.forEach(lf => {
+                    combinedSamples.push({
+                        name: lf.name,
+                        src: lf.brand || 'Katalog',
+                        kcal: Number(lf.kcal) || 0,
+                        p: Number(lf.p) || 0,
+                        c: Number(lf.c) || 0,
+                        sugar: Number(lf.sugar) || 0,
+                        f: Number(lf.f) || 0,
+                        satFat: Number(lf.satFat) || 0,
+                        fib: Number(lf.fib) || 0,
+                        salt: Number(lf.salt) || 0
+                    });
+                });
+
+                if (combinedSamples.length === 0) {
+                    box.innerHTML = `
+                        <div class="space-y-1.5">
+                            <p class="text-xs text-ink font-semibold">Pro „${escapeHtml(q)}“ se nepodařilo najít dostatek veřejných receptů pro automatický průměr.</p>
+                            <p class="text-[11px] text-muted">Můžete otevřít <button type="button" onclick="openKalorickeTabulkySearch()" class="underline font-bold text-cobalt">Kalorické tabulky</button> nebo zadat hodnoty ručně.</p>
+                        </div>`;
+                    return;
+                }
+
+                const avg = (key, dec = 1) => {
+                    const sum = combinedSamples.reduce((s, x) => s + (Number(x[key]) || 0), 0);
+                    return +(sum / combinedSamples.length).toFixed(dec);
+                };
+
+                const avgItem = {
+                    id: 'avg_rec_' + Date.now(),
+                    name: `${q.charAt(0).toUpperCase() + q.slice(1)} (průměr z ${combinedSamples.length} receptů)`,
+                    brand: 'Průměr z receptů',
+                    category: 'Hotová jídla',
+                    iconType: 'dish',
+                    isPreparedMeal: true,
+                    kcal: avg('kcal', 1),
+                    p: avg('p', 1),
+                    c: avg('c', 1),
+                    sugar: avg('sugar', 1),
+                    f: avg('f', 1),
+                    satFat: avg('satFat', 1),
+                    fib: avg('fib', 1),
+                    salt: avg('salt', 2),
+                    packageSize: 250,
+                    additives: [],
+                    source: 'custom'
+                };
+
+                const ev = scoreFoodItem(avgItem);
+                window._lastComputedRecipeAverage = avgItem;
+
+                box.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="font-mono text-[10px] uppercase font-bold text-sage block">Vypočtený průměr na 100 g (ze ${combinedSamples.length} zdrojů)</span>
+                            <strong class="font-num text-sm font-extrabold text-ink">${escapeHtml(avgItem.name)}</strong>
+                        </div>
+                        <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded border ${ev.badgeClass}">${ev.scoreStr}/10</span>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5 font-mono text-[11px]">
+                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Energie</span><strong>${Math.round(avgItem.kcal)} kcal</strong></div>
+                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Bílkoviny</span><strong>${avgItem.p} g</strong></div>
+                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Sacharidy</span><strong>${avgItem.c} g</strong></div>
+                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Tuky</span><strong>${avgItem.f} g</strong></div>
+                    </div>
+                    <div class="text-[11px] text-muted">Zdroje v průměru: ${escapeHtml(combinedSamples.slice(0, 4).map(x => `${x.name} (${Math.round(x.kcal)} kcal)`).join(' · '))}</div>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" onclick="saveAndOpenRecipeAverage()" class="min-h-[34px] px-3 py-1 rounded-xl bg-sage text-paper font-bold text-xs">Uložit průměr a otevřít</button>
+                    </div>
+                `;
+            } catch (_) {
+                box.innerHTML = `<p class="text-xs text-crimson">Online průměr receptů se nepodařilo načíst. Můžete otevřít <button type="button" onclick="openKalorickeTabulkySearch()" class="underline font-bold">Kalorické tabulky</button>.</p>`;
+            }
+        }
+
+        async function saveAndOpenRecipeAverage() {
+            const item = window._lastComputedRecipeAverage;
+            if (!item) return;
+            state.customFoods.unshift(item);
+            persistFoodToDeviceCatalog(item);
+            await saveState();
+            renderFoodsDb();
+            openFoodDetail(item);
+            showToast('Průměr z receptů uložen do databáze');
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
