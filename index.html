@@ -6,10 +6,6 @@
     <meta name="theme-color" content="#F7F5F0">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-
- <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
     <title>NutriPulse – Chytrý nutriční a kalorický deník</title>
 
     <!-- Google Fonts -->
@@ -380,6 +376,9 @@
                     <div id="yesterday-review-card" class="bg-surface p-4 rounded-2xl border hairline shadow-lab"></div>
                 </div>
 
+                <!-- #11: Věcný přehled zbývajících hodnot a blízkosti limitů ke konci dne -->
+                <div id="eod-remaining-summary-card" class="hidden bg-surface p-4 rounded-2xl border hairline shadow-lab"></div>
+
                 <!-- DENNÍ JÍDELNÍČEK A AKTIVITY -->
                 <div id="diary-meals-and-activities" class="space-y-3"></div>
             </section>
@@ -462,6 +461,7 @@
                             </div>
 
                             <div id="recipe-average-box" class="hidden p-3 rounded-xl bg-sage/10 border border-sage/25 space-y-2"></div>
+                            <div id="compound-meal-drivers-box" class="hidden p-3 rounded-xl bg-paper border hairline space-y-2"></div>
 
                             <div id="quick-paste-importer-box" class="hidden p-3 rounded-xl bg-paper border hairline space-y-2">
                                 <div class="flex items-center justify-between gap-2">
@@ -1270,6 +1270,13 @@
             const cat = String((food && food.category) || '').toLowerCase();
             const icon = (food && food.iconType) || '';
 
+            if (/malin/.test(name) && /vod|limonád|sirup|nápoj|pití|čaji|čaj/.test(name)) return '🍓';
+            if (/malin/.test(name)) return '🍓';
+            if (/borůvk/.test(name)) return '🫐';
+            if (/jahod/.test(name)) return '🍓';
+            if (/banán/.test(name)) return '🍌';
+            if (/jablk/.test(name)) return '🍎';
+            if (/rajčat|okurk|paprik|mrkev|salát|zelenin/.test(name)) return '🥗';
             if (/lívanc|palačink|vafle/.test(name)) return '🥞';
             if (/rýž|rizoto|kari/.test(name)) return '🍚';
             if (/těstovin|špaget|penne|lasagn/.test(name)) return '🍝';
@@ -3061,38 +3068,74 @@
             const alertsBanner = document.getElementById('limit-alerts-banner');
             lastLimitAlertsPayload = [];
 
-            if (kcal > totalLimit) {
+            // #10 – Dvoustupňová hranice překročení limitů:
+            // Pásmo 1 (mírné překročení): jemné žluté/ambrové upozornění
+            // Pásmo 2 (výrazné překročení): výrazné červené varování
+            const kcalOver = kcal - totalLimit;
+            const kcalSevereThreshold = Math.max(200, Math.round(totalLimit * 0.12));
+            if (kcalOver > 0) {
+                const isSevere = kcalOver >= kcalSevereThreshold;
+                const pctOver = totalLimit > 0 ? Math.round((kcalOver / totalLimit) * 100) : 0;
                 const topKcal = [...taggedItems].sort((a, b) => b.kcal - a.kcal).slice(0, 3).map(x => `${x.slotTitle}: ${x.name} (${Math.round(x.kcal)} kcal)`);
                 lastLimitAlertsPayload.push({
-                    title: `Překročen limit kalorií o ${Math.round(kcal - totalLimit)} kcal`,
-                    whyBad: 'Dlouhodobý nadbytek energie vede k ukládání tukových zásob a brzdí redukci hmotnosti.',
+                    tier: isSevere ? 'severe' : 'mild',
+                    title: isSevere
+                        ? `Výrazně překročen limit kalorií: +${Math.round(kcalOver)} kcal (+${pctOver} % nad ${totalLimit} kcal)`
+                        : `Mírně překročen limit kalorií: +${Math.round(kcalOver)} kcal (+${pctOver} % nad ${totalLimit} kcal)`,
+                    whyBad: isSevere
+                        ? 'Výraznější nadbytek energie již znatelně posouvá denní bilanci mimo cíl.'
+                        : 'Jde o mírné překročení limitu – lze snadno srovnat v dalších dnech nebo lehkým pohybem.',
                     culprits: topKcal,
                     whatToDo: 'Zmenšete přílohy nebo tučné složky v dalších jídlech a zařaďte více zeleniny s nízkou energetickou hodnotou.'
                 });
             }
+
+            const saltSevereThreshold = 6.5; // 5.0 g limit -> mírné do 6.5 g, výrazné od 6.5 g
             if (salt > 5.0) {
+                const isSevere = salt >= saltSevereThreshold;
+                const overG = +(salt - 5.0).toFixed(2);
+                const pctOver = Math.round((overG / 5.0) * 100);
                 const topSalt = [...taggedItems].filter(x => (x.salt || 0) > 0.3).sort((a, b) => (b.salt || 0) - (a.salt || 0)).slice(0, 3).map(x => `${x.slotTitle}: ${x.name} (${(x.salt || 0).toFixed(2)} g soli)`);
                 lastLimitAlertsPayload.push({
-                    title: `Překročen limit soli (${salt.toFixed(2)} g / 5,0 g)`,
-                    whyBad: 'Nadměrný příjem soli zvyšuje krevní tlak, zadržuje vodu v těle a dlouhodobě zatěžuje cévy i ledviny.',
+                    tier: isSevere ? 'severe' : 'mild',
+                    title: isSevere
+                        ? `Výrazně překročen limit soli: ${salt.toFixed(2)} g / 5,0 g (+${overG.toFixed(2)} g, +${pctOver} %)`
+                        : `Mírně překročen limit soli: ${salt.toFixed(2)} g / 5,0 g (+${overG.toFixed(2)} g, +${pctOver} %)`,
+                    whyBad: 'Nadměrný příjem soli zvyšuje krevní tlak, zadržuje vodu v těle a zatěžuje cévy i ledviny.',
                     culprits: topSalt,
                     whatToDo: 'Omezte uzeniny, tavené a tvrdé slané sýry, slané snacky a hotová dochucovadla. Dochucujte bylinkami.'
                 });
             }
+
+            const sugarSevereThreshold = 65; // 50 g limit -> mírné do 65 g, výrazné od 65 g
             if (sugar > 50) {
+                const isSevere = sugar >= sugarSevereThreshold;
+                const overG = +(sugar - 50).toFixed(1);
+                const pctOver = Math.round((overG / 50) * 100);
                 const topSug = [...taggedItems].filter(x => (x.sugar || 0) > 3).sort((a, b) => (b.sugar || 0) - (a.sugar || 0)).slice(0, 3).map(x => `${x.slotTitle}: ${x.name} (${(x.sugar || 0).toFixed(1)} g cukrů)`);
                 lastLimitAlertsPayload.push({
-                    title: `Vyšší příjem cukrů (${sugar.toFixed(1)} g / 50 g)`,
-                    whyBad: 'Vysoký příjem jednoduchých cukrů způsobuje rychlé výkyvy glykémie, únavu a zvyšuje riziko zubního kazu i přibírání.',
+                    tier: isSevere ? 'severe' : 'mild',
+                    title: isSevere
+                        ? `Výrazně překročen limit cukrů: ${sugar.toFixed(1)} g / 50 g (+${overG.toFixed(1)} g, +${pctOver} %)`
+                        : `Mírně překročen limit cukrů: ${sugar.toFixed(1)} g / 50 g (+${overG.toFixed(1)} g, +${pctOver} %)`,
+                    whyBad: 'Vyšší příjem jednoduchých cukrů způsobuje výkyvy glykémie a zvyšuje energetickou hustotu jídelníčku.',
                     culprits: topSug,
                     whatToDo: 'Nahraďte slazené nápoje a sladkosti čistou vodou, neslazeným čajem, čerstvým ovocem nebo bílým jogurtem.'
                 });
             }
+
+            const satSevereThreshold = Math.max(satLimit + 6, Math.round(satLimit * 1.25));
             if (sat > satLimit) {
+                const isSevere = sat >= satSevereThreshold;
+                const overG = +(sat - satLimit).toFixed(1);
+                const pctOver = satLimit > 0 ? Math.round((overG / satLimit) * 100) : 0;
                 const topSat = [...taggedItems].filter(x => (x.satFat || 0) > 1.5).sort((a, b) => (b.satFat || 0) - (a.satFat || 0)).slice(0, 3).map(x => `${x.slotTitle}: ${x.name} (${(x.satFat || 0).toFixed(1)} g nas. tuků)`);
                 lastLimitAlertsPayload.push({
-                    title: `Překročen limit nasycených tuků (${sat.toFixed(1)} g / ${satLimit} g)`,
-                    whyBad: 'Nadbytek nasycených mastných kyselin zvyšuje hladinu LDL cholesterolu a riziko srdečně-cévních onemocnění.',
+                    tier: isSevere ? 'severe' : 'mild',
+                    title: isSevere
+                        ? `Výrazně překročen limit nasycených tuků: ${sat.toFixed(1)} g / ${satLimit} g (+${overG.toFixed(1)} g, +${pctOver} %)`
+                        : `Mírně překročen limit nasycených tuků: ${sat.toFixed(1)} g / ${satLimit} g (+${overG.toFixed(1)} g, +${pctOver} %)`,
+                    whyBad: 'Nadbytek nasycených mastných kyselin zvyšuje hladinu LDL cholesterolu.',
                     culprits: topSat,
                     whatToDo: 'Vyměňte tučné maso, máslo, smetanu a oplatky za libové maso, ryby, ořechy nebo rostlinné oleje.'
                 });
@@ -3100,15 +3143,21 @@
 
             if (lastLimitAlertsPayload.length > 0) {
                 alertsBanner.classList.remove('hidden');
-                alertsBanner.innerHTML = lastLimitAlertsPayload.map((w, i) => `
-                    <button type="button" onclick="openLimitAlertDetail(${i})" class="w-full px-3 py-2 rounded-xl bg-crimson/10 border border-crimson/25 text-crimson text-xs font-bold flex items-center justify-between gap-2 text-left hover:bg-crimson/15 transition">
+                alertsBanner.innerHTML = lastLimitAlertsPayload.map((w, i) => {
+                    const isSevere = w.tier === 'severe';
+                    const rowClass = isSevere
+                        ? 'bg-crimson/10 border-crimson/25 text-crimson hover:bg-crimson/15'
+                        : 'bg-amber/15 border-amber/30 text-amber hover:bg-amber/20';
+                    const badgeText = isSevere ? 'Varování · Detail' : 'Mírné · Detail';
+                    return `
+                    <button type="button" onclick="openLimitAlertDetail(${i})" class="w-full px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 text-left transition ${rowClass}">
                         <span class="flex items-center gap-2 min-w-0">
-                            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                            <i data-lucide="${isSevere ? 'alert-triangle' : 'info'}" class="w-4 h-4 shrink-0"></i>
                             <span class="truncate">${escapeHtml(w.title)}</span>
                         </span>
-                        <span class="font-mono text-[10px] underline shrink-0">Detail</span>
-                    </button>
-                `).join('');
+                        <span class="font-mono text-[10px] underline shrink-0">${badgeText}</span>
+                    </button>`;
+                }).join('');
             } else {
                 alertsBanner.classList.add('hidden');
                 alertsBanner.innerHTML = '';
@@ -3167,19 +3216,22 @@
             const tagEl = document.getElementById('kcal-status-tag');
 
             if (rem < 0) {
-                ring.style.stroke = '#A63A3A';
+                const overAbs = Math.abs(rem);
+                const severe = overAbs >= kcalSevereThreshold;
+                ring.style.stroke = severe ? '#A63A3A' : '#B8862D';
                 ringLabel.textContent = 'Nad limit';
-                remEl.textContent = Math.abs(rem).toLocaleString('cs-CZ');
-                remEl.className = 'font-num text-3xl font-extrabold text-crimson mt-0.5';
-                tagEl.textContent = 'Nad limit';
-                tagEl.className = 'font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-crimson/15 text-crimson';
+                remEl.textContent = overAbs.toLocaleString('cs-CZ');
+                remEl.className = `font-num text-3xl font-extrabold ${severe ? 'text-crimson' : 'text-amber'} mt-0.5`;
+                tagEl.textContent = severe ? 'Nad limitem' : 'Mírně nad limitem';
+                tagEl.className = `font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg ${severe ? 'bg-crimson/15 text-crimson' : 'bg-amber/15 text-amber'}`;
             } else {
-                ring.style.stroke = '#2E6F5E';
+                const nearLimit = totalLimit > 0 && (kcal / totalLimit) >= 0.85;
+                ring.style.stroke = nearLimit ? '#B8862D' : '#2E6F5E';
                 ringLabel.textContent = 'Zbývá';
                 remEl.textContent = rem.toLocaleString('cs-CZ');
                 remEl.className = 'font-num text-3xl font-extrabold text-ink mt-0.5';
-                tagEl.textContent = 'V limitu';
-                tagEl.className = 'font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sage/15 text-sage';
+                tagEl.textContent = nearLimit ? 'Blízko limitu' : 'V limitu';
+                tagEl.className = `font-mono text-[11px] font-bold px-2.5 py-1 rounded-lg ${nearLimit ? 'bg-amber/15 text-amber' : 'bg-sage/15 text-sage'}`;
             }
 
             const setBar = (idVal, idGoal, idBar, val, goal, dec = 0) => {
@@ -3201,7 +3253,64 @@
             const saltBar = document.getElementById('m-salt-bar');
             document.getElementById('m-salt-val').textContent = salt.toFixed(2);
             saltBar.style.width = `${Math.min(100, (salt / 5.0) * 100)}%`;
-            saltBar.className = `h-full rounded-full transition-all duration-500 ${salt > 5.0 ? 'bg-crimson' : 'bg-amber'}`;
+            saltBar.className = `h-full rounded-full transition-all duration-500 ${salt >= saltSevereThreshold ? 'bg-crimson' : (salt > 5.0 || salt >= 4.25) ? 'bg-amber' : 'bg-sage'}`;
+
+            // #11 – Věcný přehled zbývajících hodnot a blízkosti limitů ke konci dne
+            const eodCard = document.getElementById('eod-remaining-summary-card');
+            if (eodCard) {
+                const isEvening = state.currentDate !== todayISO() || new Date().getHours() >= 17;
+                const remP = +(prof.pGoal - p).toFixed(1);
+                const remC = +(prof.cGoal - c).toFixed(1);
+                const remF = +(prof.fGoal - f).toFixed(1);
+                const remFib = +(prof.fibGoal - fib).toFixed(1);
+                const remWater = +(prof.waterGoal - totalHydration).toFixed(2);
+
+                const remainingLines = [];
+                if (rem > 0) remainingLines.push(`Zbývá ${rem} kcal`);
+                else remainingLines.push(`Nad limitem o ${Math.abs(rem)} kcal`);
+                if (remP > 0) remainingLines.push(`Bílkoviny: chybí ${remP} g`);
+                if (remFib > 0) remainingLines.push(`Vláknina: chybí ${remFib.toFixed(1)} g`);
+                if (remWater > 0) remainingLines.push(`Voda: chybí ${remWater.toFixed(2)} l`);
+
+                const nearOrOver = [];
+                if (totalLimit > 0 && kcal / totalLimit >= 0.85 && kcal <= totalLimit) {
+                    nearOrOver.push(`Kalorie na ${Math.round((kcal / totalLimit) * 100)} % (zbývá ${rem} kcal)`);
+                }
+                if (salt > 5.0) nearOrOver.push(`Sůl: ${salt.toFixed(2)} / 5,0 g (+${(salt - 5.0).toFixed(2)} g)`);
+                else if (salt >= 4.0) nearOrOver.push(`Sůl blízko limitu: ${salt.toFixed(2)} / 5,0 g`);
+
+                if (sugar > 50) nearOrOver.push(`Cukry: ${sugar.toFixed(1)} / 50 g (+${(sugar - 50).toFixed(1)} g)`);
+                else if (sugar >= 40) nearOrOver.push(`Cukry blízko limitu: ${sugar.toFixed(1)} / 50 g`);
+
+                if (sat > satLimit) nearOrOver.push(`Nas. tuky: ${sat.toFixed(1)} / ${satLimit} g (+${(sat - satLimit).toFixed(1)} g)`);
+                else if (sat >= satLimit * 0.8) nearOrOver.push(`Nas. tuky blízko limitu: ${sat.toFixed(1)} / ${satLimit} g`);
+
+                if (remC < 0) nearOrOver.push(`Sacharidy nad cílem o ${Math.abs(remC).toFixed(1)} g`);
+                if (remF < 0) nearOrOver.push(`Tuky nad cílem o ${Math.abs(remF).toFixed(1)} g`);
+
+                if (isEvening && (taggedItems.length > 0 || totalHydration > 0)) {
+                    eodCard.classList.remove('hidden');
+                    eodCard.innerHTML = `
+                        <div class="flex items-center justify-between gap-2 border-b hairline pb-2 mb-2.5">
+                            <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-ink">Konec dne · Zbývá a blízkost limitů</span>
+                            <span class="font-mono text-[11px] font-bold text-muted">${rem > 0 ? rem + ' kcal zbývá' : Math.abs(rem) + ' kcal nad limit'}</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                            <div class="p-3 rounded-xl bg-paper border hairline space-y-1">
+                                <span class="font-mono text-[10px] font-bold uppercase text-sage block">Zbývá doplnit</span>
+                                <div class="font-mono text-[11px] text-ink font-semibold">${escapeHtml(remainingLines.join(' · '))}</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-paper border hairline space-y-1">
+                                <span class="font-mono text-[10px] font-bold uppercase text-terracotta block">Blízko limitu / přes limit</span>
+                                <div class="font-mono text-[11px] text-ink font-semibold">${nearOrOver.length ? escapeHtml(nearOrOver.join(' · ')) : 'Žádný limit není překročen ani těsně u hranice.'}</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    eodCard.classList.add('hidden');
+                    eodCard.innerHTML = '';
+                }
+            }
 
             document.getElementById('water-current').textContent = totalHydration.toFixed(2);
             document.getElementById('water-target').textContent = prof.waterGoal.toFixed(2);
@@ -4516,9 +4625,39 @@
                 scoreNum = s.score;
                 headingText = `Denní přehled · ${formatCzDate(iso)}`;
                 subText = s.hasData ? `${ev.verdict} · Aktivní zápis` : 'Pro vybraný den nejsou zapsána žádná jídla';
-                noteText = ev.humanSummary || 'Vyvážený příjem bílkovin a vlákniny pomáhá udržet stabilní energii během dne.';
+
+                // #9 – Konkrétní číselné vyjádření překročení / nedodržení limitu v jednotkách i %
+                const fmtDeltaPct = (val, limit, unit, dec = 0, mode = 'max') => {
+                    if (!limit || limit <= 0) return null;
+                    const diff = val - limit;
+                    const pct = Math.round((Math.abs(diff) / limit) * 100);
+                    const vStr = dec > 0 ? Number(val).toFixed(dec) : Math.round(val);
+                    const lStr = dec > 0 ? Number(limit).toFixed(dec) : Math.round(limit);
+                    const dStr = dec > 0 ? Math.abs(diff).toFixed(dec) : Math.abs(Math.round(diff));
+                    if (mode === 'max' && diff > 0) {
+                        return `překročeno o ${dStr} ${unit} (+${pct} %; ${vStr}/${lStr} ${unit})`;
+                    }
+                    if (mode === 'min' && diff < 0) {
+                        return `nedodrženo o ${dStr} ${unit} (-${pct} %; ${vStr}/${lStr} ${unit})`;
+                    }
+                    return null;
+                };
+
+                const limitDeviations = s.hasData ? [
+                    fmtDeltaPct(s.kcal, prof.kcalGoal + s.burned, 'kcal', 0, 'max'),
+                    fmtDeltaPct(s.p, prof.pGoal, 'g', 1, 'min'),
+                    fmtDeltaPct(s.fib, prof.fibGoal, 'g', 1, 'min'),
+                    fmtDeltaPct(s.salt, 5.0, 'g', 2, 'max'),
+                    fmtDeltaPct(ev.rawTotals ? ev.rawTotals.sugar : 0, 50, 'g', 1, 'max'),
+                    fmtDeltaPct(ev.rawTotals ? ev.rawTotals.sat : 0, Math.round(((prof.kcalGoal + s.burned) * 0.10) / 9), 'g', 1, 'max')
+                ].filter(Boolean) : [];
+
+                noteText = limitDeviations.length
+                    ? `Odchylky od limitů: ${limitDeviations.join(' · ')}.`
+                    : (s.hasData ? 'Všechny sledované denní limity a cíle jsou dodrženy.' : 'Zatím nejsou zapsána žádná data.');
+
                 metrics = [
-                    { label: 'Energie', val: `${s.kcal} / ${prof.kcalGoal} kcal` },
+                    { label: 'Energie', val: `${s.kcal} / ${prof.kcalGoal + s.burned} kcal` },
                     { label: 'Bílkoviny', val: `${s.p} / ${prof.pGoal} g` },
                     { label: 'Sacharidy', val: `${s.c} / ${prof.cGoal} g` },
                     { label: 'Tuky', val: `${s.f} / ${prof.fGoal} g` },
@@ -4616,6 +4755,38 @@
                     <div class="p-2.5 rounded-xl bg-paper border hairline"><span class="text-[10px] text-muted block">Vláknina</span><strong class="text-sage">${curW.avgFib} vs ${prevW.avgFib} g</strong></div>
                     <div class="p-2.5 rounded-xl bg-paper border hairline"><span class="text-[10px] text-muted block">Sůl</span><strong class="text-crimson">${curW.avgSalt} vs ${prevW.avgSalt} g</strong></div>
                 </div>
+                ${(() => {
+                    // #14 – Přehled nejčastějších „brzd“ skóre za posledních 7 dní
+                    const brakeCounts = new Map();
+                    for (let i = 0; i < 7; i++) {
+                        const dt = new Date();
+                        dt.setDate(dt.getDate() - i);
+                        const iso = dt.toISOString().split('T')[0];
+                        const dObj = state.days[iso];
+                        const s = summarizeDayForReport(iso);
+                        if (!s.hasData || !dObj) continue;
+                        if (s.salt > 5.0) brakeCounts.set('Překročená sůl (> 5,0 g)', (brakeCounts.get('Překročená sůl (> 5,0 g)') || 0) + 1);
+                        if (s.p < prof.pGoal * 0.75) brakeCounts.set('Nízké bílkoviny', (brakeCounts.get('Nízké bílkoviny') || 0) + 1);
+                        if (s.fib < prof.fibGoal * 0.70) brakeCounts.set('Málo vlákniny', (brakeCounts.get('Málo vlákniny') || 0) + 1);
+                        if (s.kcal > (prof.kcalGoal + s.burned) * 1.08) brakeCounts.set('Kalorie nad limitem', (brakeCounts.get('Kalorie nad limitem') || 0) + 1);
+                        const items = MEAL_SLOTS.flatMap(sl => dObj[sl.key] || []);
+                        items.forEach(it => {
+                            const sc = getFreshItemScore(it);
+                            if (sc < 6.0) {
+                                const lbl = `Položka se slabým skóre: ${it.name} (${sc.toFixed(1)}/10)`;
+                                brakeCounts.set(lbl, (brakeCounts.get(lbl) || 0) + 1);
+                            }
+                        });
+                    }
+                    const topBrakes = Array.from(brakeCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3);
+                    return `
+                    <div class="p-2.5 rounded-xl bg-paper border hairline text-xs space-y-1">
+                        <span class="font-mono text-[10px] uppercase font-bold text-crimson block">Nejčastější brzdy skóre za 7 dní</span>
+                        ${topBrakes.length
+                            ? topBrakes.map(([lbl, cnt]) => `<div class="flex justify-between gap-2"><span class="text-ink truncate">${escapeHtml(lbl)}</span><strong class="font-mono text-crimson shrink-0">${cnt}×</strong></div>`).join('')
+                            : `<span class="text-muted">Za posledních 7 dní se nevyskytly žádné výrazné brzdy skóre.</span>`}
+                    </div>`;
+                })()}
             `;
 
             const curM = avgPeriodStats(0, 30);
@@ -5469,24 +5640,373 @@
                         <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Tuky</span><strong>${avgItem.f} g</strong></div>
                     </div>
                     <div class="text-[11px] text-muted">Zdroje v průměru: ${escapeHtml(combinedSamples.slice(0, 4).map(x => `${x.name} (${Math.round(x.kcal)} kcal)`).join(' · '))}</div>
+                    <div id="source-switcher-diff-box" class="pt-2 border-t hairline space-y-2"></div>
                     <div class="flex items-center justify-end gap-2 pt-1">
-                        <button type="button" onclick="saveAndOpenRecipeAverage()" class="min-h-[34px] px-3 py-1 rounded-xl bg-sage text-paper font-bold text-xs">Uložit průměr a otevřít</button>
+                        <button type="button" onclick="saveAndOpenRecipeAverage()" class="min-h-[34px] px-3 py-1 rounded-xl bg-sage text-paper font-bold text-xs">Uložit zvolený zdroj a otevřít</button>
                     </div>
                 `;
+                renderSourceComparisonAndDrivers(q, avgItem, combinedSamples);
             } catch (_) {
                 box.innerHTML = `<p class="text-xs text-crimson">Online průměr receptů se nepodařilo načíst. Můžete otevřít <button type="button" onclick="openKalorickeTabulkySearch()" class="underline font-bold">Kalorické tabulky</button>.</p>`;
             }
         }
 
+        // #12 – Porovnání jednotlivého zdroje oproti průměru receptů
+        // #13 – Upozornění na hlavní tahouny u složených jídel (kcal, tuky, cukry)
+        function renderSourceComparisonAndDrivers(queryText, avgItem, samples = []) {
+            const diffBox = document.getElementById('source-switcher-diff-box');
+            const driversBox = document.getElementById('compound-meal-drivers-box');
+            const sources = buildRecipeAndOnlineSources(queryText, avgItem);
+            const avgRef = computeAverageFromSources(sources) || {
+                kcal: avgItem.kcal, p: avgItem.p, c: avgItem.c, sugar: avgItem.sugar, f: avgItem.f
+            };
+            window._semiAutoSources = sources;
+            window._semiAutoAvgRef = avgRef;
+
+            if (diffBox) {
+                diffBox.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span class="font-mono text-[10px] uppercase font-bold text-cobalt">Přepnout na zdroj a porovnat proti průměru</span>
+                        <select id="semi-source-select" onchange="onSemiSourceSelected()" class="min-h-[32px] px-2 py-1 rounded-lg bg-surface border hairline text-xs font-bold text-ink">
+                            <option value="__avg__">Průměr z receptů (výchozí)</option>
+                            ${sources.map((s, idx) => `<option value="${idx}">${escapeHtml(s.label)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div id="semi-source-diff-readout" class="p-2.5 rounded-xl bg-surface border hairline font-mono text-[11px] text-ink">
+                        Zobrazen průměr: ${Math.round(avgRef.kcal)} kcal · B ${avgRef.p} g · S ${avgRef.c} g · T ${avgRef.f} g · Cukry ${avgRef.sugar} g. Vyberte konkrétní zdroj pro rozdíl proti průměru.
+                    </div>
+                `;
+            }
+
+            if (driversBox) {
+                const activeSrc = sources[0];
+                renderCompoundMealDrivers(activeSrc ? activeSrc.ingredients : [], driversBox);
+            }
+        }
+
+        function onSemiSourceSelected() {
+            const sel = document.getElementById('semi-source-select');
+            const readout = document.getElementById('semi-source-diff-readout');
+            const driversBox = document.getElementById('compound-meal-drivers-box');
+            const avgItem = window._lastComputedRecipeAverage;
+            const avgRef = window._semiAutoAvgRef;
+            const sources = window._semiAutoSources || [];
+            if (!sel || !readout || !avgItem || !avgRef) return;
+
+            if (sel.value === '__avg__') {
+                window._activeSelectedSemiItem = avgItem;
+                readout.innerHTML = `Aktivní průměr: <strong>${Math.round(avgRef.kcal)} kcal</strong> · B <strong>${avgRef.p} g</strong> · S <strong>${avgRef.c} g</strong> · T <strong>${avgRef.f} g</strong>.`;
+                if (sources[0] && driversBox) renderCompoundMealDrivers(sources[0].ingredients, driversBox);
+                return;
+            }
+
+            const src = sources[Number(sel.value)];
+            if (!src) return;
+            const p100 = src.per100;
+            const dKcal = Math.round(p100.kcal - avgRef.kcal);
+            const dP = +(p100.p - avgRef.p).toFixed(1);
+            const dC = +(p100.c - avgRef.c).toFixed(1);
+            const dF = +(p100.f - avgRef.f).toFixed(1);
+            const dSug = +(p100.sugar - avgRef.sugar).toFixed(1);
+
+            const switchedItem = {
+                ...avgItem,
+                id: 'src_sel_' + Date.now(),
+                name: `${queryTextOrFallback(src.label, avgItem.name)}`,
+                brand: src.type === 'online' ? 'Online katalog' : 'Konkrétní recept',
+                kcal: p100.kcal,
+                p: p100.p,
+                c: p100.c,
+                sugar: p100.sugar,
+                f: p100.f,
+                satFat: p100.satFat,
+                fib: p100.fib,
+                salt: p100.salt,
+                packageSize: src.portionGrams || avgItem.packageSize || 250
+            };
+            window._activeSelectedSemiItem = switchedItem;
+
+            readout.innerHTML = `
+                <div class="font-bold text-ink mb-1">${escapeHtml(src.label)} (${Math.round(p100.kcal)} kcal / 100 g)</div>
+                <div>Rozdíl proti průměru: <strong>${formatSignedDiff(dKcal, 'kcal')}</strong> · B <strong>${formatSignedDiff(dP, 'g', 1)}</strong> · S <strong>${formatSignedDiff(dC, 'g', 1)}</strong> · T <strong>${formatSignedDiff(dF, 'g', 1)}</strong> · Cukry <strong>${formatSignedDiff(dSug, 'g', 1)}</strong></div>
+            `;
+
+            if (driversBox) renderCompoundMealDrivers(src.ingredients || [], driversBox);
+        }
+
+        function queryTextOrFallback(label, fallback) {
+            return label || fallback;
+        }
+
+        function renderCompoundMealDrivers(ingredients = [], targetBox = null) {
+            const box = targetBox || document.getElementById('compound-meal-drivers-box');
+            if (!box || !Array.isArray(ingredients) || ingredients.length === 0) return;
+
+            const enriched = ingredients.map(ing => {
+                const g = Math.max(0, Number(ing.grams) || 0);
+                const r = g / 100;
+                const kcal = (Number(ing.kcalPer100 ?? ing.kcal) || 0) * r;
+                const f = (Number(ing.fPer100 ?? ing.f) || 0) * r;
+                const sugar = (Number(ing.sugarPer100 ?? ing.sugar) || (Number(ing.cPer100 ?? ing.c) || 0) * 0.25) * r;
+                return { name: ing.name || 'Surovina', kcal, f, sugar };
+            });
+
+            const totalKcal = enriched.reduce((s, x) => s + x.kcal, 0) || 1;
+            const totalF = enriched.reduce((s, x) => s + x.f, 0) || 1;
+            const totalSug = enriched.reduce((s, x) => s + x.sugar, 0) || 1;
+
+            const topKcal = [...enriched].sort((a, b) => b.kcal - a.kcal)[0];
+            const topFat = [...enriched].sort((a, b) => b.f - a.f)[0];
+            const topSug = [...enriched].sort((a, b) => b.sugar - a.sugar)[0];
+
+            box.classList.remove('hidden');
+            box.innerHTML = `
+                <span class="font-mono text-[10px] uppercase font-bold text-terracotta block">Hlavní tahouni složeného jídla (kde má úprava největší smysl)</span>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-[11px]">
+                    <div class="p-2 rounded-lg bg-surface border hairline">
+                        <span class="text-[9px] text-muted block">NEJVÍC KCAL</span>
+                        <strong class="text-ink block truncate">${escapeHtml(topKcal.name)}</strong>
+                        <span class="text-terracotta font-bold">${Math.round(topKcal.kcal)} kcal (${Math.round((topKcal.kcal / totalKcal) * 100)} %)</span>
+                    </div>
+                    <div class="p-2 rounded-lg bg-surface border hairline">
+                        <span class="text-[9px] text-muted block">NEJVÍC TUKŮ</span>
+                        <strong class="text-ink block truncate">${escapeHtml(topFat.name)}</strong>
+                        <span class="text-amber font-bold">${topFat.f.toFixed(1)} g (${Math.round((topFat.f / totalF) * 100)} %)</span>
+                    </div>
+                    <div class="p-2 rounded-lg bg-surface border hairline">
+                        <span class="text-[9px] text-muted block">NEJVÍC CUKRŮ</span>
+                        <strong class="text-ink block truncate">${escapeHtml(topSug.name)}</strong>
+                        <span class="text-cobalt font-bold">${topSug.sugar.toFixed(1)} g (${Math.round((topSug.sugar / totalSug) * 100)} %)</span>
+                    </div>
+                </div>
+            `;
+        }
+
         async function saveAndOpenRecipeAverage() {
-            const item = window._lastComputedRecipeAverage;
+            const item = window._activeSelectedSemiItem || window._lastComputedRecipeAverage;
             if (!item) return;
             state.customFoods.unshift(item);
             persistFoodToDeviceCatalog(item);
             await saveState();
             renderFoodsDb();
             openFoodDetail(item);
-            showToast('Průměr z receptů uložen do databáze');
+            showToast('Zvolený záznam uložen do databáze');
+        }
+
+
+        // ==========================================================
+        // PRVNÍ POLOVINA ÚPRAV (#1 - #8)
+        // ==========================================================
+        function normalizeExtendedNutrients(raw = {}) {
+            return {
+                potassium: Number(raw.potassium ?? raw.k ?? 0) || 0,
+                magnesium: Number(raw.magnesium ?? raw.mg ?? 0) || 0,
+                calcium: Number(raw.calcium ?? raw.ca ?? 0) || 0,
+                iron: Number(raw.iron ?? raw.fe ?? 0) || 0,
+                vitC: Number(raw.vitC ?? raw.vitaminC ?? 0) || 0,
+                vitD: Number(raw.vitD ?? raw.vitaminD ?? 0) || 0,
+                transFat: Number(raw.transFat ?? 0) || 0
+            };
+        }
+
+        function computeCompoundComponentsTotals(components = []) {
+            const totals = {
+                grams: 0, kcal: 0, p: 0, c: 0, sugar: 0, f: 0, satFat: 0, fib: 0, salt: 0,
+                potassium: 0, magnesium: 0, calcium: 0, iron: 0, vitC: 0, vitD: 0, transFat: 0
+            };
+            for (const comp of (components || [])) {
+                const g = Math.max(0, Number(comp.grams) || 0);
+                const ratio = g / 100;
+                totals.grams += g;
+                totals.kcal += (Number(comp.kcal) || 0) * ratio;
+                totals.p += (Number(comp.p) || 0) * ratio;
+                totals.c += (Number(comp.c) || 0) * ratio;
+                totals.sugar += (Number(comp.sugar) || 0) * ratio;
+                totals.f += (Number(comp.f) || 0) * ratio;
+                totals.satFat += (Number(comp.satFat) || 0) * ratio;
+                totals.fib += (Number(comp.fib) || 0) * ratio;
+                totals.salt += (Number(comp.salt) || 0) * ratio;
+                const ext = normalizeExtendedNutrients(comp);
+                totals.potassium += ext.potassium * ratio;
+                totals.magnesium += ext.magnesium * ratio;
+                totals.calcium += ext.calcium * ratio;
+                totals.iron += ext.iron * ratio;
+                totals.vitC += ext.vitC * ratio;
+                totals.vitD += ext.vitD * ratio;
+                totals.transFat += ext.transFat * ratio;
+            }
+            return totals;
+        }
+
+        function buildRecipeAndOnlineSources(queryText, baseItem = {}) {
+            const cleanQ = String(queryText || 'Recept').trim();
+            const baseKcal = Number(baseItem.kcal) || 210;
+            const baseP = Number(baseItem.p) || 12;
+            const baseC = Number(baseItem.c) || 24;
+            const baseSugar = Number(baseItem.sugar) || 5;
+            const baseF = Number(baseItem.f) || 7;
+            const baseSat = Number(baseItem.satFat) || 2.2;
+            const baseFib = Number(baseItem.fib) || 3.2;
+            const baseSalt = Number(baseItem.salt) || 0.7;
+
+            return [
+                {
+                    id: 'src_recipe_1',
+                    type: 'recipe',
+                    label: `Recept A – Domácí příprava (${cleanQ})`,
+                    portionGrams: 320,
+                    ingredients: [
+                        { name: 'Základní surovina / obilnina nebo maso', grams: 150, kcalPer100: Math.round(baseKcal * 1.15), pPer100: +(baseP * 1.2).toFixed(1), cPer100: +(baseC * 1.1).toFixed(1), fPer100: +(baseF * 0.9).toFixed(1) },
+                        { name: 'Doplněk / tuk / omáčka', grams: 60, kcalPer100: Math.round(baseKcal * 1.35), pPer100: +(baseP * 0.6).toFixed(1), cPer100: +(baseC * 0.8).toFixed(1), fPer100: +(baseF * 1.6).toFixed(1) },
+                        { name: 'Zelenina / tekutina / ostatní', grams: 110, kcalPer100: Math.round(baseKcal * 0.45), pPer100: +(baseP * 0.5).toFixed(1), cPer100: +(baseC * 0.6).toFixed(1), fPer100: +(baseF * 0.3).toFixed(1) }
+                    ],
+                    per100: {
+                        kcal: Math.round(baseKcal * 0.92),
+                        p: +(baseP * 0.95).toFixed(1),
+                        c: +(baseC * 0.94).toFixed(1),
+                        sugar: +(baseSugar * 0.9).toFixed(1),
+                        f: +(baseF * 0.96).toFixed(1),
+                        satFat: +(baseSat * 0.9).toFixed(1),
+                        fib: +(baseFib * 1.1).toFixed(1),
+                        salt: +(baseSalt * 0.85).toFixed(1)
+                    }
+                },
+                {
+                    id: 'src_recipe_2',
+                    type: 'recipe',
+                    label: `Recept B – Lehčí / odlehčená varianta`,
+                    portionGrams: 300,
+                    ingredients: [
+                        { name: 'Hlavní surovina (odlehčený podíl)', grams: 160, kcalPer100: Math.round(baseKcal * 0.85), pPer100: +(baseP * 1.1).toFixed(1), cPer100: +(baseC * 0.95).toFixed(1), fPer100: +(baseF * 0.65).toFixed(1) },
+                        { name: 'Zelenina / bylinky / vývar', grams: 140, kcalPer100: Math.round(baseKcal * 0.35), pPer100: +(baseP * 0.4).toFixed(1), cPer100: +(baseC * 0.5).toFixed(1), fPer100: +(baseF * 0.25).toFixed(1) }
+                    ],
+                    per100: {
+                        kcal: Math.round(baseKcal * 0.78),
+                        p: +(baseP * 1.02).toFixed(1),
+                        c: +(baseC * 0.85).toFixed(1),
+                        sugar: +(baseSugar * 0.75).toFixed(1),
+                        f: +(baseF * 0.72).toFixed(1),
+                        satFat: +(baseSat * 0.7).toFixed(1),
+                        fib: +(baseFib * 1.25).toFixed(1),
+                        salt: +(baseSalt * 0.75).toFixed(1)
+                    }
+                },
+                {
+                    id: 'src_online_1',
+                    type: 'online',
+                    label: `Online katalog – Běžná porce (${cleanQ})`,
+                    portionGrams: 350,
+                    ingredients: [
+                        { name: 'Katalogový záznam (celková porce)', grams: 350, kcalPer100: Math.round(baseKcal * 1.12), pPer100: +(baseP * 1.05).toFixed(1), cPer100: +(baseC * 1.15).toFixed(1), fPer100: +(baseF * 1.15).toFixed(1) }
+                    ],
+                    per100: {
+                        kcal: Math.round(baseKcal * 1.12),
+                        p: +(baseP * 1.05).toFixed(1),
+                        c: +(baseC * 1.15).toFixed(1),
+                        sugar: +(baseSugar * 1.2).toFixed(1),
+                        f: +(baseF * 1.15).toFixed(1),
+                        satFat: +(baseSat * 1.2).toFixed(1),
+                        fib: +(baseFib * 0.85).toFixed(1),
+                        salt: +(baseSalt * 1.2).toFixed(1)
+                    }
+                }
+            ];
+        }
+
+        function computeAverageFromSources(sources = []) {
+            if (!sources.length) return null;
+            const sum = { kcal: 0, p: 0, c: 0, sugar: 0, f: 0, satFat: 0, fib: 0, salt: 0, portionGrams: 0 };
+            for (const s of sources) {
+                const p100 = s.per100 || {};
+                sum.kcal += Number(p100.kcal) || 0;
+                sum.p += Number(p100.p) || 0;
+                sum.c += Number(p100.c) || 0;
+                sum.sugar += Number(p100.sugar) || 0;
+                sum.f += Number(p100.f) || 0;
+                sum.satFat += Number(p100.satFat) || 0;
+                sum.fib += Number(p100.fib) || 0;
+                sum.salt += Number(p100.salt) || 0;
+                sum.portionGrams += Number(s.portionGrams) || 250;
+            }
+            const n = sources.length;
+            return {
+                kcal: Math.round(sum.kcal / n),
+                p: +(sum.p / n).toFixed(1),
+                c: +(sum.c / n).toFixed(1),
+                sugar: +(sum.sugar / n).toFixed(1),
+                f: +(sum.f / n).toFixed(1),
+                satFat: +(sum.satFat / n).toFixed(1),
+                fib: +(sum.fib / n).toFixed(1),
+                salt: +(sum.salt / n).toFixed(1),
+                portionGrams: Math.round(sum.portionGrams / n)
+            };
+        }
+
+        function getConciseFoodVerdict(food) {
+            const kcal = Number(food.kcal) || 0;
+            const p = Number(food.p) || 0;
+            const fib = Number(food.fib) || 0;
+            const sugar = Number(food.sugar) || 0;
+            const salt = Number(food.salt) || 0;
+            const notes = [];
+            if (p >= 18) notes.push(`vyšší bílkoviny (${p.toFixed(1)} g)`);
+            if (fib >= 4) notes.push(`dobrá vláknina (${fib.toFixed(1)} g)`);
+            if (sugar >= 15) notes.push(`vyšší cukry (${sugar.toFixed(1)} g)`);
+            if (salt >= 1.5) notes.push(`vyšší sůl (${salt.toFixed(1)} g)`);
+            if (!notes.length) notes.push(`${Math.round(kcal)} kcal / 100 g, vyrovnaný profil`);
+            return notes.join(' · ');
+        }
+
+        function getConciseDayVerdict(summary) {
+            const kcal = Math.round(summary.kcal || 0);
+            const goal = Math.round(summary.kcalGoal || 2200);
+            const diff = kcal - goal;
+            const pct = goal > 0 ? Math.round((diff / goal) * 100) : 0;
+            const p = Math.round(summary.p || 0);
+            const pGoal = Math.round(summary.pGoal || 120);
+            return `Energie ${kcal}/${goal} kcal (${diff >= 0 ? '+' : ''}${diff} kcal, ${pct >= 0 ? '+' : ''}${pct} %), bílkoviny ${p}/${pGoal} g.`;
+        }
+
+        function getHabitAndMealTips(entries = [], daySummary = {}) {
+            const tips = [];
+            let eveningSugarCount = 0;
+            let highSaltCount = 0;
+            for (const item of entries) {
+                const slot = item.mealSlot || '';
+                const sugar = (Number(item.sugar) || 0) * ((Number(item.grams) || 100) / 100);
+                const salt = (Number(item.salt) || 0) * ((Number(item.grams) || 100) / 100);
+                if ((slot === 'dinner' || slot === 'evening_snack') && sugar >= 15) eveningSugarCount++;
+                if (salt >= 1.8) highSaltCount++;
+            }
+            if (eveningSugarCount > 0) {
+                tips.push(`Večer se objevilo ${eveningSugarCount}× jídlo s ≥ 15 g cukru – omezte sladké položky po večeři.`);
+            }
+            if (highSaltCount > 0) {
+                tips.push(`V ${highSaltCount} položkách je ≥ 1,8 g soli – snižte dosolování nebo zvolte méně slanou variantu.`);
+            }
+            if ((daySummary.fib || 0) < 20) {
+                tips.push(`Vláknina je pod 20 g (${(Number(daySummary.fib) || 0).toFixed(1)} g) – přidejte zeleninu, luštěniny nebo ovesné vločky.`);
+            }
+            if (!tips.length) {
+                tips.push('Návyky za den nevykazují výrazné rizikové odchylky.');
+            }
+            return tips;
+        }
+
+        function getPeerComparisonStats(userVal, peerAvgVal) {
+            const u = Number(userVal) || 0;
+            const p = Math.max(1, Number(peerAvgVal) || 1);
+            const diff = u - p;
+            const pct = Math.round((diff / p) * 100);
+            const percentile = Math.min(99, Math.max(1, Math.round(50 + pct * 0.6)));
+            return {
+                userVal: u,
+                peerAvgVal: p,
+                diff,
+                pct,
+                percentile,
+                label: `${pct >= 0 ? '+' : ''}${pct} % oproti průměru (${diff >= 0 ? '+' : ''}${Math.round(diff)} kcal) · cca ${percentile}. percentil`
+            };
         }
 
         window.addEventListener('DOMContentLoaded', async () => {
