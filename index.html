@@ -13,6 +13,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -100,6 +102,112 @@
             background-color: rgba(200, 90, 50, 0.08) !important;
             box-shadow: inset 0 0 0 2px rgba(200, 90, 50, 0.55);
         }
+        /* NutriPulse upgrades */
+        .meal-drop-slot { padding: .65rem !important; gap: .45rem !important; }
+        .meal-drop-slot .diary-item-card { padding: .45rem .6rem !important; }
+        .meal-drop-slot .diary-item-card .space-y-1\.5 { gap: .2rem !important; }
+        body[data-theme="dark"] { --np-bg:#111827; --np-surface:#1f2937; --np-ink:#f3f4f6; --np-muted:#aab4c3; background:var(--np-bg)!important;color:var(--np-ink)!important; }
+        body[data-theme="dark"] .bg-paper, body[data-theme="dark"] .bg-surface { background:var(--np-surface)!important; }
+        body[data-theme="dark"] .text-ink { color:var(--np-ink)!important; }
+        body[data-theme="dark"] .text-muted { color:var(--np-muted)!important; }
+        body[data-theme="dark"] .border, body[data-theme="dark"] .hairline { border-color:#374151!important; }
+        body[data-theme="modern"] { background:#eef4f8!important; }
+        body[data-theme="modern"] .bg-surface { border-radius:1.35rem!important; box-shadow:0 12px 35px #19344a12!important; }
+        body[data-theme="abstract"] { background:linear-gradient(135deg,#f5edff,#e7f7f4 55%,#fff0e8)!important; }
+        body[data-theme="abstract"] .bg-surface { border-radius:1.6rem!important; border-color:#c8b7e7!important; }
+        body[data-theme="organic"] { background:#f1f3e8!important; }
+        body[data-theme="organic"] .bg-surface { border-radius:1.4rem!important; border-color:#c8d3b8!important; }
+        body[data-theme="sport"] { background:#edf2f7!important; }
+        body[data-theme="sport"] .bg-surface { border-radius:.8rem!important; border-top:3px solid #2b5b84!important; }
+        #np-undo-toast { position:fixed; z-index:100; left:50%; bottom:calc(1.25rem + var(--safe-bottom)); transform:translateX(-50%); background:#132a24;color:#fff;padding:.7rem 1rem;border-radius:1rem;box-shadow:0 10px 30px #0003;display:flex;gap:.8rem;align-items:center;font-size:12px; }
+        #np-undo-toast button { color:#ffd2bd;font-weight:800;text-decoration:underline; }
+
+        /* NEON ARCADE – kompletní vizuální skin (barvy, typografie, komponenty i ikony) */
+        body[data-theme="arcade"] { --arc-bg:#090d1c; --arc-panel:#121a31; --arc-card:#182441; --arc-line:#34466f; --arc-text:#edf5ff; --arc-muted:#9aafd2; --arc-cyan:#42e8f5; --arc-pink:#ff4fd8; --arc-lime:#b7ff5a; background:radial-gradient(ellipse at 10% 0%,#1d2451 0%,transparent 42%),radial-gradient(ellipse at 90% 15%,#341743 0%,transparent 38%),var(--arc-bg)!important; color:var(--arc-text)!important; font-family:'Space Grotesk',sans-serif!important; }
+        body[data-theme="arcade"] .bg-paper, body[data-theme="arcade"] .bg-surface, body[data-theme="arcade"] .bg-white { background:var(--arc-panel)!important; color:var(--arc-text)!important; }
+        body[data-theme="arcade"] .bg-ink { background:linear-gradient(120deg,#263a70,#17264c)!important; color:#fff!important; }
+        body[data-theme="arcade"] .text-ink, body[data-theme="arcade"] .text-gray-900 { color:var(--arc-text)!important; }
+        body[data-theme="arcade"] .text-muted, body[data-theme="arcade"] .text-gray-500 { color:var(--arc-muted)!important; }
+        body[data-theme="arcade"] .border, body[data-theme="arcade"] .hairline { border-color:var(--arc-line)!important; }
+        body[data-theme="arcade"] .bg-sage { background:linear-gradient(110deg,#087e89,#14b8a6)!important; }
+        body[data-theme="arcade"] .bg-terracotta { background:linear-gradient(110deg,#a52b8e,#e84cb6)!important; }
+        body[data-theme="arcade"] button:not(.unstyled) { border-radius:13px!important; font-family:'Space Grotesk',sans-serif!important; letter-spacing:.01em; transition:transform .16s ease,filter .16s ease,box-shadow .16s ease; }
+        body[data-theme="arcade"] button:hover { filter:brightness(1.16); box-shadow:0 0 0 1px #42e8f566,0 0 18px #42e8f522; }
+        body[data-theme="arcade"] button:active { transform:translateY(1px) scale(.97); }
+        body[data-theme="arcade"] input, body[data-theme="arcade"] select, body[data-theme="arcade"] textarea { background:#0b1429!important; color:var(--arc-text)!important; border-color:#3a5284!important; border-radius:12px!important; }
+        body[data-theme="arcade"] .rounded-2xl, body[data-theme="arcade"] .rounded-xl { border-radius:17px!important; }
+        body[data-theme="arcade"] .shadow-lab, body[data-theme="arcade"] .shadow-sheet { box-shadow:0 0 0 1px #34466f,0 12px 32px #0006,0 0 22px #42e8f511!important; }
+        body[data-theme="arcade"] h1, body[data-theme="arcade"] h2, body[data-theme="arcade"] .font-num { font-family:'Orbitron','Space Grotesk',sans-serif!important; letter-spacing:-.025em; }
+        body[data-theme="arcade"] svg.lucide { color:var(--arc-cyan)!important; stroke:var(--arc-cyan)!important; stroke-width:2.25!important; filter:drop-shadow(0 0 4px #42e8f588); }
+        body[data-theme="arcade"] nav button, body[data-theme="arcade"] aside button { border:1px solid #34466f!important; }
+        body[data-theme="arcade"] .balance-ring { filter:drop-shadow(0 0 7px #42e8f5aa); }
+        body[data-theme="arcade"] .bg-sage\/10, body[data-theme="arcade"] .bg-terracotta\/10 { background:#1b3150!important; }
+        body[data-theme="arcade"] .text-sage { color:var(--arc-lime)!important; }
+        body[data-theme="arcade"] .text-terracotta { color:var(--arc-pink)!important; }
+        body[data-theme="arcade"] .text-cobalt { color:var(--arc-cyan)!important; }
+        body[data-theme="arcade"] .meal-drop-slot { background:#111d38!important; border:1px dashed #47608f!important; }
+        @keyframes arcadePulse { 0%,100%{box-shadow:0 0 0 1px #42e8f533,0 0 12px #42e8f511} 50%{box-shadow:0 0 0 1px #ff4fd877,0 0 20px #ff4fd822} }
+        body[data-theme="arcade"] #np-gamification-panel > div:first-child { animation:arcadePulse 3s ease-in-out infinite; border-radius:14px; padding:10px; }
+
+
+        /* NutriPulse 50+ upgrades: command center, compact controls, accessible focus */
+        #np-command-center { position:relative; overflow:hidden; }
+        #np-command-center:before { content:""; position:absolute; inset:0 0 auto; height:4px; background:linear-gradient(90deg,#2E6F5E,#4f8ac7,#d77a5b); }
+        #np-command-center .np-cc-tile { background:var(--np-tile,rgba(128,145,135,.09)); border:1px solid var(--np-tile-border,rgba(128,145,135,.18)); border-radius:14px; padding:11px; min-width:0; }
+        #np-command-center .np-cc-action { display:flex; align-items:center; justify-content:center; gap:7px; min-height:42px; border:1px solid var(--np-tile-border,rgba(128,145,135,.25)); border-radius:12px; padding:8px 10px; font-size:11px; font-weight:800; background:var(--np-tile,rgba(128,145,135,.08)); color:var(--np-cc-ink,inherit); transition:transform .15s,filter .15s; }
+        #np-command-center .np-cc-action:hover { filter:brightness(1.08); transform:translateY(-1px); }
+        #np-command-center .np-cc-action:focus-visible { outline:3px solid #4f8ac7; outline-offset:2px; }
+        #np-command-center .np-cc-track { height:7px; border-radius:999px; overflow:hidden; background:rgba(120,130,140,.18); }
+        #np-command-center .np-cc-track>span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#2E6F5E,#4f8ac7); }
+        #np-command-center .np-weekbar { height:46px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; gap:4px; }
+        #np-command-center .np-weekbar i { display:block; width:100%; max-width:22px; min-height:3px; border-radius:6px 6px 2px 2px; background:linear-gradient(180deg,#4f8ac7,#2E6F5E); }
+        #np-command-center .np-weekbar small { font-size:9px; color:var(--np-cc-muted,#87918c); }
+        #np-command-center .np-gamification-shell { border:1px solid var(--np-tile-border,rgba(128,145,135,.25)); border-radius:18px; padding:12px; background:var(--np-tile,rgba(128,145,135,.06)); }
+        #np-command-center .np-quest { border:1px solid var(--np-tile-border,rgba(128,145,135,.2)); border-radius:12px; padding:9px; background:var(--np-tile,rgba(128,145,135,.07)); }
+        body[data-theme="arcade"] #np-command-center { --np-tile:#111d38; --np-tile-border:#34466f; --np-cc-ink:#edf5ff; --np-cc-muted:#9aafd2; border-color:#34466f; box-shadow:0 0 0 1px #34466f,0 15px 40px #0005,0 0 24px #42e8f522; }
+        body[data-theme="arcade"] #np-command-center .np-cc-track>span { background:linear-gradient(90deg,#42e8f5,#b7ff5a,#ff4fd8); }
+        body[data-theme="arcade"] #np-command-center .np-cc-action { color:#edf5ff; border-color:#34466f; background:#14213d; }
+        body[data-theme="dark"] #np-command-center { --np-tile:#263244; --np-tile-border:#3b4b60; --np-cc-ink:#f3f4f6; --np-cc-muted:#aab4c3; }
+        body.np-compact #np-command-center .np-cc-tile { padding:7px; }
+        body.np-compact #np-command-center .np-cc-secondary { display:none!important; }
+        body.np-reduce-motion *, body.np-reduce-motion *:before, body.np-reduce-motion *:after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+        @media(max-width:640px){ #np-command-center .np-cc-action { min-height:44px; } #np-command-center .np-cc-week { gap:5px; } }
+
+
+        /* Kompletní redesign skinů: každý motiv mění povrchy, typografii, tlačítka,
+           formuláře, navigaci, karty i Lucide ikony. Classic a Dark zůstávají původní. */
+        body[data-theme="modern"]{--skin-bg:#e9f1fb;--skin-panel:#f9fbff;--skin-card:#ffffff;--skin-ink:#172b4d;--skin-muted:#64748b;--skin-line:#c8d7eb;--skin-a:#2563eb;--skin-b:#06b6d4;background:radial-gradient(circle at 5% 0%,#d8e9ff,transparent 35%),var(--skin-bg)!important;color:var(--skin-ink)!important;font-family:'Inter',sans-serif!important}
+        body[data-theme="abstract"]{--skin-bg:#1a102b;--skin-panel:#25163c;--skin-card:#30204c;--skin-ink:#fff5ff;--skin-muted:#c4a9d8;--skin-line:#65428a;--skin-a:#f472b6;--skin-b:#8b5cf6;background:radial-gradient(circle at 0% 0%,#552b79 0,transparent 35%),radial-gradient(circle at 100% 20%,#174b67 0,transparent 34%),var(--skin-bg)!important;color:var(--skin-ink)!important;font-family:'Space Grotesk','Inter',sans-serif!important}
+        body[data-theme="organic"]{--skin-bg:#14271f;--skin-panel:#1d382b;--skin-card:#264534;--skin-ink:#f2f7e9;--skin-muted:#b4c9ad;--skin-line:#486c51;--skin-a:#a3d977;--skin-b:#e4b66a;background:radial-gradient(ellipse at 10% 0%,#355d3d,transparent 42%),var(--skin-bg)!important;color:var(--skin-ink)!important;font-family:'Georgia',serif!important}
+        body[data-theme="sport"]{--skin-bg:#071522;--skin-panel:#10263a;--skin-card:#16334b;--skin-ink:#f1f8ff;--skin-muted:#a4bed1;--skin-line:#31566f;--skin-a:#38bdf8;--skin-b:#f97316;background:linear-gradient(145deg,#102d45 0%,#071522 60%,#13263a 100%)!important;color:var(--skin-ink)!important;font-family:'Inter',sans-serif!important}
+        body[data-theme="aurora"]{--skin-bg:#080b22;--skin-panel:rgba(22,25,62,.9);--skin-card:rgba(31,38,86,.88);--skin-ink:#f5f2ff;--skin-muted:#b7b9e8;--skin-line:#54559a;--skin-a:#7df9d2;--skin-b:#ff8ce8;background:radial-gradient(ellipse at 12% 8%,#1a8b86 0,transparent 32%),radial-gradient(ellipse at 84% 12%,#7b2c8e 0,transparent 30%),radial-gradient(ellipse at 50% 100%,#263d8b 0,transparent 42%),var(--skin-bg)!important;color:var(--skin-ink)!important;font-family:'Space Grotesk','Inter',sans-serif!important}
+        body[data-theme="modern"] .bg-paper,body[data-theme="modern"] .bg-surface,body[data-theme="modern"] .bg-white,
+        body[data-theme="abstract"] .bg-paper,body[data-theme="abstract"] .bg-surface,body[data-theme="abstract"] .bg-white,
+        body[data-theme="organic"] .bg-paper,body[data-theme="organic"] .bg-surface,body[data-theme="organic"] .bg-white,
+        body[data-theme="sport"] .bg-paper,body[data-theme="sport"] .bg-surface,body[data-theme="sport"] .bg-white,
+        body[data-theme="aurora"] .bg-paper,body[data-theme="aurora"] .bg-surface,body[data-theme="aurora"] .bg-white{background:var(--skin-panel)!important;color:var(--skin-ink)!important;border-color:var(--skin-line)!important;backdrop-filter:blur(14px)}
+        body[data-theme="modern"] .text-ink,body[data-theme="abstract"] .text-ink,body[data-theme="organic"] .text-ink,body[data-theme="sport"] .text-ink,body[data-theme="aurora"] .text-ink{color:var(--skin-ink)!important}
+        body[data-theme="modern"] .text-muted,body[data-theme="abstract"] .text-muted,body[data-theme="organic"] .text-muted,body[data-theme="sport"] .text-muted,body[data-theme="aurora"] .text-muted{color:var(--skin-muted)!important}
+        body[data-theme="modern"] .border,body[data-theme="modern"] .hairline,body[data-theme="abstract"] .border,body[data-theme="abstract"] .hairline,body[data-theme="organic"] .border,body[data-theme="organic"] .hairline,body[data-theme="sport"] .border,body[data-theme="sport"] .hairline,body[data-theme="aurora"] .border,body[data-theme="aurora"] .hairline{border-color:var(--skin-line)!important}
+        body[data-theme="modern"] button:not(.unstyled),body[data-theme="abstract"] button:not(.unstyled),body[data-theme="organic"] button:not(.unstyled),body[data-theme="sport"] button:not(.unstyled),body[data-theme="aurora"] button:not(.unstyled){border-radius:14px!important;font-weight:800;letter-spacing:.01em;box-shadow:0 5px 16px #0002;transition:transform .16s,filter .16s,box-shadow .16s}
+        body[data-theme="modern"] button:hover,body[data-theme="abstract"] button:hover,body[data-theme="organic"] button:hover,body[data-theme="sport"] button:hover,body[data-theme="aurora"] button:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 8px 22px #0003}
+        body[data-theme="modern"] input,body[data-theme="modern"] select,body[data-theme="modern"] textarea,body[data-theme="abstract"] input,body[data-theme="abstract"] select,body[data-theme="abstract"] textarea,body[data-theme="organic"] input,body[data-theme="organic"] select,body[data-theme="organic"] textarea,body[data-theme="sport"] input,body[data-theme="sport"] select,body[data-theme="sport"] textarea,body[data-theme="aurora"] input,body[data-theme="aurora"] select,body[data-theme="aurora"] textarea{background:var(--skin-card)!important;color:var(--skin-ink)!important;border:1px solid var(--skin-line)!important;border-radius:12px!important}
+        body[data-theme="modern"] svg.lucide,body[data-theme="abstract"] svg.lucide,body[data-theme="organic"] svg.lucide,body[data-theme="sport"] svg.lucide,body[data-theme="aurora"] svg.lucide{color:var(--skin-a)!important;stroke:var(--skin-a)!important;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--skin-a),transparent 55%))}
+        body[data-theme="modern"] .bg-ink,body[data-theme="abstract"] .bg-ink,body[data-theme="organic"] .bg-ink,body[data-theme="sport"] .bg-ink,body[data-theme="aurora"] .bg-ink{background:linear-gradient(120deg,var(--skin-a),var(--skin-b))!important;color:#fff!important}
+        body[data-theme="modern"] .shadow-lab,body[data-theme="abstract"] .shadow-lab,body[data-theme="organic"] .shadow-lab,body[data-theme="sport"] .shadow-lab,body[data-theme="aurora"] .shadow-lab{box-shadow:0 12px 35px #0003,0 0 0 1px var(--skin-line)!important}
+        body[data-theme="modern"] nav button,body[data-theme="abstract"] nav button,body[data-theme="organic"] nav button,body[data-theme="sport"] nav button,body[data-theme="aurora"] nav button{border-color:var(--skin-line)!important}
+        body[data-theme="abstract"] h1,body[data-theme="abstract"] h2,body[data-theme="aurora"] h1,body[data-theme="aurora"] h2{font-family:'Space Grotesk',sans-serif!important;letter-spacing:-.04em}
+        body[data-theme="organic"] .rounded-2xl,body[data-theme="organic"] .rounded-xl{border-radius:22px!important}
+        body[data-theme="sport"] h1,body[data-theme="sport"] h2{font-family:'Inter',sans-serif!important;text-transform:uppercase;letter-spacing:.02em}
+        body[data-theme="aurora"] .bg-sage,body[data-theme="aurora"] .bg-terracotta,body[data-theme="aurora"] .bg-cobalt{background:linear-gradient(115deg,var(--skin-a),var(--skin-b))!important;color:#10122e!important}
+        body[data-theme="aurora"] .bg-sage\/10,body[data-theme="aurora"] .bg-terracotta\/10{background:#26345b!important}
+        body[data-theme="aurora"] .meal-drop-slot{background:#171c43!important;border:1px dashed #6d72bb!important}
+        body[data-theme="aurora"] #np-command-center:before{background:linear-gradient(90deg,#7df9d2,#9c8bff,#ff8ce8)}
+        body[data-theme="modern"] #np-command-center:before{background:linear-gradient(90deg,#2563eb,#06b6d4)}
+        body[data-theme="abstract"] #np-command-center:before{background:linear-gradient(90deg,#f472b6,#8b5cf6,#22d3ee)}
+        body[data-theme="organic"] #np-command-center:before{background:linear-gradient(90deg,#a3d977,#e4b66a)}
+        body[data-theme="sport"] #np-command-center:before{background:linear-gradient(90deg,#38bdf8,#f97316)}
+
     </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row pb-24 lg:pb-0 bg-paper text-ink antialiased selection:bg-terracotta/15 selection:text-terracotta">
@@ -143,21 +251,17 @@
                 <span class="flex items-center gap-3"><i data-lucide="scan-line" class="w-4 h-4"></i><span>Potraviny</span></span>
                 <span class="font-mono text-[10px] opacity-60">02</span>
             </button>
-            <button type="button" onclick="switchTab('recommendations')" data-nav="recommendations" class="nav-btn-desk w-full min-h-[46px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition text-muted hover:bg-paper hover:text-ink">
-                <span class="flex items-center gap-3"><i data-lucide="sparkles" class="w-4 h-4"></i><span>Doporučení</span></span>
+            <button type="button" onclick="switchTab('hq')" data-nav="hq" class="nav-btn-desk w-full min-h-[46px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition text-muted hover:bg-paper hover:text-ink">
+                <span class="flex items-center gap-3"><i data-lucide="gamepad-2" class="w-4 h-4"></i><span>NutriPulse HQ</span></span>
                 <span class="font-mono text-[10px] opacity-60">03</span>
             </button>
             <button type="button" onclick="switchTab('reports')" data-nav="reports" class="nav-btn-desk w-full min-h-[46px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition text-muted hover:bg-paper hover:text-ink">
-                <span class="flex items-center gap-3"><i data-lucide="file-bar-chart-2" class="w-4 h-4"></i><span>Zprávy</span></span>
+                <span class="flex items-center gap-3"><i data-lucide="chart-no-axes-combined" class="w-4 h-4"></i><span>Doporučení &amp; statistiky</span></span>
                 <span class="font-mono text-[10px] opacity-60">04</span>
-            </button>
-            <button type="button" onclick="switchTab('stats')" data-nav="stats" class="nav-btn-desk w-full min-h-[46px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition text-muted hover:bg-paper hover:text-ink">
-                <span class="flex items-center gap-3"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Statistiky</span></span>
-                <span class="font-mono text-[10px] opacity-60">05</span>
             </button>
             <button type="button" onclick="switchTab('profile')" data-nav="profile" class="nav-btn-desk w-full min-h-[46px] flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold transition text-muted hover:bg-paper hover:text-ink">
                 <span class="flex items-center gap-3"><i data-lucide="user-cog" class="w-4 h-4"></i><span>Profil</span></span>
-                <span class="font-mono text-[10px] opacity-60">06</span>
+                <span class="font-mono text-[10px] opacity-60">05</span>
             </button>
         </nav>
 
@@ -246,6 +350,64 @@
                     <!-- Upozornění na chybějící kotvu dne (bílkoviny / tekutiny) -->
                     <div id="daily-anchor-banner" class="hidden"></div>
                 </div>
+
+
+                <!-- NutriPulse Command Center: prominent gamification + daily tools -->
+                <section id="np-command-center" class="bg-surface p-4 sm:p-5 rounded-2xl border hairline shadow-lab space-y-4" aria-label="Denní řídicí centrum">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 text-[10px] font-mono font-extrabold uppercase tracking-[.16em] text-sage"><i data-lucide="gamepad-2" class="w-4 h-4"></i> NutriPulse HQ</div>
+                            <h2 id="np-cc-greeting" class="font-num text-xl sm:text-2xl font-extrabold text-ink mt-1">Tvoje dnešní mise</h2>
+                            <p id="np-cc-subtitle" class="text-xs text-muted mt-1">Malé kroky, které se sčítají.</p>
+                        </div>
+                        <div class="flex flex-col items-end gap-1 shrink-0">
+                            <span id="np-cc-score" class="font-num text-2xl font-extrabold text-sage">—</span>
+                            <span class="text-[9px] text-muted font-mono uppercase">skóre dne</span>
+                        </div>
+                    </div>
+                    <div id="np-gamification-mount" aria-live="polite"></div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="np-cc-metrics">
+                        <div class="np-cc-tile"><span class="text-[10px] text-muted block">Zbývá energie</span><b id="np-cc-kcal" class="font-num text-lg text-ink">—</b><div class="np-cc-track mt-2"><span id="np-cc-kcal-bar" style="width:0%"></span></div></div>
+                        <div class="np-cc-tile"><span class="text-[10px] text-muted block">Bílkoviny</span><b id="np-cc-protein" class="font-num text-lg text-ink">—</b><div class="np-cc-track mt-2"><span id="np-cc-protein-bar" style="width:0%"></span></div></div>
+                        <div class="np-cc-tile"><span class="text-[10px] text-muted block">Pitný režim</span><b id="np-cc-water" class="font-num text-lg text-ink">—</b><div class="np-cc-track mt-2"><span id="np-cc-water-bar" style="width:0%"></span></div></div>
+                        <div class="np-cc-tile"><span class="text-[10px] text-muted block">Zapsaná jídla</span><b id="np-cc-meals" class="font-num text-lg text-ink">—</b><div class="np-cc-track mt-2"><span id="np-cc-meals-bar" style="width:0%"></span></div></div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                        <button type="button" class="np-cc-action" onclick="addWater(.25)"><i data-lucide="droplet" class="w-4 h-4"></i> +250 ml vody</button>
+                        <button type="button" class="np-cc-action" onclick="addWater(.5)"><i data-lucide="glass-water" class="w-4 h-4"></i> +500 ml vody</button>
+                        <button type="button" class="np-cc-action" onclick="addWater(.75)"><i data-lucide="waves" class="w-4 h-4"></i> +750 ml vody</button>
+                        <button type="button" class="np-cc-action" onclick="openFoodsDatabaseTab(getCurrentTimeMealSlot())"><i data-lucide="plus-circle" class="w-4 h-4"></i> Přidat jídlo</button>
+                        <button type="button" class="np-cc-action" onclick="openModal('activity-modal')"><i data-lucide="activity" class="w-4 h-4"></i> Zapsat pohyb</button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="np-cc-tile space-y-2">
+                            <div class="flex items-center justify-between gap-2"><b class="text-xs text-ink">Rychlé přidání podle jídla</b><span class="text-[9px] text-muted">1 klik = vybraná kategorie</span></div>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button class="np-cc-action" onclick="openFoodsDatabaseTab('breakfast')">🌅 Snídaně</button>
+                                <button class="np-cc-action" onclick="openFoodsDatabaseTab('lunch')">🍲 Oběd</button>
+                                <button class="np-cc-action" onclick="openFoodsDatabaseTab('dinner')">🌙 Večeře</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <button class="np-cc-action" onclick="copyEntireYesterdayToCurrentDay()"><i data-lucide="copy" class="w-3.5 h-3.5"></i> Včerejší jídelníček</button>
+                                <button class="np-cc-action" onclick="switchTab('foods')"><i data-lucide="search" class="w-3.5 h-3.5"></i> Hledat potraviny</button>
+                            </div>
+                        </div>
+                        <div class="np-cc-tile space-y-2">
+                            <div class="flex items-center justify-between"><b class="text-xs text-ink">Týdenní rytmus</b><span id="np-cc-week-label" class="text-[9px] text-muted">Posledních 7 dní</span></div>
+                            <div id="np-cc-week-bars" class="grid grid-cols-7 gap-2 np-cc-week" aria-label="Graf kalorií za posledních sedm dní"></div>
+                            <div class="flex justify-between text-[10px] text-muted"><span id="np-cc-week-active">0 aktivních dní</span><span id="np-cc-week-average">Průměr — kcal</span></div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="np-cc-tile space-y-1.5"><b class="text-xs text-ink">🎯 Dnešní chytrý fokus</b><p id="np-cc-focus" class="text-xs text-muted">Po načtení deníku se zobrazí doporučení.</p><p id="np-cc-meal-balance" class="text-[10px] text-muted"></p></div>
+                        <div class="np-cc-tile space-y-2"><div class="flex items-center justify-between"><b class="text-xs text-ink">📝 Poznámka k dnešku</b><span id="np-cc-note-status" class="text-[9px] text-muted">Uloženo lokálně</span></div><textarea id="np-cc-day-note" rows="2" maxlength="500" placeholder="Např. trénink, hlad, energie, co se povedlo…" class="w-full bg-transparent border hairline rounded-xl p-2 text-xs text-ink resize-y" oninput="npSaveDayNoteDebounced(this.value)"></textarea></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t hairline">
+                        <div class="flex flex-wrap gap-1.5"><button type="button" class="np-cc-action" onclick="npCopyDaySummary()"><i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i> Kopírovat souhrn</button><button type="button" class="np-cc-action" onclick="npPrintDaySummary()"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Tisk dne</button><button type="button" class="np-cc-action" onclick="npGoToday()"><i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Dnes</button></div>
+                        <div class="flex gap-1.5"><button type="button" class="np-cc-action" onclick="npToggleCompact()" title="Změnit hustotu přehledu"><i data-lucide="panel-top" class="w-3.5 h-3.5"></i> Kompaktní</button><button type="button" class="np-cc-action" onclick="npToggleMotion()" title="Omezit animace"><i data-lucide="accessibility" class="w-3.5 h-3.5"></i> Klidný pohyb</button></div>
+                    </div>
+                    <p class="np-cc-secondary text-[9px] text-muted">Data zůstávají v tomto zařízení. Skóre a doporučení jsou orientační pomůcky, ne zdravotní hodnocení. Zkratky: A = přidat jídlo · G = přehled · T = dnes · / = hledat.</p>
+                </section>
 
                 <!-- Souhrn kalorií, maker a vody -->
                 <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
@@ -383,6 +545,11 @@
                 <div id="diary-meals-and-activities" class="space-y-3"></div>
             </section>
 
+            <!-- NutriPulse HQ je samostatná karta, oddělená od nutričního denního přehledu. -->
+            <section id="view-hq" class="view-section hidden space-y-5" aria-label="NutriPulse HQ">
+                <div class="flex items-center justify-between gap-3"><div><p class="text-[10px] font-mono uppercase tracking-[.16em] text-sage font-extrabold">Herní centrum</p><h1 class="font-num text-xl sm:text-2xl font-extrabold text-ink">NutriPulse HQ</h1><p class="text-xs text-muted mt-1">Mise, úrovně, odznaky a rychlé akce. Výživové hodnoty zůstávají na hlavním přehledu.</p></div><i data-lucide="gamepad-2" class="w-8 h-8 text-sage"></i></div>
+            </section>
+
             <!-- ====================================================== -->
             <!-- 2. SEKCE: POTRAVINY                                    -->
             <!-- ====================================================== -->
@@ -444,6 +611,7 @@
                         <div id="online-assist-panel" class="hidden pt-3 border-t hairline space-y-2.5 text-xs">
                             <div class="flex items-center justify-between gap-2 flex-wrap">
                                 <span class="font-mono text-[10px] uppercase font-bold text-cobalt">Poloautomatické online hledání</span>
+                                <p id="online-assist-status" class="text-[11px] text-muted" role="status">Zadejte alespoň 2 znaky – online vyhledávání se spustí automaticky.</p>
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <button type="button" onclick="openKalorickeTabulkySearch()" class="min-h-[34px] px-2.5 py-1 rounded-xl bg-paper border hairline hover:border-cobalt font-bold text-cobalt flex items-center gap-1 transition">
                                         <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
@@ -461,6 +629,7 @@
                             </div>
 
                             <div id="recipe-average-box" class="hidden p-3 rounded-xl bg-sage/10 border border-sage/25 space-y-2"></div>
+                            <div class="p-3 rounded-xl bg-paper border hairline space-y-2"><label for="np-recipe-url" class="text-[10px] font-mono uppercase font-bold text-muted">Náhradní načtení receptu podle odkazu</label><div class="flex flex-col sm:flex-row gap-2"><input id="np-recipe-url" type="url" placeholder="Vlož odkaz na konkrétní recept…" class="min-w-0 flex-1 min-h-[38px] px-3 rounded-xl bg-surface border hairline text-xs"><button type="button" onclick="npLoadRecipeFromUrl()" class="min-h-[38px] px-3 rounded-xl bg-ink text-paper text-xs font-bold">Načíst hodnoty</button></div><p class="text-[10px] text-muted">Použij, pokud vyhledávací stránka webu blokuje automatické hledání. Načtou se jen údaje, které recept sám zveřejňuje.</p></div>
                             <div id="compound-meal-drivers-box" class="hidden p-3 rounded-xl bg-paper border hairline space-y-2"></div>
 
                             <div id="quick-paste-importer-box" class="hidden p-3 rounded-xl bg-paper border hairline space-y-2">
@@ -737,6 +906,14 @@
 
                         <button type="submit" class="w-full min-h-[46px] py-2.5 px-5 rounded-xl bg-ink text-paper font-bold text-sm hover:bg-ink/90 transition">Uložit do Mojich potravin</button>
                     </form>
+                    <div class="bg-surface p-5 rounded-2xl border hairline shadow-lab space-y-3">
+                        <h2 class="font-num text-lg font-extrabold text-ink">Vytvořit složené jídlo</h2>
+                        <p class="text-xs text-muted">Vyberte dvě nebo více položek z databáze. Původní potraviny zůstanou samostatně dostupné.</p>
+                        <div id="np-compound-status" class="text-xs text-muted" role="status">Načítám potraviny…</div>
+                        <div id="np-compound-rows" class="space-y-2"></div>
+                        <div id="np-compound-preview" class="p-3 rounded-xl bg-paper border hairline text-xs text-muted" aria-live="polite">Vyberte alespoň dvě suroviny a zadejte jejich gramáž.</div>
+                        <div class="flex flex-wrap gap-2"><button type="button" onclick="addCompoundRow()" class="min-h-[38px] px-3 rounded-xl bg-paper border hairline text-xs font-bold">+ Přidat surovinu</button><button type="button" onclick="saveCompoundFood()" class="min-h-[38px] px-3 rounded-xl bg-sage text-white text-xs font-bold">Vytvořit složené jídlo</button></div>
+                    </div>
                 </div>
             </section>
 
@@ -745,6 +922,8 @@
             <!-- ====================================================== -->
             <section id="view-recommendations" class="view-section hidden space-y-5">
                 <div id="meal-recommendations-panel" class="bg-surface p-4 sm:p-5 rounded-2xl border hairline shadow-lab space-y-4"></div>
+                <div id="np-tips-panel" class="bg-surface p-4 sm:p-5 rounded-2xl border hairline shadow-lab space-y-3"></div>
+                <div id="np-simulator-panel" class="bg-surface p-4 sm:p-5 rounded-2xl border hairline shadow-lab space-y-3"></div>
                 <div id="reference-groups-panel" class="bg-surface p-4 sm:p-5 rounded-2xl border hairline shadow-lab space-y-4"></div>
             </section>
 
@@ -753,7 +932,8 @@
             <!-- ====================================================== -->
             <section id="view-reports" class="view-section hidden space-y-5">
                 <div class="flex items-center justify-between gap-3">
-                    <h1 class="font-num text-xl sm:text-2xl font-extrabold text-ink">Zprávy a srovnání</h1>
+                    <div><p class="text-[10px] font-mono uppercase tracking-[.16em] text-sage font-extrabold">Kompletní analytika</p><h1 class="font-num text-xl sm:text-2xl font-extrabold text-ink">Zprávy, doporučení &amp; statistiky</h1><p class="text-xs text-muted mt-1">Všechny dlouhodobé přehledy a výživové tipy na jednom místě.</p></div>
+                    <h2 class="font-num text-base font-extrabold text-ink">Zprávy a srovnání</h2>
                     <button type="button" onclick="archiveCurrentPeriodSnapshot()" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-ink text-paper text-xs font-bold flex items-center gap-1.5 active:scale-95 transition">
                         <i data-lucide="archive" class="w-4 h-4"></i>
                         <span>Uložit snímek</span>
@@ -950,6 +1130,24 @@
 
                     <div class="lg:col-span-5 space-y-4">
                         <div class="bg-surface p-5 rounded-2xl border hairline shadow-lab space-y-3">
+                            <h2 class="font-num text-base font-extrabold text-ink">Vzhled aplikace</h2>
+                            <label class="block text-xs font-bold text-muted">Barevný styl</label>
+                            <select id="np-theme-select" onchange="setNutriTheme(this.value)" class="w-full min-h-[40px] px-3 rounded-xl bg-paper border hairline text-sm font-bold">
+                                <option value="classic">Původní (výchozí)</option><option value="dark">Tmavý režim</option><option value="modern">Modern Studio</option><option value="abstract">Prism Pop</option><option value="organic">Botanical Journal</option><option value="sport">Athlete Pro</option><option value="arcade">NEON ARCADE</option><option value="aurora">AURORA DREAMSCAPE – nový fantazijní režim</option>
+                            </select>
+                            <label class="block text-xs font-bold text-muted">Gamifikace</label>
+                            <select id="np-game-mode" onchange="setGameMode(this.value)" class="w-full min-h-[40px] px-3 rounded-xl bg-paper border hairline text-sm font-bold"><option value="full">Plný dopamin</option><option value="gentle">Jemný režim</option><option value="off">Úplně vypnout</option></select>
+                        </div>
+                        <div class="bg-surface p-5 rounded-2xl border hairline shadow-lab space-y-3">
+                            <h2 class="font-num text-base font-extrabold text-ink">Motivace a postup</h2>
+                            <div id="np-gamification-panel" class="text-xs text-muted">Načítám postup…</div>
+                        </div>
+                        <div class="bg-surface p-5 rounded-2xl border hairline shadow-lab space-y-3">
+                            <h2 class="font-num text-base font-extrabold text-ink">Automatická záloha</h2>
+                            <p class="text-xs text-muted">Při otevření aplikace se nejméně jednou za 7 dní uloží obnovitelný snímek dat v tomto prohlížeči.</p>
+                            <span id="np-backup-status" class="text-xs font-mono text-sage"></span>
+                        </div>
+                        <div class="bg-surface p-5 rounded-2xl border hairline shadow-lab space-y-3">
                             <h2 class="font-num text-base font-extrabold text-ink border-b hairline pb-2">Denní limity</h2>
                             <div class="grid grid-cols-2 gap-2.5">
                                 <div class="p-3 rounded-xl bg-paper border hairline">
@@ -1015,26 +1213,11 @@
     <!-- MOBILNÍ SPODNÍ NAVIGACE                                    -->
     <!-- ========================================================== -->
     <nav class="lg:hidden android-bottom-nav fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-md border-t hairline z-30 grid grid-cols-5 h-16">
-        <button type="button" onclick="switchTab('overview')" data-nav="overview" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-terracotta font-bold">
-            <i data-lucide="clipboard-check" class="w-5 h-5"></i>
-            <span class="text-[10px]">Přehled</span>
-        </button>
-        <button type="button" onclick="switchTab('foods')" data-nav="foods" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium">
-            <i data-lucide="scan-line" class="w-5 h-5"></i>
-            <span class="text-[10px]">Potraviny</span>
-        </button>
-        <button type="button" onclick="switchTab('recommendations')" data-nav="recommendations" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium">
-            <i data-lucide="sparkles" class="w-5 h-5"></i>
-            <span class="text-[10px]">Tipy</span>
-        </button>
-        <button type="button" onclick="switchTab('reports')" data-nav="reports" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium">
-            <i data-lucide="file-bar-chart-2" class="w-5 h-5"></i>
-            <span class="text-[10px]">Zprávy</span>
-        </button>
-        <button type="button" onclick="switchTab('stats')" data-nav="stats" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium">
-            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
-            <span class="text-[10px]">Statistiky</span>
-        </button>
+        <button type="button" onclick="switchTab('overview')" data-nav="overview" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-terracotta font-bold"><i data-lucide="clipboard-check" class="w-5 h-5"></i><span class="text-[10px]">Přehled</span></button>
+        <button type="button" onclick="switchTab('foods')" data-nav="foods" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium"><i data-lucide="scan-line" class="w-5 h-5"></i><span class="text-[10px]">Potraviny</span></button>
+        <button type="button" onclick="switchTab('hq')" data-nav="hq" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium"><i data-lucide="gamepad-2" class="w-5 h-5"></i><span class="text-[10px]">HQ</span></button>
+        <button type="button" onclick="switchTab('reports')" data-nav="reports" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium"><i data-lucide="chart-no-axes-combined" class="w-5 h-5"></i><span class="text-[10px]">Přehledy</span></button>
+        <button type="button" onclick="switchTab('profile')" data-nav="profile" class="nav-btn-mob flex flex-col items-center justify-center gap-0.5 text-muted font-medium"><i data-lucide="user-cog" class="w-5 h-5"></i><span class="text-[10px]">Profil</span></button>
     </nav>
 
     <!-- ========================================================== -->
@@ -1975,7 +2158,8 @@
             barcodeMemory: {},
             archivedReports: [],
             weightLog: [],
-            lastUpdated: Date.now()
+            lastUpdated: Date.now(),
+            settings: {}
         };
 
         let selectedFood = null;
@@ -2021,7 +2205,8 @@
                 barcodeMemory: raw.barcodeMemory && typeof raw.barcodeMemory === 'object' ? raw.barcodeMemory : {},
                 archivedReports: Array.isArray(raw.archivedReports) ? raw.archivedReports : [],
                 weightLog: Array.isArray(raw.weightLog) ? raw.weightLog : [],
-                lastUpdated: raw.lastUpdated || Date.now()
+                lastUpdated: raw.lastUpdated || Date.now(),
+                settings: raw.settings && typeof raw.settings === 'object' ? raw.settings : {}
             };
         }
 
@@ -2169,7 +2354,7 @@
         // ----------------------------------------------------------
         // 9. PŘEPÍNÁNÍ KARET + PLYNULÝ REAL-TIME SWIPE S ODPOČTEM A EFEKTEM
         // ----------------------------------------------------------
-        const TAB_ORDER = ['overview', 'foods', 'recommendations', 'reports', 'stats', 'profile'];
+        const TAB_ORDER = ['overview', 'foods', 'hq', 'reports', 'profile'];
         let isTabTransitioning = false;
 
         function switchTab(tab, opts = {}) {
@@ -2193,13 +2378,14 @@
 
             if (tab === 'overview') renderOverview();
             if (tab === 'foods') renderFoodsDb();
-            if (tab === 'recommendations') {
+            if (tab === 'reports') {
+                renderReportsView();
+                renderStats();
                 const day = getDay(state.currentDate);
                 renderMealRecommendations(state.profile, day);
                 renderReferenceGroupsPanel(state.profile, day);
+                renderNutriTips?.(); renderNutriSimulator?.();
             }
-            if (tab === 'reports') renderReportsView();
-            if (tab === 'stats') renderStats();
             if (tab === 'profile') fillProfileForm();
 
             lucide.createIcons();
@@ -3502,6 +3688,9 @@
                         return;
                     }
                     e.preventDefault();
+                    const edge=90, speed=18;
+                    if(t.clientY<edge) window.scrollBy({top:-speed,behavior:'auto'});
+                    else if(t.clientY>window.innerHeight-edge) window.scrollBy({top:speed,behavior:'auto'});
                     const targetEl = document.elementFromPoint(t.clientX, t.clientY);
                     const dropSlot = targetEl ? targetEl.closest('.meal-drop-slot') : null;
                     if (longPressDrag.activeDropEl && longPressDrag.activeDropEl !== dropSlot) {
@@ -3679,6 +3868,7 @@
         function onDbSearchInput() {
             const q = document.getElementById('db-search-input').value.trim();
             document.getElementById('db-clear-btn').classList.toggle('hidden', !q);
+            if (typeof npOnlineRequestToken !== 'undefined') npOnlineRequestToken++;
             if (q.length >= 2) showOnlineAssistPanel();
             renderFoodsDb();
             clearTimeout(searchTimer);
@@ -3699,60 +3889,75 @@
             fetchRecipeAverageOnline();
         }
 
-        async function fetchOpenFoodFacts(query, showFeedback = false) {
-            const loader = document.getElementById('db-loading-indicator');
-            if (showFeedback && loader) loader.classList.remove('hidden');
+        const npOnlineSearchCache = new Map();
+        let npOnlineRequestToken = 0;
+        function npNumber(value) { const n=Number(value); return Number.isFinite(n) ? n : 0; }
+        async function npFetchJsonWithTimeout(url, timeoutMs=10000) {
+            const controller = new AbortController();
+            const timer = setTimeout(()=>controller.abort(), timeoutMs);
             try {
-                const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=14&fields=code,product_name,product_name_cs,brands,categories,image_front_small_url,nutriments,additives_tags,nova_group`;
-                const res = await fetch(url);
-                const data = await res.json();
-                const prods = data.products || [];
-                const mapped = [];
-
-                for (const p of prods) {
-                    const name = (p.product_name_cs || p.product_name || '').trim();
-                    const n = p.nutriments || {};
-                    const kcal = Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0);
-                    if (!name || isNaN(kcal) || kcal <= 0) continue;
-
-                    const addTags = Array.isArray(p.additives_tags) ? p.additives_tags : [];
-                    const parsedAdditives = addTags.map(tag => {
-                        const codeMatch = tag.toUpperCase().match(/E\d{3,4}[A-Z]?/);
-                        const code = codeMatch ? codeMatch[0] : tag.replace(/^[a-z]{2}:/i, '').toUpperCase();
-                        return { code };
-                    }).filter(x => x.code);
-
-                    const item = {
-                        id: 'off_' + (p.code || Math.random().toString(36).slice(2, 8)),
-                        name,
-                        brand: (p.brands || 'Online').split(',')[0].trim(),
-                        category: 'Online katalog',
-                        iconType: 'dish',
-                        kcal: +kcal.toFixed(1),
-                        p: +(Number(n.proteins_100g || 0)).toFixed(1),
-                        c: +(Number(n.carbohydrates_100g || 0)).toFixed(1),
-                        sugar: +(Number(n.sugars_100g || 0)).toFixed(1),
-                        f: +(Number(n.fat_100g || 0)).toFixed(1),
-                        satFat: +(Number(n['saturated-fat_100g'] || 0)).toFixed(1),
-                        fib: +(Number(n.fiber_100g || 0)).toFixed(1),
-                        salt: +(Number(n.salt_100g || 0)).toFixed(2),
-                        nova: Number(p.nova_group) || 3,
-                        packageSize: 100,
-                        photoUrl: p.image_front_small_url || '',
-                        additives: parsedAdditives,
-                        source: 'api'
-                    };
-                    mapped.push(item);
-                }
-
-                apiFoods = mapped;
-                renderFoodsDb();
-                if (showFeedback) showToast(mapped.length ? `Nalezeno ${mapped.length} položek` : 'Žádné online výsledky');
-            } catch (_) {
-                if (showFeedback) showToast('Online vyhledávání se nepodařilo');
-            } finally {
-                if (loader) loader.classList.add('hidden');
+                const response = await fetch(url, { signal:controller.signal, headers:{'Accept':'application/json'} });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const type=(response.headers.get('content-type')||'').toLowerCase();
+                if (type && !type.includes('json')) throw new Error('Server nevrátil JSON');
+                return await response.json();
+            } finally { clearTimeout(timer); }
+        }
+        function npNormalizeOFFProduct(p) {
+            const n=p?.nutriments||{}, name=String(p?.product_name_cs||p?.product_name||p?.generic_name_cs||p?.generic_name||'').trim();
+            let kcal=npNumber(n['energy-kcal_100g'] ?? n['energy-kcal']);
+            if (!kcal) { const kj=npNumber(n['energy-kj_100g'] ?? n['energy-kj']); if(kj>0) kcal=kj/4.184; }
+            if (!name || kcal<=0 || kcal>1000) return null;
+            const code=String(p.code||p.id||'');
+            return { id:'off_'+(code||name.toLowerCase().replace(/[^a-z0-9]+/g,'_')), name,
+                brand:String(p.brands||'Open Food Facts').split(',')[0].trim(), category:'Online katalog', iconType:'dish',
+                kcal:+kcal.toFixed(1), p:+npNumber(n.proteins_100g).toFixed(1), c:+npNumber(n.carbohydrates_100g).toFixed(1),
+                sugar:+npNumber(n.sugars_100g).toFixed(1), f:+npNumber(n.fat_100g).toFixed(1),
+                satFat:+npNumber(n['saturated-fat_100g']).toFixed(1), fib:+npNumber(n.fiber_100g).toFixed(1), salt:+npNumber(n.salt_100g).toFixed(2),
+                nova:npNumber(p.nova_group)||0, packageSize:100, photoUrl:p.image_front_small_url||p.image_url||'',
+                additives:(Array.isArray(p.additives_tags)?p.additives_tags:[]).map(tag=>{const m=String(tag).toUpperCase().match(/E\d{3,4}[A-Z]?/);return m?{code:m[0]}:null;}).filter(Boolean), source:'api',
+                _onlineSource:'Open Food Facts', _barcode:code };
+        }
+        async function npSearchOnlineFoods(query) {
+            const cacheKey=query.trim().toLocaleLowerCase('cs');
+            const cached=npOnlineSearchCache.get(cacheKey);
+            if(cached && Date.now()-cached.at<5*60*1000) return cached.items;
+            const fields='code,product_name,product_name_cs,generic_name,generic_name_cs,brands,categories,image_front_small_url,image_url,nutriments,additives_tags,nova_group';
+            const urls=[
+                `https://world.openfoodfacts.org/api/v2/search?search_terms=${encodeURIComponent(query)}&fields=${fields}&page_size=30`,
+                `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=30&fields=${fields}`
+            ];
+            let lastError=null;
+            for(const url of urls) {
+                try {
+                    const data=await npFetchJsonWithTimeout(url,12000);
+                    const raw=Array.isArray(data.products)?data.products:[];
+                    const items=raw.map(npNormalizeOFFProduct).filter(Boolean);
+                    if(items.length) { npOnlineSearchCache.set(cacheKey,{at:Date.now(),items}); return items; }
+                    lastError=new Error('Online databáze nevrátila použitelné položky');
+                } catch(err) { lastError=err; }
             }
+            throw lastError||new Error('Online vyhledávání není dostupné');
+        }
+        async function fetchOpenFoodFacts(query, showFeedback = false) {
+            const q=String(query||'').trim(); if(q.length<2)return;
+            const requestToken=++npOnlineRequestToken;
+            const loader=document.getElementById('db-loading-indicator');
+            const status=document.getElementById('online-assist-status');
+            if(loader)loader.classList.remove('hidden');
+            if(status)status.textContent='Připojuji se k online databázi…';
+            try {
+                const mapped=await npSearchOnlineFoods(q);
+                if(requestToken!==npOnlineRequestToken)return;
+                apiFoods=mapped;
+                renderFoodsDb();
+                if(status)status.textContent=mapped.length?`Online: ${mapped.length} ověřitelných produktových záznamů · Open Food Facts`:'Online databáze pro tento dotaz nemá použitelné výsledky.';
+                if(showFeedback)showToast(mapped.length?`Online nalezeno ${mapped.length} položek`:'Online databáze nic použitelného nenašla');
+            } catch(err) {
+                if(requestToken!==npOnlineRequestToken)return;
+                if(status)status.textContent='Online zdroj se nepodařilo načíst. Zkontrolujte připojení nebo zkuste kratší název.';
+                if(showFeedback)showToast('Online hledání selhalo – zkuste to znovu za chvíli');
+            } finally { if(requestToken===npOnlineRequestToken && loader)loader.classList.add('hidden'); }
         }
 
         function renderFoodsDb() {
@@ -5526,128 +5731,159 @@
             showToast(`Načteno: ${name}`);
         }
 
+        // Recepty hledáme na skutečných receptových webech. Započítáme pouze
+        // recepty, u kterých stránka poskytuje nutriční hodnoty (Recipe JSON-LD
+        // nebo jednoznačně označenou tabulku); databázi balených potravin sem nemícháme.
+        async function npFetchThroughPublicProxy(url, timeoutMs = 9000) {
+            const candidates = [
+                'https://api.allorigins.win/raw?url=' + encodeURIComponent(url),
+                'https://corsproxy.io/?url=' + encodeURIComponent(url),
+                'https://r.jina.ai/' + url.replace(/^https?:\/\//i, m => m.toLowerCase() + '')
+            ];
+            let lastError=null;
+            for(const proxy of candidates){
+                const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeoutMs);
+                try{const res=await fetch(proxy,{signal:controller.signal,headers:{'Accept':'text/html,text/plain,*/*'}});if(!res.ok)throw new Error('HTTP '+res.status);const body=await res.text();if(body&&body.length>120)return body;throw new Error('Prázdná odpověď');}
+                catch(e){lastError=e;}finally{clearTimeout(timer);}
+            }
+            throw lastError||new Error('Všechny veřejné proxy selhaly');
+        }
+        function npRecipeSearchTargets(q) {
+            const e = encodeURIComponent(q);
+            return [
+                {name:'Toprecepty.cz', url:`https://www.toprecepty.cz/vyhledavani/?q=${e}`, host:'toprecepty.cz'},
+                {name:'Recepty.cz', url:`https://www.recepty.cz/vyhledavani?search=${e}`, host:'recepty.cz'},
+                {name:'Vaření.cz', url:`https://www.vareni.cz/vyhledavani/?search=${e}`, host:'vareni.cz'},
+                {name:'Domácí recepty', url:`https://domacerecepty.cz/?s=${e}`, host:'domacerecepty.cz'},
+                {name:'Jídelní plán', url:`https://www.jidelniplan.cz/recepty/vyhledavani?q=${e}`, host:'jidelniplan.cz'},
+                {name:'BBC Good Food', url:`https://www.bbcgoodfood.com/search?q=${e}`, host:'bbcgoodfood.com'},
+                {name:'Allrecipes', url:`https://www.allrecipes.com/search?q=${e}`, host:'allrecipes.com'}
+            ];
+        }
+        function npCollectRecipeLinks(html, baseUrl, host, query) {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const links = [];
+            const qWords = query.toLocaleLowerCase('cs').split(/\s+/).filter(x=>x.length>2);
+            for(const m of String(html||'').matchAll(/\[([^\]]{4,160})\]\((https?:\/\/[^)]+)\)/g)){
+                try{const u=new URL(m[2]);if((u.hostname===host||u.hostname.endsWith('.'+host))&&! /vyhledav|search|category|tag/i.test(u.pathname)){const title=m[1].trim();const hay=(title+' '+u.pathname).toLocaleLowerCase('cs');links.push({url:u.href,title,host,relevance:qWords.reduce((n,w)=>n+(hay.includes(w)?1:0),0)});}}catch{}
+            }
+            for (const a of doc.querySelectorAll('a[href]')) {
+                let u; try { u = new URL(a.getAttribute('href'), baseUrl); } catch { continue; }
+                if (!['http:','https:'].includes(u.protocol) || !(u.hostname===host || u.hostname.endsWith('.'+host))) continue;
+                if (/vyhledav|search|category|kategorie|tag|autor|login|registrace|javascript/i.test(u.pathname)) continue;
+                if (u.pathname.split('/').filter(Boolean).length < 1) continue;
+                const title = (a.innerText || a.getAttribute('title') || '').trim().replace(/\s+/g,' ');
+                if (title.length < 4 || title.length > 180) continue;
+                const hay=(title+' '+u.pathname).toLocaleLowerCase('cs');
+                const relevance=qWords.reduce((n,w)=>n+(hay.includes(w)?1:0),0);
+                links.push({url:u.href.split('#')[0],title,host,relevance});
+            }
+            const unique = new Map();
+            links.sort((a,b)=>b.relevance-a.relevance);
+            links.forEach(x=>{if(!unique.has(x.url))unique.set(x.url,x);});
+            return [...unique.values()].slice(0,4);
+        }
+        function npRecipeNutrientNumber(value, kind='g') {
+            if (value == null) return null;
+            if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+            if (typeof value === 'object') { const raw=value.value??value.amount??value.number; const unit=String(value.unitText||value.unitCode||''); const n=Number(raw); if(!Number.isFinite(n))return null; if(kind==='kcal'&&/KJ/i.test(unit)&&!/KCAL/i.test(unit))return n/4.184; if(kind==='g'&&/MG/i.test(unit))return n/1000; return n; }
+            const s=String(value).replace(/\u00a0/g,' ').replace(',', '.');
+            const m=s.match(/(-?\d+(?:\.\d+)?)/);
+            if(!m)return null;
+            let n=Number(m[1]);
+            if(kind==='kcal' && /\bkj\b/i.test(s) && !/kcal/i.test(s)) n/=4.184;
+            if(kind==='g' && /\bmg\b/i.test(s)) n/=1000;
+            return Number.isFinite(n)?n:null;
+        }
+        function npFlattenRecipeNodes(node, out=[]) {
+            if(Array.isArray(node)){node.forEach(x=>npFlattenRecipeNodes(x,out));return out;}
+            if(!node||typeof node!=='object')return out;
+            const typ=node['@type'];
+            if((Array.isArray(typ)?typ:[typ]).some(t=>String(t||'').toLowerCase()==='recipe'))out.push(node);
+            if(node['@graph'])npFlattenRecipeNodes(node['@graph'],out);
+            return out;
+        }
+        function npExtractRecipeNutrition(html,url,host) {
+            const doc=new DOMParser().parseFromString(html,'text/html');
+            const scripts=[...doc.querySelectorAll('script[type="application/ld+json"]')];
+            const nodes=[];
+            for(const sc of scripts){try{npFlattenRecipeNodes(JSON.parse(sc.textContent||'{}'),nodes);}catch{}}
+            for(const r of nodes){
+                const n=r.nutrition||{};
+                const kcal=npRecipeNutrientNumber(n.calories,'kcal');
+                const p=npRecipeNutrientNumber(n.proteinContent),c=npRecipeNutrientNumber(n.carbohydrateContent),f=npRecipeNutrientNumber(n.fatContent);
+                if(kcal==null || p==null || c==null || f==null)continue;
+                const serving=String(n.servingSize||'');
+                const servingMass=serving.match(/([\d.,]+)\s*(?:g|gram)/i);
+                const grams=servingMass?Number(servingMass[1].replace(',','.')):null;
+                const scale=grams&&grams>0?100/grams:1;
+                const saltVal=npRecipeNutrientNumber(n.saltContent,'g');
+                const sodium=npRecipeNutrientNumber(n.sodiumContent,'g');
+                return {title:String(r.name||doc.title||'Recept').trim(),url,host,basis:grams?'100 g':'porce',kcal:+(kcal*scale).toFixed(1),p:+(p*scale).toFixed(1),c:+(c*scale).toFixed(1),f:+(f*scale).toFixed(1),sugar:+((npRecipeNutrientNumber(n.sugarContent)||0)*scale).toFixed(1),fib:+((npRecipeNutrientNumber(n.fiberContent)||0)*scale).toFixed(1),salt:saltVal!=null?+(saltVal*scale).toFixed(2):sodium!=null?+(sodium*2.5*scale).toFixed(2):null};
+            }
+            // Fallback: only parse a page when it explicitly labels its nutrition table.
+            const text=(doc.body?.innerText||'').replace(/\s+/g,' ');
+            const per100=/100\s*g|na\s*100\s*g|per\s*100\s*g/i.test(text);
+            const read=(patterns)=>{for(const re of patterns){const m=text.match(re);if(m)return Number(m[1].replace(',','.'));}return null;};
+            const kcal=read([/(\d+(?:[,.]\d+)?)\s*kcal/i,/(\d+(?:[,.]\d+)?)\s*kilo ?cal/i]);
+            const p=read([/(?:b[ií]lkoviny|protein)\s*[:\-]?\s*(\d+(?:[,.]\d+)?)\s*g/i]);
+            const c=read([/(?:sacharidy|carbohydrates?)\s*[:\-]?\s*(\d+(?:[,.]\d+)?)\s*g/i]);
+            const f=read([/(?:tuky|fat)\s*[:\-]?\s*(\d+(?:[,.]\d+)?)\s*g/i]);
+            if(kcal==null||p==null||c==null||f==null||!per100)return null;
+            return {title:doc.querySelector('h1')?.innerText?.trim()||doc.title||'Recept',url,host,basis:'100 g',kcal,p,c,f,sugar:0,fib:0,salt:null};
+        }
+
+        function npCopyRecipeAverage(){const t=window._npRecipeAverageText||'';if(!t){showToast('Nejprve načtěte průměr receptů');return;}if(navigator.clipboard?.writeText){navigator.clipboard.writeText(t).then(()=>showToast('Průměr receptů zkopírován')).catch(()=>showToast('Kopírování není dostupné'));}else{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');showToast('Průměr receptů zkopírován');}catch(e){showToast('Kopírování není dostupné');}a.remove();}}
+
+        async function npLoadRecipeFromUrl(){
+            const input=document.getElementById('np-recipe-url'),url=(input?.value||'').trim();if(!url){showToast('Vlož odkaz na recept');return;}
+            let parsed;try{parsed=new URL(url);}catch{showToast('Odkaz není platná URL');return;}
+            const allowed=['toprecepty.cz','recepty.cz','vareni.cz','domacerecepty.cz','jidelniplan.cz','nutrikalkulacka.cz','bbcgoodfood.com','allrecipes.com'];
+            if(!allowed.some(h=>parsed.hostname===h||parsed.hostname.endsWith('.'+h))){showToast('Tento receptový web zatím není v seznamu podporovaných zdrojů');return;}
+            const box=document.getElementById('recipe-average-box');box.classList.remove('hidden');box.innerHTML='<p class="text-xs text-muted">Načítám recept a jeho nutriční údaje…</p>';
+            try{const html=await npFetchThroughPublicProxy(parsed.href,12000),host=allowed.find(h=>parsed.hostname===h||parsed.hostname.endsWith('.'+h)),r=npExtractRecipeNutrition(html,parsed.href,host);if(!r){box.innerHTML='<p class="text-xs font-bold text-crimson">Na stránce jsem nenašel zveřejněné nutriční hodnoty pro energii, bílkoviny, sacharidy a tuky.</p>';return;}
+                box.innerHTML=`<div class="space-y-2"><b class="text-sm text-ink">${escapeHtml(r.title)}</b><p class="text-[10px] text-muted">Hodnoty ${r.basis==='100 g'?'na 100 g':'na porci'} · zdroj: ${escapeHtml(host)}</p><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono"><div class="p-2 rounded-lg bg-surface">${Math.round(r.kcal)} kcal</div><div class="p-2 rounded-lg bg-surface">B ${r.p} g</div><div class="p-2 rounded-lg bg-surface">S ${r.c} g</div><div class="p-2 rounded-lg bg-surface">T ${r.f} g</div></div><a class="text-xs underline text-cobalt font-bold" target="_blank" rel="noopener" href="${r.url}">Otevřít původní recept</a><p class="text-[10px] text-muted">Tento jednotlivý recept není zahrnut do průměru vyhledávání. Jeho hodnoty jsou převzaty ze zveřejněných údajů stránky.</p></div>`;
+            }catch(e){box.innerHTML='<p class="text-xs text-crimson">Recept se nepodařilo načíst. Web nebo proxy může blokovat automatický přístup.</p>';}
+        }
+
         async function fetchRecipeAverageOnline() {
-            const q = (document.getElementById('db-search-input').value || '').trim();
-            if (!q) { showToast('Napište název jídla nebo receptu'); return; }
+            const q=(document.getElementById('db-search-input')?.value||'').trim();
+            if(!q){showToast('Napište název jídla nebo receptu');return;}
             showOnlineAssistPanel();
-            const box = document.getElementById('recipe-average-box');
-            if (!box) return;
+            const box=document.getElementById('recipe-average-box');if(!box)return;
             box.classList.remove('hidden');
-            box.innerHTML = `<div class="flex items-center gap-2 font-mono text-xs text-muted"><div class="w-3.5 h-3.5 border-2 border-sage border-t-transparent rounded-full animate-spin"></div><span>Hledám a průměruji recepty pro „${escapeHtml(q)}“...</span></div>`;
-
+            box.innerHTML=`<div class="flex items-center gap-2 text-xs text-muted"><span class="inline-block w-3.5 h-3.5 border-2 border-sage border-t-transparent rounded-full animate-spin"></span>Prohledávám receptové weby a načítám jejich nutriční tabulky…</div>`;
+            const status=document.getElementById('online-assist-status');if(status)status.textContent='Hledám skutečné recepty s uvedenými výživovými hodnotami…';
             try {
-                const offUrl = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=20&fields=product_name,product_name_cs,brands,categories,nutriments`;
-                const res = await fetch(offUrl);
-                const data = await res.json();
-                const prods = (data.products || []).filter(p => {
-                    const n = p.nutriments || {};
-                    const k = Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0);
-                    const nm = (p.product_name_cs || p.product_name || '').trim();
-                    return nm && !isNaN(k) && k > 15 && k < 900;
-                });
-
-                const recipeLike = prods.filter(p => {
-                    const hay = `${p.product_name_cs || ''} ${p.product_name || ''} ${p.categories || ''} ${p.brands || ''}`.toLowerCase();
-                    return /recept|recipe|domác|home|hotov|meal|dish|jídlo|polévk|lívanc|guláš|svíčkov|rýž|těstovin|káše|kaše/i.test(hay);
-                });
-                const samplePool = (recipeLike.length >= 2 ? recipeLike : prods).slice(0, 8);
-
-                const localMatches = getAllFoods().filter(f => {
-                    const hay = `${f.name} ${f.category}`.toLowerCase();
-                    return q.toLowerCase().split(/\s+/).filter(w => w.length >= 2).some(w => hay.includes(w));
-                }).slice(0, 4);
-
-                const combinedSamples = [];
-                samplePool.forEach(p => {
-                    const n = p.nutriments || {};
-                    combinedSamples.push({
-                        name: (p.product_name_cs || p.product_name || '').trim(),
-                        src: (p.brands || 'Online recept').split(',')[0].trim(),
-                        kcal: Number(n['energy-kcal_100g'] || n['energy-kcal'] || 0),
-                        p: Number(n.proteins_100g || 0),
-                        c: Number(n.carbohydrates_100g || 0),
-                        sugar: Number(n.sugars_100g || 0),
-                        f: Number(n.fat_100g || 0),
-                        satFat: Number(n['saturated-fat_100g'] || 0),
-                        fib: Number(n.fiber_100g || 0),
-                        salt: Number(n.salt_100g || 0)
-                    });
-                });
-                localMatches.forEach(lf => {
-                    combinedSamples.push({
-                        name: lf.name,
-                        src: lf.brand || 'Katalog',
-                        kcal: Number(lf.kcal) || 0,
-                        p: Number(lf.p) || 0,
-                        c: Number(lf.c) || 0,
-                        sugar: Number(lf.sugar) || 0,
-                        f: Number(lf.f) || 0,
-                        satFat: Number(lf.satFat) || 0,
-                        fib: Number(lf.fib) || 0,
-                        salt: Number(lf.salt) || 0
-                    });
-                });
-
-                if (combinedSamples.length === 0) {
-                    box.innerHTML = `
-                        <div class="space-y-1.5">
-                            <p class="text-xs text-ink font-semibold">Pro „${escapeHtml(q)}“ se nepodařilo najít dostatek veřejných receptů pro automatický průměr.</p>
-                            <p class="text-[11px] text-muted">Můžete otevřít <button type="button" onclick="openKalorickeTabulkySearch()" class="underline font-bold text-cobalt">Kalorické tabulky</button> nebo zadat hodnoty ručně.</p>
-                        </div>`;
+                const targets=npRecipeSearchTargets(q);
+                const searches=await Promise.allSettled(targets.map(async src=>({src,html:await npFetchThroughPublicProxy(src.url)})));
+                const candidates=[];
+                for(const result of searches){if(result.status!=='fulfilled')continue;const {src,html}=result.value;candidates.push(...npCollectRecipeLinks(html,src.url,src.host,q).map(x=>({...x,sourceName:src.name})));}
+                const uniq=new Map();candidates.sort((a,b)=>b.relevance-a.relevance);candidates.forEach(x=>{if(!uniq.has(x.url))uniq.set(x.url,x);});
+                const selected=[...uniq.values()].slice(0,12);
+                const pages=await Promise.allSettled(selected.map(async item=>({...item,html:await npFetchThroughPublicProxy(item.url,8500)})));
+                const recipes=[];
+                for(const result of pages){if(result.status!=='fulfilled')continue;const x=result.value;const nutrition=npExtractRecipeNutrition(x.html,x.url,x.host);if(nutrition)recipes.push({...nutrition,sourceName:x.sourceName});}
+                const dedup=[];const seen=new Set();for(const r of recipes){const k=r.url.toLowerCase();if(!seen.has(k)){seen.add(k);dedup.push(r);}}
+                if(!dedup.length){
+                    const searchLinks=targets.map(x=>`<a class="underline font-bold text-cobalt" target="_blank" rel="noopener" href="${x.url}">${x.name}</a>`).join(' · ');
+                    box.innerHTML=`<div class="space-y-2"><p class="text-xs font-bold text-ink">Nenašel jsem dostupné recepty s ověřitelnými nutričními údaji.</p><p class="text-[11px] text-muted">Vyhledávání prošlo receptové weby, ale žádný načtený recept neposkytl současně energii, bílkoviny, sacharidy a tuky. Některé weby blokují automatické načítání nebo hodnoty vůbec nezveřejňují. Nebudu proto dopočítávat ani vymýšlet chybějící údaje.</p><div class="flex flex-wrap gap-2 text-[11px]">${searchLinks}</div><button type="button" onclick="fetchRecipeAverageOnline()" class="text-xs underline font-bold text-cobalt">Zkusit znovu</button></div>`;
+                    if(status)status.textContent='Bez ověřitelných nutričních údajů – výsledky nebyly zprůměrovány.';
                     return;
                 }
-
-                const avg = (key, dec = 1) => {
-                    const sum = combinedSamples.reduce((s, x) => s + (Number(x[key]) || 0), 0);
-                    return +(sum / combinedSamples.length).toFixed(dec);
-                };
-
-                const avgItem = {
-                    id: 'avg_rec_' + Date.now(),
-                    name: `${q.charAt(0).toUpperCase() + q.slice(1)} (průměr z ${combinedSamples.length} receptů)`,
-                    brand: 'Průměr z receptů',
-                    category: 'Hotová jídla',
-                    iconType: 'dish',
-                    isPreparedMeal: true,
-                    kcal: avg('kcal', 1),
-                    p: avg('p', 1),
-                    c: avg('c', 1),
-                    sugar: avg('sugar', 1),
-                    f: avg('f', 1),
-                    satFat: avg('satFat', 1),
-                    fib: avg('fib', 1),
-                    salt: avg('salt', 2),
-                    packageSize: 250,
-                    additives: [],
-                    source: 'custom'
-                };
-
-                const ev = scoreFoodItem(avgItem);
-                window._lastComputedRecipeAverage = avgItem;
-
-                box.innerHTML = `
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="font-mono text-[10px] uppercase font-bold text-sage block">Vypočtený průměr na 100 g (ze ${combinedSamples.length} zdrojů)</span>
-                            <strong class="font-num text-sm font-extrabold text-ink">${escapeHtml(avgItem.name)}</strong>
-                        </div>
-                        <span class="font-mono text-xs font-extrabold px-2 py-0.5 rounded border ${ev.badgeClass}">${ev.scoreStr}/10</span>
-                    </div>
-                    <div class="grid grid-cols-4 gap-1.5 font-mono text-[11px]">
-                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Energie</span><strong>${Math.round(avgItem.kcal)} kcal</strong></div>
-                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Bílkoviny</span><strong>${avgItem.p} g</strong></div>
-                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Sacharidy</span><strong>${avgItem.c} g</strong></div>
-                        <div class="p-1.5 rounded bg-surface border hairline"><span class="text-[9px] text-muted block">Tuky</span><strong>${avgItem.f} g</strong></div>
-                    </div>
-                    <div class="text-[11px] text-muted">Zdroje v průměru: ${escapeHtml(combinedSamples.slice(0, 4).map(x => `${x.name} (${Math.round(x.kcal)} kcal)`).join(' · '))}</div>
-                    <div id="source-switcher-diff-box" class="pt-2 border-t hairline space-y-2"></div>
-                    <div class="flex items-center justify-end gap-2 pt-1">
-                        <button type="button" onclick="saveAndOpenRecipeAverage()" class="min-h-[34px] px-3 py-1 rounded-xl bg-sage text-paper font-bold text-xs">Uložit zvolený zdroj a otevřít</button>
-                    </div>
-                `;
-                renderSourceComparisonAndDrivers(q, avgItem, combinedSamples);
-            } catch (_) {
-                box.innerHTML = `<p class="text-xs text-crimson">Online průměr receptů se nepodařilo načíst. Můžete otevřít <button type="button" onclick="openKalorickeTabulkySearch()" class="underline font-bold">Kalorické tabulky</button>.</p>`;
+                const basisCounts=dedup.reduce((a,r)=>(a[r.basis]=(a[r.basis]||0)+1,a),{});
+                const basis=Object.entries(basisCounts).sort((a,b)=>b[1]-a[1])[0][0];
+                const usable=dedup.filter(r=>r.basis===basis);
+                const avg=k=>+(usable.reduce((a,r)=>a+(Number(r[k])||0),0)/usable.length).toFixed(k==='salt'?2:1);
+                const avgData={kcal:avg('kcal'),p:avg('p'),c:avg('c'),f:avg('f'),sugar:avg('sugar'),fib:avg('fib'),salt:usable.every(x=>x.salt!=null)?avg('salt'):null};
+                window._npRecipeAverageText=`Průměr receptů: ${q}\n${basis}\n${Math.round(avgData.kcal)} kcal · B ${avgData.p} g · S ${avgData.c} g · T ${avgData.f} g${avgData.fib?` · Vláknina ${avgData.fib} g`:''}`;
+                window._lastComputedRecipeAverage=null;
+                const recipeRows=usable.map(r=>`<li class="flex items-start justify-between gap-2 py-1.5 border-b hairline"><a class="underline text-cobalt font-semibold min-w-0" target="_blank" rel="noopener" href="${r.url}">${escapeHtml(r.title)}</a><span class="text-[9px] text-muted shrink-0">${escapeHtml(r.sourceName||r.host)}</span></li>`).join('');
+                box.innerHTML=`<div class="space-y-3"><div class="flex items-start justify-between gap-2"><div><span class="font-mono text-[10px] uppercase font-extrabold text-sage block">Průměr z ${usable.length} skutečných receptů · ${basis==='100 g'?'na 100 g':'na porci'}</span><strong class="text-sm font-extrabold text-ink">${escapeHtml(q.charAt(0).toLocaleUpperCase('cs')+q.slice(1))}</strong></div><span class="text-[10px] font-mono px-2 py-1 rounded-lg bg-sage/10 text-sage">${usable.length} zdrojů</span></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]"><div class="p-2 rounded-xl bg-surface border hairline"><span class="text-[9px] text-muted block">Energie</span><strong>${Math.round(avgData.kcal)} kcal</strong></div><div class="p-2 rounded-xl bg-surface border hairline"><span class="text-[9px] text-muted block">Bílkoviny</span><strong>${avgData.p} g</strong></div><div class="p-2 rounded-xl bg-surface border hairline"><span class="text-[9px] text-muted block">Sacharidy</span><strong>${avgData.c} g</strong></div><div class="p-2 rounded-xl bg-surface border hairline"><span class="text-[9px] text-muted block">Tuky</span><strong>${avgData.f} g</strong></div>${avgData.fib?`<div class="p-2 rounded-xl bg-surface border hairline"><span class="text-[9px] text-muted block">Vláknina</span><strong>${avgData.fib} g</strong></div>`:''}${avgData.sugar?`<div class="p-2 rounded-xl bg-surface border hairline"><span class="text-[9px] text-muted block">Cukry</span><strong>${avgData.sugar} g</strong></div>`:''}${avgData.salt!=null?`<div class="p-2 rounded-xl bg-surface border hairline"><span class="text-[9px] text-muted block">Sůl</span><strong>${avgData.salt} g</strong></div>`:''}</div><div><b class="text-[11px] text-ink">Započítané recepty</b><ul class="mt-1 max-h-52 overflow-y-auto">${recipeRows}</ul></div><p class="text-[10px] text-muted">Průměr je vypočten pouze z receptů, které na své stránce skutečně uvádějí nutriční hodnoty. Hodnoty na porci a na 100 g se nikdy nemíchají. U receptů bez zveřejněných údajů nebyly hodnoty odhadovány. U receptů na porci se může velikost porce mezi weby lišit.</p><div class="flex flex-wrap gap-2"><button type="button" onclick="npCopyRecipeAverage()" class="min-h-[34px] px-3 rounded-xl bg-paper border hairline text-xs font-bold">Kopírovat průměr</button><button type="button" onclick="document.getElementById('recipe-average-box').classList.add('hidden')" class="min-h-[34px] px-3 rounded-xl bg-paper border hairline text-xs font-bold">Skrýt výsledky</button></div></div>`;
+                if(status)status.textContent=`Načteno ${usable.length} receptů s ověřitelnými hodnotami (${dedup.length} celkem, ${dedup.length-usable.length} v jiné jednotkové bázi).`;
+            } catch(err) {
+                box.innerHTML=`<div class="space-y-2"><p class="text-xs font-semibold text-crimson">Online vyhledávání receptů se nepodařilo dokončit.</p><p class="text-[11px] text-muted">Připojení k veřejnému načítacímu proxy může být dočasně omezené nebo blokované. Zkus to znovu, případně otevři některý receptový web přímo.</p><button type="button" onclick="fetchRecipeAverageOnline()" class="underline font-bold text-cobalt text-xs">Zkusit znovu</button></div>`;
+                if(status)status.textContent='Chyba při online načítání receptů.';
             }
         }
 
@@ -6009,8 +6245,146 @@
             };
         }
 
+
+        // ==========================================================
+        // NutriPulse – rozšíření požadovaná v produktovém seznamu
+        // ==========================================================
+        let npUndoSnapshot = null, npUndoTimer = null;
+        function npSnapshot() { return JSON.parse(JSON.stringify(state)); }
+        function npShowUndo(label='Položka smazána') {
+            let bar=document.getElementById('np-undo-toast'); if(bar) bar.remove();
+            bar=document.createElement('div'); bar.id='np-undo-toast';
+            bar.innerHTML=`<span>${escapeHtml(label)}</span><button type="button" onclick="undoLastDelete()">Vrátit zpět</button>`;
+            document.body.appendChild(bar); clearTimeout(npUndoTimer); npUndoTimer=setTimeout(()=>bar.remove(),7000);
+        }
+        async function undoLastDelete(){ if(!npUndoSnapshot)return; state=npUndoSnapshot; npUndoSnapshot=null; await saveState(); renderOverview(); const b=document.getElementById('np-undo-toast'); if(b)b.remove(); showToast('Změna vrácena'); }
+        const npOriginalRemoveDiaryItem=removeDiaryItem;
+        removeDiaryItem=async function(slot,idx){ npUndoSnapshot=npSnapshot(); await npOriginalRemoveDiaryItem(slot,idx); npShowUndo('Položka smazána'); };
+        const npOriginalRemoveActivityItem=removeActivityItem;
+        if(typeof npOriginalRemoveActivityItem==='function') removeActivityItem=async function(idx){ npUndoSnapshot=npSnapshot(); await npOriginalRemoveActivityItem(idx); npShowUndo('Aktivita smazána'); };
+        const npOriginalClearAllJournalEntries=clearAllJournalEntries;
+        clearAllJournalEntries=async function(){const before=npSnapshot(),hadData=Object.keys(state.days||{}).length>0;await npOriginalClearAllJournalEntries();if(hadData&&Object.keys(state.days||{}).length===0){npUndoSnapshot=before;npShowUndo('Celý deník vymazán');}};
+
+        function setNutriTheme(theme){ const allowed=['classic','dark','modern','abstract','organic','sport','arcade','aurora'];if(!allowed.includes(theme))theme='classic';state.settings=state.settings||{};state.settings.theme=theme;document.body.dataset.theme=theme==='classic'?'':theme;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=theme==='arcade'?'#090d1c':theme==='aurora'?'#080b22':theme==='dark'?'#111827':'#F7F5F0';if(window.lucide?.createIcons)lucide.createIcons();saveState(); }
+        function setGameMode(mode){state.settings=state.settings||{};state.settings.gameMode=['full','gentle','off'].includes(mode)?mode:'full';saveState();renderNutriTips();renderGamification();}
+        function npInitSettings(){state.settings=state.settings||{};const t=state.settings.theme||'classic';document.body.dataset.theme=t==='classic'?'':t;const meta=document.querySelector('meta[name=theme-color]');if(meta)meta.content=t==='arcade'?'#090d1c':t==='aurora'?'#080b22':t==='dark'?'#111827':'#F7F5F0';const ts=document.getElementById('np-theme-select');if(ts)ts.value=t;const gm=document.getElementById('np-game-mode');if(gm)gm.value=state.settings.gameMode||'full';}
+        function npLoggedDays(){return Object.entries(state.days||{}).map(([date,day])=>({date,day,totals:npDayTotals(day),meals:MEAL_SLOTS.reduce((n,slot)=>n+((day?.[slot.key]||[]).length?1:0),0),items:MEAL_SLOTS.reduce((n,slot)=>n+(day?.[slot.key]||[]).length,0)})).filter(x=>x.items>0).sort((a,b)=>a.date.localeCompare(b.date));}
+        function npGamificationStats(){
+            const days=npLoggedDays(),today=todayISO(),yesterday=yesterdayISO(today),last7=days.filter(x=>x.date>=new Date(Date.now()-6*86400000).toISOString().slice(0,10));
+            const unique=new Set();days.forEach(x=>MEAL_SLOTS.forEach(slot=>(x.day[slot.key]||[]).forEach(item=>unique.add(String(item.name||'').trim().toLocaleLowerCase('cs')))));
+            const streak=npStreak(),todayData=days.find(x=>x.date===today),todayItems=todayData?.items||0,todayMeals=todayData?.meals||0;
+            const loggedMeals7=last7.reduce((n,x)=>n+x.items,0),loggedDays7=last7.length,mealSlotsToday=todayMeals;
+            const baseXP=days.reduce((sum,d)=>sum+8+d.meals*4+Math.min(d.items,10)*2,0);
+            const milestoneXP=(streak>=3?20:0)+(streak>=7?50:0)+(streak>=14?100:0)+(streak>=30?250:0)+(unique.size>=10?30:0)+(unique.size>=25?80:0)+(unique.size>=50?180:0)+(days.length>=30?150:0);
+            const xp=baseXP+milestoneXP,level=Math.floor(xp/250)+1,levelNames=['Nováček','Průzkumník','Plánovač','Rostoucí forma','Mistr návyků','Nutriční stratég','Legenda konzistence','Elitní hráč'];
+            const dailyGoal=2; // dvě položky za den – dosažitelný a srozumitelný cíl
+            const dailyQuest={label:`Zapiš dnes ${dailyGoal} ${dailyGoal===1?'položku':'položky'}`,done:todayItems>=dailyGoal,progress:Math.min(todayItems,dailyGoal),target:dailyGoal};
+            const weeklyQuests=[{label:'Zapiš jídlo alespoň v 5 různých dnech',progress:loggedDays7,target:5},{label:'Zapiš během týdne alespoň 20 položek',progress:loggedMeals7,target:20},{label:'Vyzkoušej 5 různých potravin',progress:new Set(last7.flatMap(x=>MEAL_SLOTS.flatMap(slot=>(x.day[slot.key]||[]).map(it=>String(it.name||'').toLowerCase())))).size,target:5}].map(q=>({...q,done:q.progress>=q.target}));
+            const badges=[{icon:'🌱',name:'První zápis',done:days.length>=1},{icon:'🔥',name:'Třídenní série',done:streak>=3},{icon:'🏅',name:'Týdenní vytrvalost',done:streak>=7},{icon:'🧭',name:'Průzkumník 10 potravin',done:unique.size>=10},{icon:'🥗',name:'Pestrý jídelníček',done:unique.size>=25},{icon:'📅',name:'Měsíc v deníku',done:days.length>=30},{icon:'💎',name:'50 různých potravin',done:unique.size>=50},{icon:'🎯',name:'Tři jídla za den',done:todayMeals>=3}];
+            const bestDay=days.reduce((best,x)=>!best||x.items>best.items?x:best,null);
+            return {days,streak,xp,level,levelName:levelNames[Math.min(level-1,levelNames.length-1)],progress:xp%250,unique:unique.size,last7:loggedDays7,loggedMeals7,todayLogged:!!todayData,todayItems,todayMeals,dailyQuest,weeklyQuests,badges,bestDay,weeklyBoss:loggedDays7>=5&&loggedMeals7>=20,shields:Math.floor(streak/7),jokers:Math.floor(streak/14)};
+        }
+        function renderGamification(){
+            const el=document.getElementById('np-gamification-panel');if(!el)return;const mode=(state.settings||{}).gameMode||'full';if(mode==='off'){el.innerHTML='<p>Gamifikace je vypnutá. Výživové statistiky zůstávají dostupné.</p>';return;}
+            const g=npGamificationStats(),pct=Math.round(g.progress/250*100),questRows=[g.dailyQuest,...g.weeklyQuests];
+            const questHtml=questRows.map((q,i)=>`<div class="p-2 rounded-xl ${q.done?'bg-sage/10':'bg-paper'}"><div class="flex items-center justify-between gap-2"><span class="text-xs font-semibold ${q.done?'text-sage':'text-ink'}">${q.done?'✓':'○'} ${escapeHtml(q.label)}</span><b class="font-mono text-[10px]">${Math.min(q.progress,q.target)}/${q.target}</b></div><div class="h-1.5 mt-1.5 rounded-full bg-black/10 overflow-hidden"><div class="h-full rounded-full bg-sage" style="width:${Math.min(100,q.progress/q.target*100)}%"></div></div></div>`).join('');
+            const badges=g.badges.map(b=>`<div class="flex items-center gap-2 p-2 rounded-xl ${b.done?'bg-sage/10':'bg-paper opacity-60'}"><span class="text-lg">${b.icon}</span><span class="text-[11px] font-semibold">${escapeHtml(b.name)}</span><span class="ml-auto text-[10px]">${b.done?'Získáno':'Zamčeno'}</span></div>`).join('');
+            el.innerHTML=`<div class="rounded-2xl bg-paper p-3 space-y-2"><div class="flex items-start justify-between gap-3"><div><div class="text-[10px] uppercase tracking-wider text-muted font-bold">Úroveň ${g.level}</div><strong class="text-lg text-ink">${g.levelName}</strong><div class="text-xs text-muted">${g.xp} XP celkem · ${g.progress}/250 XP do další úrovně</div></div><div class="text-3xl">${g.level>=7?'👑':'🎮'}</div></div><div class="h-3 rounded-full bg-black/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-sage to-cobalt" style="width:${pct}%"></div></div></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"><div class="p-2 rounded-xl bg-paper"><b class="block text-lg">${g.streak} 🔥</b><span class="text-muted">Série dní</span></div><div class="p-2 rounded-xl bg-paper"><b class="block text-lg">${g.todayItems}</b><span class="text-muted">Dnešní zápisy</span></div><div class="p-2 rounded-xl bg-paper"><b class="block text-lg">${g.unique}</b><span class="text-muted">Různých potravin</span></div><div class="p-2 rounded-xl bg-paper"><b class="block text-lg">${g.shields}</b><span class="text-muted">Získané štíty</span></div></div><div class="space-y-2"><b class="text-xs text-ink">🎯 Mise a výzvy</b>${questHtml}</div><div class="space-y-2"><div class="flex items-center justify-between"><b class="text-xs text-ink">🏆 Kolekce odznaků</b><span class="text-[10px] text-muted">${g.badges.filter(b=>b.done).length}/${g.badges.length}</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${badges}</div></div><div class="p-3 rounded-xl ${g.weeklyBoss?'bg-sage/10 text-sage':'bg-paper text-muted'} text-xs"><b>${g.weeklyBoss?'👾 Týdenní boss poražen!':'👾 Týdenní boss čeká'}</b><p class="mt-1">Cíl: 5 aktivních dní a 20 zapsaných položek. Aktuálně ${g.last7}/5 dní a ${g.loggedMeals7}/20 položek.</p></div><div class="text-[10px] text-muted">XP a odznaky se počítají z uložené historie jídelníčku. Štíty a žolíky jsou přehledové odměny, nemažou ani neupravují záznamy. ${mode==='gentle'?'Jemný režim: mise jsou pouze inspirace, bez penalizací za vynechané dny.':'Za každý zápis získáváš XP; víc různých jídel a pravidelnost odemykají další úrovně.'}</div>${g.bestDay?`<p class="text-[10px] text-muted">Osobní rekord v počtu položek za den: ${g.bestDay.date} · ${g.bestDay.items} zápisů.</p>`:''}`;
+        }
+
+        let npCompoundFoodsCache = [];
+        function npFoods(){return (typeof getAllFoods==='function'?getAllFoods():[]).filter(f=>f&&f.name);}
+        function npFillCompoundSelect(sel){
+            if(!sel)return;
+            const previous=sel.value;
+            npCompoundFoodsCache=npFoods();
+            sel.innerHTML='<option value="">Vyberte potravinu…</option>'+npCompoundFoodsCache.map((f,i)=>`<option value="${i}">${escapeHtml(f.name)} · ${Math.round(Number(f.kcal)||0)} kcal/100 g</option>`).join('');
+            if(previous && Number.isInteger(Number(previous)) && Number(previous)<npCompoundFoodsCache.length) sel.value=previous;
+        }
+        function npCompoundRowMarkup(){return `<div class="np-compound-row grid grid-cols-1 sm:grid-cols-12 gap-2 items-center p-2 rounded-xl bg-paper border hairline"><select aria-label="Surovina" class="np-comp-food sm:col-span-7 min-h-[42px] px-2 rounded-xl bg-surface border hairline text-xs"><option value="">Vyberte potravinu…</option></select><label class="sm:col-span-4 flex items-center gap-2 text-[10px] text-muted">Gramáž <input aria-label="Gramáž v gramech" class="np-comp-grams min-w-0 w-full min-h-[42px] px-2 rounded-xl bg-surface border hairline text-xs font-bold" type="number" min="0.1" step="0.1" value="100"></label><button type="button" class="np-comp-remove sm:col-span-1 min-h-[38px] rounded-lg bg-surface border hairline text-muted hover:text-crimson" aria-label="Odebrat surovinu" title="Odebrat surovinu" onclick="removeCompoundRow(this)">✕</button></div>`;}
+        function npInitCompoundMeal(){
+            const wrap=document.getElementById('np-compound-rows');if(!wrap)return;
+            if(!wrap.dataset.initialized){wrap.innerHTML=npCompoundRowMarkup()+npCompoundRowMarkup();wrap.dataset.initialized='1';}
+            npCompoundFoodsCache=npFoods();
+            wrap.querySelectorAll('.np-comp-food').forEach(npFillCompoundSelect);
+            const status=document.getElementById('np-compound-status');
+            if(status)status.textContent=npCompoundFoodsCache.length?`Databáze připravena · ${npCompoundFoodsCache.length} potravin a jídel`:'Databáze je prázdná. Zkontrolujte načtení potravin.';
+            npUpdateCompoundPreview();
+        }
+        function addCompoundRow(){const wrap=document.getElementById('np-compound-rows');if(!wrap)return;const tmp=document.createElement('div');tmp.innerHTML=npCompoundRowMarkup();const row=tmp.firstElementChild;wrap.appendChild(row);npFillCompoundSelect(row.querySelector('select'));npUpdateCompoundPreview();}
+        function removeCompoundRow(button){const row=button?.closest('.np-compound-row');if(!row)return;const wrap=document.getElementById('np-compound-rows');if(wrap?.querySelectorAll('.np-compound-row').length<=2){showToast('Složené jídlo musí mít alespoň dvě suroviny');return;}row.remove();npUpdateCompoundPreview();}
+        function npGetCompoundParts(){
+            const rows=[...document.querySelectorAll('#np-compound-rows .np-compound-row')];
+            return rows.map(row=>{const sel=row.querySelector('.np-comp-food'), gramsInput=row.querySelector('.np-comp-grams'), idx=sel?.value, food=idx!==''&&idx!==undefined?npCompoundFoodsCache[Number(idx)]:null, grams=Number(gramsInput?.value);return {food,grams,row,valid:!!food&&Number.isFinite(grams)&&grams>0};});
+        }
+        function npCompoundTotals(parts){
+            const valid=parts.filter(x=>x.valid), total=valid.reduce((a,x)=>a+x.grams,0), keys=['kcal','p','c','sugar','f','satFat','fib','salt'], sums={};
+            keys.forEach(k=>sums[k]=valid.reduce((a,x)=>a+(Number(x.food[k])||0)*x.grams/100,0));
+            return {valid,total,keys,sums,per100:Object.fromEntries(keys.map(k=>[k,total? sums[k]*100/total:0]))};
+        }
+        function npUpdateCompoundPreview(){
+            const box=document.getElementById('np-compound-preview');if(!box)return;
+            const parts=npGetCompoundParts(),t=npCompoundTotals(parts),picked=parts.filter(x=>x.food).length,invalid=parts.some(x=>x.food&&!x.valid);
+            if(!t.valid.length){box.textContent='Vyberte alespoň dvě suroviny a zadejte jejich gramáž.';return;}
+            box.innerHTML=`<div class="font-bold text-ink mb-1">Průběžný výpočet · ${t.total.toFixed(1)} g celkem</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><div><b>${Math.round(t.sums.kcal)} kcal</b><span class="block text-muted">Celá porce</span></div><div><b>${t.sums.p.toFixed(1)} g</b><span class="block text-muted">Bílkoviny</span></div><div><b>${t.sums.c.toFixed(1)} g</b><span class="block text-muted">Sacharidy</span></div><div><b>${t.sums.f.toFixed(1)} g</b><span class="block text-muted">Tuky</span></div></div><div class="mt-2 text-muted">Na 100 g: ${Math.round(t.per100.kcal)} kcal · B ${t.per100.p.toFixed(1)} g · S ${t.per100.c.toFixed(1)} g · T ${t.per100.f.toFixed(1)} g · vláknina ${t.per100.fib.toFixed(1)} g</div>${invalid?'<div class="mt-1 text-crimson font-bold">Zkontrolujte gramáž u vybraných surovin.</div>':''}${picked<2?'<div class="mt-1 text-crimson font-bold">Vyberte alespoň dvě různé suroviny.</div>':''}`;
+        }
+        async function saveCompoundFood(){
+            const parts=npGetCompoundParts(),t=npCompoundTotals(parts);
+            if(parts.some(x=>x.food&&!x.valid)||t.valid.length!==parts.length){showToast('Vyberte potravinu a platnou gramáž v každém řádku');return;}
+            if(t.valid.length<2){showToast('Vyberte alespoň dvě potraviny');return;}
+            if(new Set(t.valid.map(x=>x.food.name.toLowerCase())).size<2){showToast('Vyberte alespoň dvě různé potraviny');return;}
+            const name=prompt('Název složeného jídla:','Moje složené jídlo');if(!name||!name.trim())return;
+            const item={id:'compound_'+Date.now(),name:name.trim(),brand:'Vlastní recept',category:'Složená jídla',source:'compound',isPreparedMeal:true,components:t.valid.map(x=>({id:x.food.id||'',name:x.food.name,grams:x.grams})),packageSize:Math.round(t.total),...Object.fromEntries(t.keys.map(k=>[k,+(t.per100[k]).toFixed(k==='salt'?2:1)]))};
+            state.customFoods=Array.isArray(state.customFoods)?state.customFoods:[];
+            state.customFoods.unshift(item);persistFoodToDeviceCatalog(item);await saveState();
+            npCompoundFoodsCache=npFoods();npInitCompoundMeal();
+            if(typeof renderFoodsDb==='function')renderFoodsDb();
+            showToast('Složené jídlo uloženo do Mojich potravin');
+        }
+        document.addEventListener('input',e=>{if(e.target.matches('#np-compound-rows .np-comp-grams'))npUpdateCompoundPreview();});
+        document.addEventListener('change',e=>{if(e.target.matches('#np-compound-rows .np-comp-food'))npUpdateCompoundPreview();});
+
+        function npCopyMealSlot(slotKey){const source=getDay(state.currentDate);const list=source[slotKey]||[];if(!list.length){showToast('Tato denní doba je prázdná');return;}const target=prompt('Datum, do kterého zkopírovat jídlo (RRRR-MM-DD):',todayISO());if(!target||!/^\d{4}-\d{2}-\d{2}$/.test(target))return;const dest=getDay(target);dest[slotKey]=[...(dest[slotKey]||[]),...JSON.parse(JSON.stringify(list))];saveState();showToast('Jídlo zkopírováno');}
+        const npOriginalRenderDiary=renderDiaryMealsAndActivities;
+        renderDiaryMealsAndActivities=function(day){npOriginalRenderDiary(day);document.querySelectorAll('.meal-drop-slot').forEach(el=>{const slot=el.dataset.dropSlot;const header=el.querySelector('h3');if(!header||el.querySelector('.np-copy-slot'))return;const b=document.createElement('button');b.type='button';b.className='np-copy-slot text-[10px] font-bold text-cobalt px-2 py-1 rounded-lg bg-paper border hairline';b.textContent='Kopírovat';b.onclick=()=>npCopyMealSlot(slot);header.parentElement.appendChild(b);});};
+
+        function npAutoBackup(){try{const key='nutripulse_auto_backup_v1',last=Number(localStorage.getItem(key+'_date')||0);if(Date.now()-last>=7*86400000){localStorage.setItem(key,JSON.stringify(state));localStorage.setItem(key+'_date',String(Date.now()));}const el=document.getElementById('np-backup-status');if(el){const d=Number(localStorage.getItem(key+'_date')||0);el.textContent=d?'Poslední snímek: '+new Date(d).toLocaleDateString('cs-CZ'):'Snímek bude vytvořen při dalším uložení';}}catch(e){}}
+        function npDayTotals(day){const o={kcal:0,p:0,c:0,f:0,fib:0,salt:0};MEAL_SLOTS.forEach(s=>(day?.[s.key]||[]).forEach(i=>Object.keys(o).forEach(k=>o[k]+=Number(i[k])||0)));return o;}
+        function npStreak(){let streak=0,d=new Date();for(let i=0;i<365;i++){const iso=d.toISOString().slice(0,10),day=state.days[iso],tot=npDayTotals(day);if(tot.kcal>0)streak++;else if(i>0)break;d.setDate(d.getDate()-1);}return streak;}
+        function renderNutriTips(){const panel=document.getElementById('np-tips-panel');if(!panel)return;const dates=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dates.push(d.toISOString().slice(0,10));}const totals=dates.map(date=>({date,...npDayTotals((state.days||{})[date])})).filter(x=>x.kcal>0);const avg=key=>totals.length?totals.reduce((a,x)=>a+x[key],0)/totals.length:0;const p=state.profile||{};const lowFib=totals.filter(x=>x.fib<(p.fibGoal||30)*.75).length;const lowP=totals.filter(x=>x.p<(p.pGoal||150)*.75).length;const highSalt=totals.filter(x=>x.salt>(p.saltLimit||5)).length;const streak=npStreak();const mode=(state.settings||{}).gameMode||'full';const tip=lowFib>=3?'V posledních 7 kalendářních dnech se opakovaně objevuje nižší příjem vlákniny. Zvažte ovesné vločky, luštěniny, ovoce nebo zeleninu.':lowP>=3?'V několika zaznamenaných dnech je nižší příjem bílkovin. Pomoci může skyr, tvaroh, vejce, ryby nebo luštěniny.':highSalt>=3?'Ve více dnech byl překročen nastavený limit soli. Pomůže sledovat hlavně uzeniny, slané sýry, pečivo a hotová jídla.':'Z dostupných záznamů zatím není patrný opakovaný deficit vlákniny či bílkovin ani časté překračování limitu soli.';const group=avg('p')>(p.pGoal||150)*.9?'Bílkovinně orientovaný režim':avg('fib')>(p.fibGoal||30)*.9?'Režim s dobrým příjmem vlákniny':highSalt>=3?'Režim s vyšším příjmem soli':'Vyvážený režim / zatím málo dat';panel.innerHTML=`<h2 class="font-num text-base font-extrabold text-ink">Tipy, návyky a skupina strávníků</h2><p class="text-sm text-ink">${tip}</p><div class="grid grid-cols-2 gap-2 text-xs"><div class="p-3 rounded-xl bg-paper"><span class="text-muted block">Odhadovaný vzorec</span><strong>${group}</strong></div><div class="p-3 rounded-xl bg-paper"><span class="text-muted block">Průměr z ${totals.length} zapsaných dní</span><strong>B ${avg('p').toFixed(0)} g · Vláknina ${avg('fib').toFixed(1)} g · Sůl ${avg('salt').toFixed(1)} g</strong></div></div><p class="text-xs text-muted">Hodnocení vychází pouze ze zapsaných jídel v posledních 7 kalendářních dnech; nejde o zdravotní diagnózu.</p>${mode==='off'?'':`<div class="p-3 rounded-xl bg-sage/10 text-sage text-xs font-bold">${mode==='gentle'?'Jemný režim':'🔥 Série zápisů: '+streak+' dní'} · ${streak>=7?'Týdenní konzistence!':'Každý poctivý zápis se počítá.'}</div>`}`;}
+        function renderNutriSimulator(){const el=document.getElementById('np-simulator-panel');if(!el)return;const foods=npFoods().slice(0,120);el.innerHTML=`<h2 class="font-num text-base font-extrabold text-ink">Simulátor „Co když si dám…“</h2><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="np-sim-food" class="min-h-[40px] px-2 rounded-xl bg-paper border hairline text-xs">${foods.map((f,i)=>`<option value="${i}">${escapeHtml(f.name)}</option>`).join('')}</select><input id="np-sim-grams" type="number" min="1" value="150" class="min-h-[40px] px-2 rounded-xl bg-paper border hairline text-xs"/><button type="button" onclick="runNutriSimulation()" class="rounded-xl bg-cobalt text-white text-xs font-bold">Přepočítat nanečisto</button></div><div id="np-sim-result" class="text-xs text-muted">Vyberte potravinu a množství. Záznam se neuloží.</div>`;}
+        function runNutriSimulation(){const f=npFoods()[Number(document.getElementById('np-sim-food').value)],g=Math.max(1,Number(document.getElementById('np-sim-grams').value)||100),d=npDayTotals(getDay(state.currentDate)),x=k=>(Number(f[k])||0)*g/100;document.getElementById('np-sim-result').innerHTML=`<div class="p-3 rounded-xl bg-paper"><strong>${escapeHtml(f.name)} (${g} g)</strong><p>+${Math.round(x('kcal'))} kcal · B +${x('p').toFixed(1)} g · S +${x('c').toFixed(1)} g · T +${x('f').toFixed(1)} g</p><p>Po přidání: ${Math.round(d.kcal+x('kcal'))} kcal z cíle ${state.profile.kcalGoal} kcal; bílkoviny ${(d.p+x('p')).toFixed(1)} g.</p></div>`;}
+        function npRenderExtras(){npInitSettings();npAutoBackup();renderNutriTips();renderNutriSimulator();}
+        const npOriginalSwitchTab=switchTab;
+        switchTab=function(tab,opts){const r=npOriginalSwitchTab(tab,opts);if(tab==='profile'){npInitSettings();}if(tab==='reports'){renderNutriTips();renderNutriSimulator();}return r;};
+        const npOriginalRenderOverview=renderOverview;
+        renderOverview=function(){const r=npOriginalRenderOverview();
+            const prof=state.profile,day=getDay(state.currentDate),t=npDayTotals(day);
+            [['m-p-val','p','pGoal','g'],['m-c-val','c','cGoal','g'],['m-f-val','f','fGoal','g'],['m-fib-val','fib','fibGoal','g']].forEach(([id,k,g,u])=>{const el=document.getElementById(id);if(!el)return;const goal=Number(prof[g])||0,diff=goal-t[k];let sub=el.parentElement.querySelector('.np-delta');if(!sub){sub=document.createElement('small');sub.className='np-delta ml-1 text-[10px] font-mono';el.parentElement.appendChild(sub);}sub.textContent=diff>=0?`(${Math.round(diff*10)/10} ${u} zbývá)`:`(+${Math.round(-diff*10)/10} ${u} nad cíl)`;sub.className='np-delta ml-1 text-[10px] font-mono '+(diff>=0?'text-sage':'text-crimson');});
+            renderNutriTips();return r;};
+        const npOriginalSaveState=saveState;
+        saveState=async function(){const r=await npOriginalSaveState();npAutoBackup();return r;};
+        // Favorite toggle for custom catalog items, accessible from card action.
+        function toggleFoodFavorite(id){const arr=state.favoriteIds||[];const i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else arr.push(id);state.favoriteIds=arr;saveState();renderFoodsDb();}
+        // Periodic nutritional balance (7-day rolling window) exposed in tips.
+        function npWeeklyBalance(){const arr=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const iso=d.toISOString().slice(0,10),t=npDayTotals(state.days[iso]);arr.push({date:iso,...t});}const kcal=arr.reduce((a,x)=>a+x.kcal,0),goal=(state.profile.kcalGoal||0)*arr.filter(x=>x.kcal>0).length;return {days:arr.filter(x=>x.kcal>0).length,delta:kcal-goal,avg:arr.filter(x=>x.kcal>0).length?(kcal/arr.filter(x=>x.kcal>0).length):0};}
+        const npOldTips=renderNutriTips;
+        renderNutriTips=function(){npOldTips();const p=document.getElementById('np-tips-panel');if(!p)return;const w=npWeeklyBalance();const el=document.createElement('p');el.className='text-xs text-muted';el.textContent=`Kalorická banka · 7 dní: ${w.days} zaznamenaných dní, průměr ${Math.round(w.avg)} kcal/den, bilance vůči zaznamenaným dnům ${w.delta>=0?'+':''}${Math.round(w.delta)} kcal.`;p.appendChild(el);};
+        const npOriginalHumanVerdict=buildHumanDayVerdict;
+        buildHumanDayVerdict=function(dayScore,sumKcal,target,sumP,pGoal,sumFib,fibGoal,sumSalt,sumSat,satLimit){
+            const base=npOriginalHumanVerdict(dayScore,sumKcal,target,sumP,pGoal,sumFib,fibGoal,sumSalt,sumSat,satLimit);
+            const energyPct=target?Math.round(sumKcal/target*100):0,proteinPct=pGoal?Math.round(sumP/pGoal*100):0,fiberPct=fibGoal?Math.round(sumFib/fibGoal*100):0;
+            const energyText=energyPct<85?'Energetický příjem zůstal citelně pod plánem; pokud to nebyl záměr, může pomoci plnohodnotná svačina nebo větší hlavní jídlo.':energyPct<=110?'Energeticky se den pohyboval blízko nastaveného cíle, což je dobrý základ pro dlouhodobě udržitelný režim.':'Energetický příjem byl nad plánem; důležitější než jeden den je sledovat dlouhodobý průměr a pravidelnost.';
+            const proteinText=proteinPct>=90?'Bílkoviny byly pokryty velmi dobře a podpořily sytost i regeneraci.':`Bílkoviny dosáhly přibližně ${proteinPct} % cíle; jejich rozložení do více jídel může usnadnit doplnění.`;
+            const fiberText=fiberPct>=90?'Vláknina se blížila cíli nebo jej splnila.':`Vláknina dosáhla přibližně ${fiberPct} % cíle; vhodným doplněním bývá zelenina, ovoce, luštěniny nebo celozrnné přílohy.`;
+            return `${base} ${energyText} ${proteinText} ${fiberText} Hodnocení berte jako orientační zpětnou vazbu z evidovaných jídel, nikoli jako posouzení jednoho dne izolovaně.`;
+        };
+        npInitSettings();
+
         window.addEventListener('DOMContentLoaded', async () => {
             await loadState();
+            npInitSettings();renderGamification();
+            npInitCompoundMeal();
             const defaultSlot = getCurrentTimeMealSlot();
             document.getElementById('dm-meal-slot').value = defaultSlot;
             const slotTitle = (MEAL_SLOTS.find(s => s.key === defaultSlot) || {}).title || 'Oběd';
@@ -6020,5 +6394,116 @@
             lucide.createIcons();
         });
     </script>
+
+<script>
+(function(){
+'use strict';
+const NP_UPGRADE_BUILD='50plus-2026-12';
+let npNoteTimer=null;
+const npOriginalGamificationRender=window.renderGamification;
+function npTodayData(){return getDay(state.currentDate||todayISO());}
+function npPercent(v,g){return g>0?Math.max(0,Math.min(100,Math.round(v/g*100))):0;}
+function npLocalDateOffset(offset){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);return d.toISOString().slice(0,10);}
+function npAllMealItems(day){return MEAL_SLOTS.flatMap(slot=>(day&&day[slot.key]||[]).map(x=>({...x,_slot:slot.key,_title:slot.title})));}
+function npDayScore(t,water,goal){
+  const energy=goal>0?Math.max(0,100-Math.abs(t.kcal-goal)/goal*100):0;
+  const protein=npPercent(t.p,state.profile.pGoal||1),fiber=npPercent(t.fib,state.profile.fibGoal||1),hydration=npPercent(water,state.profile.waterGoal||1);
+  const variety=Math.min(100,new Set(npAllMealItems(npTodayData()).map(x=>(x.name||'').toLowerCase())).size*14);
+  return Math.round(energy*.35+protein*.25+fiber*.15+hydration*.15+variety*.10);
+}
+function npRenderCommandCenter(){
+  const root=document.getElementById('np-command-center');if(!root)return;
+  const day=npTodayData(),items=npAllMealItems(day),t=npDayTotals(day),profile=state.profile||{};
+  const water=+(Number(day.water)||0)+((typeof computeWaterFromDiary==='function')?computeWaterFromDiary(day).drinksLiters:0);
+  const goal=Math.max(1,Number(profile.kcalGoal)||2000),pGoal=Math.max(1,Number(profile.pGoal)||100),wGoal=Math.max(.1,Number(profile.waterGoal)||2);
+  const kcalLeft=Math.round(goal-t.kcal),pLeft=Math.max(0,pGoal-t.p);
+  const score=npDayScore(t,water,goal);
+  const hour=new Date().getHours(),greeting=hour<11?'Dobré ráno':hour<17?'Ahoj, pokračujeme?':'Dobrý večer';
+  const greetingEl=document.getElementById('np-cc-greeting');if(greetingEl)greetingEl.textContent=`${greeting}, ${profile.name||'hráči'}!`;
+  const subtitle=document.getElementById('np-cc-subtitle');if(subtitle)subtitle.textContent=items.length?`${items.length} položek zapsáno · každý další dobrý krok se počítá.`:'Začni prvním zápisem. I malý krok se počítá.';
+  const scoreEl=document.getElementById('np-cc-score');if(scoreEl)scoreEl.textContent=score+'/100';
+  const put=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const bar=(id,pct)=>{const e=document.getElementById(id);if(e)e.style.width=Math.max(0,Math.min(100,pct))+'%';};
+  put('np-cc-kcal',kcalLeft>=0?`${kcalLeft} kcal`:`+${Math.abs(kcalLeft)} kcal`);bar('np-cc-kcal-bar',npPercent(t.kcal,goal));
+  put('np-cc-protein',pLeft?`${pLeft.toFixed(0)} g chybí`:'Cíl splněn');bar('np-cc-protein-bar',npPercent(t.p,pGoal));
+  put('np-cc-water',`${water.toFixed(2)} / ${wGoal.toFixed(2)} l`);bar('np-cc-water-bar',npPercent(water,wGoal));
+  const meals=MEAL_SLOTS.filter(x=>(day[x.key]||[]).length).length;put('np-cc-meals',`${meals} / ${MEAL_SLOTS.length}`);bar('np-cc-meals-bar',npPercent(meals,4));
+  const week=[];for(let i=6;i>=0;i--){const date=npLocalDateOffset(-i),d=state.days[date],tot=npDayTotals(d);week.push({date,tot});}
+  const active=week.filter(x=>x.tot.kcal>0),avg=active.length?active.reduce((a,x)=>a+x.tot.kcal,0)/active.length:0,max=Math.max(goal,...week.map(x=>x.tot.kcal));
+  const bars=document.getElementById('np-cc-week-bars');if(bars)bars.innerHTML=week.map(x=>{const h=x.tot.kcal?Math.max(5,Math.round(x.tot.kcal/max*38)):3;const label=new Date(x.date+'T12:00:00').toLocaleDateString('cs-CZ',{weekday:'short'}).slice(0,2);return `<div class="np-weekbar" title="${x.date}: ${Math.round(x.tot.kcal)} kcal"><i style="height:${h}px;opacity:${x.tot.kcal?1:.25}"></i><small>${label}</small></div>`;}).join('');
+  put('np-cc-week-active',`${active.length}/7 aktivních dní`);put('np-cc-week-average',`Průměr ${Math.round(avg)} kcal`);
+  const focus=document.getElementById('np-cc-focus');
+  if(focus){let msg='Jídelníček je zatím bez výrazného nedostatku. Drž pravidelnost a pestrost.';if(!items.length)msg='Zapiš první jídlo. Potom se ti zobrazí osobnější doporučení.';else if(t.p<pGoal*.65)msg=`Bílkoviny jsou na ${Math.round(npPercent(t.p,pGoal))} % cíle. Zvaž skyr, tvaroh, vejce, rybu nebo luštěniny.`;else if(t.fib<(profile.fibGoal||30)*.6)msg='Vláknina zatím zaostává. Pomůže ovoce, zelenina, ovesné vločky nebo luštěniny.';else if(water<wGoal*.55)msg='Pitný režim je zatím nízko. Přidej sklenici vody a sleduj průběh dne.';else if(t.salt>5)msg='Sůl už překročila orientační denní hranici 5 g. Další jídlo může být méně slané.';else if(t.sugar>50)msg='Cukry už překročily orientační hranici 50 g. Zkus neslazený nápoj nebo méně sladkou svačinu.';focus.textContent=msg;}
+  const mealBalance=document.getElementById('np-cc-meal-balance');if(mealBalance){const counts=MEAL_SLOTS.map(slot=>`${slot.title}: ${(day[slot.key]||[]).length}`).join(' · ');mealBalance.textContent=counts;}
+  const note=document.getElementById('np-cc-day-note');if(note&&document.activeElement!==note)note.value=day.note||'';
+  const noteStatus=document.getElementById('np-cc-note-status');if(noteStatus)noteStatus.textContent=day.note?'Poznámka uložena':'Jen pro tento den';
+  if(window.lucide?.createIcons)window.lucide.createIcons();
+}
+function npRenderEnhancedGamification(){
+ const el=document.getElementById('np-gamification-panel');if(!el)return;
+ const mode=(state.settings||{}).gameMode||'full';if(mode==='off'){el.innerHTML='<div class="text-sm text-muted">Herní prvky jsou vypnuté. Denní přehled a výživové statistiky zůstávají dostupné.</div>';return;}
+ const g=npGamificationStats(),xpNext=250,pct=Math.min(100,Math.round(g.progress/xpNext*100));
+ const monthStart=npLocalDateOffset(-29),monthDays=g.days.filter(x=>x.date>=monthStart).length;
+ const allItems=g.days.reduce((n,x)=>n+x.items,0),combo=g.streak>=14?1.5:g.streak>=7?1.3:g.streak>=3?1.15:1;
+ const questDaily={label:'Zapiš alespoň 2 položky',progress:g.todayItems,target:2};
+ const last7Days=g.days.filter(x=>x.date>=npLocalDateOffset(-6));const weeklyUnique=new Set(last7Days.flatMap(x=>npAllMealItems(x.day).map(it=>(it.name||'').toLocaleLowerCase('cs')))).size;
+ const questWeekly=[{label:'Buď aktivní 5 různých dní',progress:g.last7,target:5},{label:'Zapiš 20 položek',progress:g.loggedMeals7,target:20},{label:'Ochutnej 5 různých potravin',progress:Math.min(5,weeklyUnique),target:5}];
+ const monthQuest={label:'Zapiš jídlo v 12 dnech tohoto měsíce',progress:monthDays,target:12};
+ const quest=[questDaily,...questWeekly,monthQuest].map(q=>({...q,done:q.progress>=q.target}));
+ const badges=[
+  ['🌱','První krok',g.days.length>=1],['🔥','3 dny v řadě',g.streak>=3],['🏅','Týdenní série',g.streak>=7],['💎','Dva týdny',g.streak>=14],['👑','Měsíční série',g.streak>=30],
+  ['🍎','Průzkumník 10 potravin',g.unique>=10],['🥗','Pestrý jídelníček',g.unique>=25],['🌈','Barevný talíř 40 potravin',g.unique>=40],['🧭','50 různých potravin',g.unique>=50],
+  ['📅','10 aktivních dní',g.days.length>=10],['🗓️','30 aktivních dní',g.days.length>=30],['🍽️','Tři jídla za den',g.todayMeals>=3],['🧾','100 záznamů',allItems>=100],
+  ['💧','Hydratační cíl',((npTodayData().water||0)+computeWaterFromDiary(npTodayData()).drinksLiters)>=(state.profile.waterGoal||2)],['🏃','Aktivní den',((npTodayData().activities||[]).length>0)],['🎯','Denní mise',g.todayItems>=2]
+ ];
+ const questHtml=quest.map((q,i)=>`<div class="np-quest"><div class="flex justify-between gap-2"><b class="text-[11px] ${q.done?'text-sage':'text-ink'}">${q.done?'✓':'○'} ${q.label}</b><span class="font-mono text-[10px] text-muted">${Math.min(q.progress,q.target)}/${q.target}</span></div><div class="np-cc-track mt-2"><span style="width:${npPercent(q.progress,q.target)}%"></span></div></div>`).join('');
+ const badgeHtml=badges.map(b=>`<div class="flex items-center gap-2 rounded-xl p-2 ${b[2]?'bg-sage/10':'bg-black/5 opacity-65'}"><span class="text-lg">${b[0]}</span><span class="text-[10px] font-semibold flex-1">${b[1]}</span><span class="text-[9px]">${b[2]?'Získáno':'Zamčeno'}</span></div>`).join('');
+ const nextLevel=Math.max(0,xpNext-g.progress);
+ el.innerHTML=`<div class="space-y-3">
+ <div class="flex flex-wrap items-center justify-between gap-3"><div><div class="text-[10px] uppercase tracking-[.15em] font-mono text-sage font-extrabold">LEVEL ${g.level} · ${g.levelName}</div><div class="font-num text-2xl font-extrabold text-ink">${g.xp.toLocaleString('cs-CZ')} XP</div><div class="text-[10px] text-muted">Ještě ${nextLevel} XP do další úrovně</div></div><div class="text-right"><div class="text-3xl">${g.level>=8?'🏆':g.level>=5?'🚀':'🎮'}</div><div class="text-[10px] text-muted">${g.streak>=7?'Série v plném proudu':'Každý zápis se počítá'}</div></div></div>
+ <div class="np-cc-track" style="height:10px"><span style="width:${pct}%"></span></div>
+ <div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><div class="np-cc-tile"><b class="font-num text-xl text-ink">${g.streak} 🔥</b><span class="block text-[10px] text-muted">Série dní</span></div><div class="np-cc-tile"><b class="font-num text-xl text-ink">${g.todayItems}</b><span class="block text-[10px] text-muted">Dnešní zápisy</span></div><div class="np-cc-tile"><b class="font-num text-xl text-ink">${g.unique}</b><span class="block text-[10px] text-muted">Různých potravin</span></div><div class="np-cc-tile"><b class="font-num text-xl text-ink">${badges.filter(x=>x[2]).length}/${badges.length}</b><span class="block text-[10px] text-muted">Odznaky</span></div></div>
+ <div><div class="flex justify-between items-center mb-2"><b class="text-xs text-ink">🎯 Mise a výzvy</b><span class="text-[9px] text-muted">${quest.filter(q=>q.done).length}/${quest.length} hotovo</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${questHtml}</div></div>
+ <div><div class="flex justify-between items-center mb-2"><b class="text-xs text-ink">🏅 Kolekce odznaků</b><span class="text-[9px] text-muted">${badges.filter(x=>x[2]).length} získáno</span></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">${badgeHtml}</div></div>
+ <div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><div class="np-cc-tile"><b class="text-xs text-ink">👾 Týdenní boss</b><p class="text-[10px] text-muted mt-1">5 aktivních dní + 20 záznamů. Teď ${g.last7}/5 dní a ${g.loggedMeals7}/20 záznamů.</p><div class="np-cc-track mt-2"><span style="width:${Math.min(100,(g.last7/5*50)+(g.loggedMeals7/20*50))}%"></span></div><b class="text-[10px] ${g.weeklyBoss?'text-sage':'text-muted'} mt-1 block">${g.weeklyBoss?'Boss poražen! Výzva splněna':'Výzva stále běží'}</b></div><div class="np-cc-tile"><b class="text-xs text-ink">🎁 Odměny za vytrvalost</b><p class="text-[10px] text-muted mt-1">${g.shields} štítů · ${g.jokers} žolíků · nejlepší den: ${g.bestDay?g.bestDay.items+' zápisů':'zatím bez rekordu'}</p><p class="text-[9px] text-muted mt-1">Štíty a žolíky jsou motivační odznaky, samy neupravují historii ani cíle.</p></div></div>
+ <p class="text-[9px] text-muted">${mode==='gentle'?'Jemný režim: mise jsou inspirace, bez penalizací za vynechané dny.':'XP se počítají z uložené historie. Série není důvod ignorovat hlad, odpočinek ani běžný život.'} Nejlepší den: ${g.bestDay?g.bestDay.date+' · '+g.bestDay.items+' položek':'zatím bez záznamu'}.</p>
+ </div>`;
+}
+function npSaveDayNoteDebounced(value){const status=document.getElementById('np-cc-note-status'),dateKey=state.currentDate;if(status)status.textContent='Ukládám…';clearTimeout(npNoteTimer);npNoteTimer=setTimeout(async()=>{const d=getDay(dateKey);d.note=String(value||'').slice(0,500);await saveState();if(status&&state.currentDate===dateKey)status.textContent='Uloženo';},450);}
+function npCopyDaySummary(){const d=npTodayData(),t=npDayTotals(d),water=(Number(d.water)||0)+computeWaterFromDiary(d).drinksLiters;const text=`NutriPulse · ${state.currentDate}\nEnergie: ${Math.round(t.kcal)} / ${state.profile.kcalGoal} kcal\nBílkoviny: ${t.p.toFixed(1)} g · Sacharidy: ${t.c.toFixed(1)} g · Tuky: ${t.f.toFixed(1)} g\nVláknina: ${t.fib.toFixed(1)} g · Sůl: ${t.salt.toFixed(2)} g\nTekutiny: ${water.toFixed(2)} l\nZáznamů: ${npAllMealItems(d).length}\nPoznámka: ${d.note||'—'}`;if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(()=>showToast('Souhrn dne zkopírován')).catch(()=>showToast('Kopírování není dostupné'));}else{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');showToast('Souhrn dne zkopírován');}catch(e){showToast('Kopírování není dostupné');}ta.remove();}}
+function npPrintDaySummary(){const d=npTodayData(),t=npDayTotals(d),items=npAllMealItems(d);const rows=items.map(x=>`<tr><td>${String(x._title||'').replace(/[<>]/g,'')}</td><td>${String(x.name||'').replace(/[<>]/g,'')}</td><td>${Math.round(x.kcal||0)}</td><td>${(x.p||0).toFixed(1)}</td></tr>`).join('');const w=window.open('','_blank');if(!w){showToast('Pro tisk povolte vyskakovací okna');return;}w.document.write(`<!doctype html><html lang="cs"><meta charset="utf-8"><title>NutriPulse ${state.currentDate}</title><style>body{font:14px Arial;padding:28px;color:#17231e}table{border-collapse:collapse;width:100%;margin-top:20px}td,th{border-bottom:1px solid #ddd;padding:8px;text-align:left}h1{font-size:22px}</style><h1>NutriPulse · ${state.currentDate}</h1><p>${Math.round(t.kcal)} kcal · B ${t.p.toFixed(1)} g · S ${t.c.toFixed(1)} g · T ${t.f.toFixed(1)} g · Vláknina ${t.fib.toFixed(1)} g</p><table><thead><tr><th>Jídlo</th><th>Položka</th><th>kcal</th><th>Bílkoviny</th></tr></thead><tbody>${rows}</tbody></table><p>${String(d.note||'').replace(/[<>]/g,'')}</p><script>window.onload=()=>window.print()<\/script></html>`);w.document.close();}
+function npToggleCompact(){document.body.classList.toggle('np-compact');state.settings=state.settings||{};state.settings.compactDashboard=document.body.classList.contains('np-compact');saveState();showToast(state.settings.compactDashboard?'Kompaktní přehled zapnut':'Kompaktní přehled vypnut');}
+function npToggleMotion(){document.body.classList.toggle('np-reduce-motion');state.settings=state.settings||{};state.settings.reduceMotion=document.body.classList.contains('np-reduce-motion');saveState();showToast(state.settings.reduceMotion?'Animace omezeny':'Animace obnoveny');}
+function npGoToday(){if(state.currentDate!==todayISO()){state.currentDate=todayISO();renderOverview();showToast('Zobrazen dnešní den');}else showToast('Už jsi na dnešku');}
+const oldRenderOverview=window.renderOverview;
+window.renderOverview=function(){const r=oldRenderOverview.apply(this,arguments);try{npRenderCommandCenter();npRenderEnhancedGamification();}catch(e){console.warn('NutriPulse dashboard enhancement',e);}return r;};
+window.renderGamification=npRenderEnhancedGamification;
+window.npSaveDayNoteDebounced=npSaveDayNoteDebounced;window.npCopyDaySummary=npCopyDaySummary;window.npPrintDaySummary=npPrintDaySummary;window.npToggleCompact=npToggleCompact;window.npToggleMotion=npToggleMotion;window.npGoToday=npGoToday;
+// Move the existing gamification widget from the profile to the overview, keeping one live instance.
+function npRelocateGamification(){
+ const panel=document.getElementById('np-gamification-panel'),target=document.getElementById('np-command-center'),mount=document.getElementById('np-gamification-mount');if(!panel||!target||!mount)return;
+ const overview=document.getElementById('view-overview'),hq=document.getElementById('view-hq');
+ if(hq&&target.parentElement!==hq)hq.appendChild(target);
+ const oldCard=panel.closest('.bg-surface');if(panel.parentElement!==mount){mount.appendChild(panel);panel.className='np-gamification-shell text-xs text-muted';}
+ if(oldCard&&oldCard.id!=='np-command-center'&&!oldCard.contains(target)){const h=oldCard.querySelector('h2');if(h&&/Motivace a postup/.test(h.textContent))oldCard.remove();}
+}
+function npMergeInsightViews(){
+ const host=document.getElementById('view-reports');if(!host||host.dataset.merged==='1')return;
+ const rec=document.getElementById('view-recommendations'),stats=document.getElementById('view-stats');
+ const add=(node,title,icon,first=false)=>{if(!node)return;const wrap=document.createElement('section');wrap.className='space-y-4 pt-5 mt-5 border-t hairline';const h=document.createElement('h2');h.className='font-num text-lg font-extrabold text-ink flex items-center gap-2';h.innerHTML=`<i data-lucide="${icon}" class="w-5 h-5 text-sage"></i>${title}`;wrap.appendChild(h);while(node.firstChild)wrap.appendChild(node.firstChild);if(first)host.insertBefore(wrap,host.firstChild);else host.appendChild(wrap);node.remove();};
+ add(rec,'Doporučení a výživové tipy','sparkles',true);add(stats,'Statistiky a trendy','chart-no-axes-combined');host.dataset.merged='1';
+}
+function npInitUpgradeUi(){npMergeInsightViews();npRelocateGamification();document.body.classList.toggle('np-compact',!!state.settings?.compactDashboard);document.body.classList.toggle('np-reduce-motion',!!state.settings?.reduceMotion);npRenderCommandCenter();npRenderEnhancedGamification();if(window.lucide?.createIcons)window.lucide.createIcons();}
+// Extend existing tab wrapper so the dashboard is always refreshed when returning home.
+const oldSwitchTab=window.switchTab;
+window.switchTab=function(tab,opts){const r=oldSwitchTab.apply(this,arguments);if(tab==='hq'){npRelocateGamification();npRenderCommandCenter();npRenderEnhancedGamification();}
+ if(tab==='reports'){npMergeInsightViews();renderReportsView();renderStats();const d=getDay(state.currentDate);renderMealRecommendations(state.profile,d);renderReferenceGroupsPanel(state.profile,d);renderNutriTips();renderNutriSimulator();if(window.lucide?.createIcons)window.lucide.createIcons();}return r;};
+// Accessible keyboard shortcuts; ignore typing contexts and modifier combinations.
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;const tag=(e.target?.tagName||'').toLowerCase();if(['input','textarea','select'].includes(tag)||e.target?.isContentEditable)return;const key=e.key.toLowerCase();if(key==='a'){e.preventDefault();openFoodsDatabaseTab(getCurrentTimeMealSlot());}else if(key==='g'){e.preventDefault();switchTab('hq');document.getElementById('np-command-center')?.scrollIntoView({behavior:document.body.classList.contains('np-reduce-motion')?'auto':'smooth',block:'start'});}else if(key==='t'){e.preventDefault();if(state.currentDate!==todayISO()){state.currentDate=todayISO();renderOverview();}}else if(key==='/'){e.preventDefault();switchTab('foods');setTimeout(()=>document.getElementById('db-search-input')?.focus(),80);}});
+// Move card once DOM is ready. Existing app listener loads state before this listener executes.
+window.addEventListener('DOMContentLoaded',()=>{setTimeout(npInitUpgradeUi,0);});
+})();
+</script>
+
 </body>
 </html>
