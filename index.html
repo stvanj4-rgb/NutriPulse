@@ -7069,6 +7069,7 @@ async function calculateExternalRecipeNutrition(meal,button,output){
   const response=await fetch(worker+'/recipes/nutrition?id='+encodeURIComponent(meal.idMeal),{headers:{Accept:'application/json'},cache:'no-store'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
   meal.npNutrition=data.nutrition;
+  const saved=appState()?.npSavedExternalRecipes?.find(x=>x.id==='mealdb_'+meal.idMeal);if(saved){saved.nutrition=data.nutrition;await persist();renderExternalRecipes();}
   if(output)output.innerHTML=renderExternalNutrition(data.nutrition);
   return data.nutrition;
  }catch(error){
