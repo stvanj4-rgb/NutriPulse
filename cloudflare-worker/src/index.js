@@ -253,41 +253,53 @@ function parseTopreceptyRecipe(html, link){
   meal.npNutrition=nutrition?{status:"source",sourceValues:nutrition,basis:"Hodnoty převzaté přímo ze stránky receptu",matchedIngredients:0,totalIngredients:ingredients.length,per100g:null,note:"Údaje pocházejí přímo ze zdrojového receptu; jejich základ (porce nebo 100 g) závisí na uvedení na webu."}:null;
   return meal;
 }
+function normalizeRecipeText(value){
+  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
 async function searchToprecepty(query){
-  const encoded=encodeURIComponent(query);
   const searchUrls=[
-    "https://www.toprecepty.cz/vyhledavani-receptu?term="+encoded,
-    "https://www.toprecepty.cz/vyhledavani-receptu?search="+encoded,
-    "https://www.toprecepty.cz/vyhledavani.php?hledam="+encoded,
+    "https://www.toprecepty.cz/vyhledavani-receptu?term="+encodeURIComponent(query),
+    "https://www.toprecepty.cz/vyhledavani-receptu?search="+encodeURIComponent(query),
+    "https://www.toprecepty.cz/vyhledavani.php?hledam="+encodeURIComponent(query),
     "https://html.duckduckgo.com/html/?q="+encodeURIComponent("site:toprecepty.cz/recept "+query),
     "https://www.google.com/search?q="+encodeURIComponent("site:toprecepty.cz/recept "+query)
   ];
-  let unique=[];
+  const candidates=[];
   for(const searchUrl of searchUrls){
     try{
       const response=await fetch(searchUrl,{headers:{Accept:"text/html","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}});
       if(!response.ok)continue;
       const html=await response.text();
       const found=[];
-      for(const match of html.matchAll(/https?:\/\/(?:www\.)?toprecepty\.cz\/recept\/[0-9]+-[^"'&<>\s\\]+/gi))found.push(match[0]);
-      for(const match of html.matchAll(/href=["']([^"']*\/recept\/[0-9]+-[^"']*)["']/gi)){
+      for(const match of html.matchAll(/https?:\\/\\/(?:www\\.)?toprecepty\\.cz\\/recept\\/[0-9]+-[^"'&<>\\s\\\\]+/gi))found.push(match[0]);
+      for(const match of html.matchAll(/href=["']([^"']*\\/recept\\/[0-9]+-[^"']*)["']/gi)){
         try{found.push(new URL(decodeHtml(match[1]),"https://www.toprecepty.cz").href);}catch(_){}
       }
-      for(const match of html.matchAll(/uddg=([^&"']+)/g)){try{const u=decodeURIComponent(match[1]);if(/^https?:\/\/(?:www\.)?toprecepty\.cz\/recept\/[0-9]+-/i.test(u))found.push(u);}catch(_){}}
-      unique=[...new Set(found.map(x=>x.replace(/&amp;.*/,"").replace(/\\.*$/,"")))].slice(0,8);
-      if(unique.length)break;
+      for(const match of html.matchAll(/uddg=([^&"']+)/g)){try{const u=decodeURIComponent(match[1]);if(/^https?:\\/\\/(?:www\\.)?toprecepty\\.cz\\/recept\\/[0-9]+-/i.test(u))found.push(u);}catch(_){}}
+      for(const link of found){
+        const clean=link.replace(/&amp;.*/,"").replace(/\\\\.*$/,"");
+        if(!candidates.includes(clean))candidates.push(clean);
+      }
     }catch(_){}
+    if(candidates.length>=30)break;
   }
+  const queryTerms=normalizeRecipeText(query).split(/\\s+/).filter(x=>x.length>=3);
   const meals=[];
-  for(const link of unique){
+  for(const link of candidates.slice(0,30)){
     try{
       const page=await fetch(link,{headers:{Accept:"text/html","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}});
       if(!page.ok)continue;
       const meal=parseTopreceptyRecipe(await page.text(),link);
-      if(meal.strMeal)meals.push(meal);
+      if(!meal.strMeal)continue;
+      const title=normalizeRecipeText(meal.strMeal);
+      const matched=queryTerms.filter(term=>title.includes(term));
+      if(queryTerms.length && !matched.length)continue;
+      meal.searchRelevance=queryTerms.length?matched.length/queryTerms.length:1;
+      meals.push(meal);
     }catch(_){}
   }
-  return meals;
+  meals.sort((a,b)=>b.searchRelevance-a.searchRelevance);
+  return meals.slice(0,8).map(({searchRelevance,...meal})=>meal);
 }
 export default {
   async fetch(request, env) {
