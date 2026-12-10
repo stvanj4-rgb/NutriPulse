@@ -2,3 +2,4 @@ name = "nutripulse-api"
 main = "src/index.js"
 compatibility_date = "2026-12-10"
 workers_dev = true
+# Trigger deployment from the cloudflare-worker directory.
