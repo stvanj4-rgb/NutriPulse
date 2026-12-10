@@ -7083,7 +7083,7 @@ async function searchExternalRecipes(){
   if(meals.length)await Promise.all(meals.map(npTranslateExternalMeal));
   out.innerHTML=meals.length?meals.map((m,i)=>{
    const count=Array.from({length:20},(_,n)=>m['strIngredient'+(n+1)]).filter(x=>String(x||'').trim()).length;
-   return '<article class="p-3 rounded-xl border bg-black/[.02] grid grid-cols-[76px_1fr] gap-3"><img src="'+esc(m.strMealThumb||'')+'" alt="'+esc(m.strMeal)+'" loading="lazy" class="w-[76px] h-[76px] object-cover rounded-lg"><div class="min-w-0"><b class="block text-xs">'+esc(m.npMealNameCs||m.strMeal)+'</b><p class="text-[10px] np-complete-muted">'+esc(m.npAreaCs||m.strArea||'')+' · '+esc(m.npCategoryCs||m.strCategory||'')+'</p><p class="text-[10px] np-complete-muted mt-1">'+count+' ingrediencí · hodnoty spočítáme ze surovin</p><div class="flex flex-wrap gap-2 mt-2"><button class="px-2.5 py-1 rounded-lg border text-[10px] font-bold" data-online-view="'+i+'">Ingredience a postup</button><button class="px-2.5 py-1 rounded-lg border text-[10px] font-bold" data-online-nutrition="'+i+'">Spočítat živiny</button><button class="px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[10px] font-bold" data-online-save="'+i+'">Uložit</button></div><div class="mt-2 text-[10px]" data-online-nutrition-output="'+i+'"></div></div></article>';
+   return '<article class="p-3 rounded-xl border bg-black/[.02] grid grid-cols-[76px_1fr] gap-3"><img src="'+esc(m.strMealThumb||'')+'" alt="'+esc(m.strMeal)+'" loading="lazy" class="w-[76px] h-[76px] object-cover rounded-lg"><div class="min-w-0"><b class="block text-xs">'+esc(m.npMealNameCs||m.strMeal)+'</b><p class="text-[10px] np-complete-muted">'+esc(m.npAreaCs||m.strArea||'')+' · '+esc(m.npCategoryCs||m.strCategory||'')+'</p><p class="text-[10px] np-complete-muted mt-1">'+(m.npNutrition?.sourceValues?'Nutriční hodnoty načteny přímo ze zdroje':count+' ingrediencí · hodnoty spočítáme ze surovin')+'</p>'+(m.sourceUrl?'<a class="text-[10px] underline text-orange-600" href="'+esc(m.sourceUrl)+'" target="_blank" rel="noopener">Otevřít původní recept</a>':'')+'<div class="flex flex-wrap gap-2 mt-2"><button class="px-2.5 py-1 rounded-lg border text-[10px] font-bold" data-online-view="'+i+'">Ingredience a postup</button><button class="px-2.5 py-1 rounded-lg border text-[10px] font-bold" data-online-nutrition="'+i+'">Spočítat živiny</button><button class="px-2.5 py-1 rounded-lg bg-orange-500 text-white text-[10px] font-bold" data-online-save="'+i+'">Uložit</button></div><div class="mt-2 text-[10px]" data-online-nutrition-output="'+i+'"></div></div></article>';
   }).join(''):'<p class="text-xs np-complete-muted">Žádný recept nenalezen.</p>';
   out.querySelectorAll('[data-online-view]').forEach(b=>b.onclick=()=>viewExternalRecipe(meals[Number(b.dataset.onlineView)]));
   out.querySelectorAll('[data-online-nutrition]').forEach(b=>b.onclick=()=>calculateExternalRecipeNutrition(meals[Number(b.dataset.onlineNutrition)],b,out.querySelector('[data-online-nutrition-output="'+b.dataset.onlineNutrition+'"]')));
@@ -7091,6 +7091,7 @@ async function searchExternalRecipes(){
  }catch(e){out.textContent='Online recepty se nepodařilo načíst. Zkontroluj připojení nebo to zkus později.';}
 }
 async function calculateExternalRecipeNutrition(meal,button,output){
+ if(meal?.npNutrition?.sourceValues){if(output)output.innerHTML=renderExternalNutrition(meal.npNutrition);return meal.npNutrition;}
  const worker=String(appState()?.settings?.usdaWorkerUrl||'').replace(/\/$/,'');
  if(!worker){if(output)output.textContent='Nejdřív je potřeba uložit adresu NutriPulse API Workeru v nastavení aplikace.';return null;}
  if(button){button.disabled=true;button.textContent='Počítám…';}
@@ -7109,8 +7110,9 @@ async function calculateExternalRecipeNutrition(meal,button,output){
 }
 function renderExternalNutrition(n){
  if(!n)return '<span class="np-complete-muted">Nutriční hodnoty zatím nebyly vypočteny.</span>';
- const v=n.per100g||{},fmt=(x,d=1)=>x===null||x===undefined?'—':Number(x).toFixed(d);
- const status=n.status==='complete'?'Úplné pokrytí surovin':('Částečný výpočet · '+n.matchedIngredients+'/'+n.totalIngredients+' surovin');
+ const fmt=(x,d=1)=>x===null||x===undefined?'—':Number(x).toFixed(d);
+ if(n.sourceValues){const v=n.sourceValues;return '<div class="rounded-lg border p-2 space-y-1"><b>Nutriční hodnoty převzaté přímo z receptu</b><div class="grid grid-cols-2 sm:grid-cols-4 gap-1"><span>'+fmt(v.kcal,0)+' kcal</span><span>Bílkoviny '+fmt(v.protein)+' g</span><span>Sacharidy '+fmt(v.carbs)+' g</span><span>Tuky '+fmt(v.fat)+' g</span><span>Vláknina '+fmt(v.fiber)+' g</span><span>Sůl '+fmt(v.salt,2)+' g</span><span>Sodík '+fmt(v.sodium,0)+' mg</span></div><p class="np-complete-muted">'+esc(n.basis||'Údaje převzaté ze zdroje')+'. '+esc(n.note||'')+'</p></div>';}
+ const v=n.per100g||{},status=n.status==='complete'?'Úplné pokrytí surovin':('Částečný výpočet · '+n.matchedIngredients+'/'+n.totalIngredients+' surovin');
  return '<div class="rounded-lg border p-2 space-y-1"><b>'+status+'</b><div class="grid grid-cols-2 sm:grid-cols-4 gap-1"><span>'+fmt(v.kcal,0)+' kcal</span><span>Bílkoviny '+fmt(v.protein)+' g</span><span>Sacharidy '+fmt(v.carbs)+' g</span><span>Tuky '+fmt(v.fat)+' g</span><span>Vláknina '+fmt(v.fiber)+' g</span><span>Cukry '+fmt(v.sugar)+' g</span><span>Sůl '+fmt(n.saltPer100g,2)+' g</span></div><p class="np-complete-muted">Na 100 g hotového receptu · USDA FoodData Central. '+esc(n.note||'')+'</p></div>';
 }
 function externalRecipeObject(m){
