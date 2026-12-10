@@ -39,6 +39,16 @@ function toNumber(value) {
 function cleanIngredientName(value) {
   return String(value || "").replace(/\([^)]*\)/g, " ").replace(/\b(to taste|optional|freshly|chopped|diced|minced|sliced|grated|large|small|medium|ripe|peeled|boneless|skinless)\b/gi, " ").replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
 }
+function usdaSearchTerm(ingredient) {
+  const n=String(ingredient||"").toLowerCase();
+  if (/\bflour\b/.test(n)) return "wheat flour all purpose";
+  if (/sunflower oil/.test(n)) return "sunflower oil";
+  if (/\b(oil|olive oil)\b/.test(n)) return n;
+  if (/\beggs?\b/.test(n)) return "egg whole raw";
+  if (/\bmilk\b/.test(n)) return "milk whole";
+  if (/\bsugar\b/.test(n)) return "sugar granulated";
+  return cleanIngredientName(ingredient);
+}
 function parseAmount(text) {
   const s = String(text || "").toLowerCase().replace(/½/g,"1/2").replace(/¼/g,"1/4").replace(/¾/g,"3/4").replace(/⅓/g,"1/3").replace(/⅔/g,"2/3");
   const m = s.match(/(\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?)/);
@@ -60,6 +70,9 @@ function measureToGrams(measure, ingredient) {
   if (/\b(ml|milliliters?)\b/.test(unit)) return amount;
   if (/\b(l|liter|litre|liters|litres)\b/.test(unit)) return amount*1000;
   const name=String(ingredient||"").toLowerCase();
+  if (/\beggs?\b/.test(name) && /\b(large|medium|small)?\s*$/.test(unit)) return amount*(/small/.test(unit)?38:/medium/.test(unit)?44:50);
+  if (/\b(tbls?|tbs|tbsp|tablespoons?)\b/.test(unit)) return amount*15*(/oil/.test(name)?0.92:1);
+  if (/\b(tsps?|tsp|teaspoons?)\b/.test(unit)) return amount*5*(/oil/.test(name)?0.92:1);
   const each={
     "egg":50,"eggs":50,"large egg":50,"onion":110,"red onion":110,"garlic clove":3,"clove garlic":3,
     "tomato":120,"potato":150,"banana":118,"lemon":58,"lime":45,"carrot":61,"bell pepper":120,
@@ -98,10 +111,23 @@ async function searchUSDA(query, apiKey) {
   if(!response.ok) throw new Error("USDA HTTP "+response.status);
   const data=await response.json();
   const foods=(data.foods||[]).filter(x=>nutrient(x,1008)!==null);
-  foods.sort((a,b)=>{
-    const rank=x=>x.dataType==="Foundation"?0:x.dataType==="SR Legacy"?1:2;
-    return rank(a)-rank(b);
-  });
+  const words=cacheKey.replace(/[^a-z0-9 ]/gi," ").split(/\s+/).filter(w=>w.length>2);
+  const score=food=>{
+    const d=String(food.description||"").toLowerCase();
+    let points=0;
+    for(const word of words) if(d.includes(word)) points+=5;
+    if(/all-purpose|all purpose/.test(cacheKey)&&/all-purpose|all purpose/.test(d)) points+=12;
+    if(/wheat/.test(cacheKey)&&/wheat/.test(d)) points+=8;
+    if(/sunflower/.test(cacheKey)&&/sunflower/.test(d)) points+=12;
+    if(/egg/.test(cacheKey)&&/egg/.test(d)) points+=10;
+    if(/milk/.test(cacheKey)&&/milk/.test(d)) points+=10;
+    if(food.dataType==="Foundation") points+=3;
+    else if(food.dataType==="SR Legacy") points+=2;
+    else points-=2;
+    if(food.brandOwner) points-=2;
+    return points;
+  };
+  foods.sort((a,b)=>score(b)-score(a));
   const food=foods[0]||null;
   ingredientCache.set(cacheKey,{at:Date.now(),food});
   return food;
@@ -121,7 +147,7 @@ async function calculateMealNutrition(meal, apiKey) {
   async function runner(){
     while(queue.length){
       const item=queue.shift();
-      const query=cleanIngredientName(item.name);
+      const query=usdaSearchTerm(item.name);
       if(!query || !item.grams){results.push({...item,matched:false,reason:"Množství nelze bezpečně převést na gramy."});continue;}
       try{
         const food=await searchUSDA(query,apiKey);
@@ -139,15 +165,16 @@ async function calculateMealNutrition(meal, apiKey) {
     totals[key]=matched.length && matched.every(x=>x.nutrients[key]!==null)
       ? matched.reduce((a,x)=>a+x.grams*x.nutrients[key]/100,0) : null;
   }
+  const complete=matched.length===ingredients.length;
   const per100g={};
-  for(const key of keys) per100g[key]=totalGrams>0&&totals[key]!==null?totals[key]/totalGrams*100:null;
+  for(const key of keys) per100g[key]=complete&&totalGrams>0&&totals[key]!==null?totals[key]/totalGrams*100:null;
   return {
-    status:matched.length===ingredients.length?"complete":matched.length?"partial":"unavailable",
+    status:complete?"complete":matched.length?"partial":"unavailable",
     matchedIngredients:matched.length,totalIngredients:ingredients.length,totalGrams,
     totals,per100g, salt:totals.sodium===null?null:totals.sodium*2.5/1000,
     saltPer100g:per100g.sodium===null?null:per100g.sodium*2.5/1000,
     ingredients:results,
-    note:"Výpočet z USDA FoodData Central podle nalezených surovin a převoditelných množství. Není to laboratorní analýza hotového pokrmu."
+    note:complete?"Kompletní orientační výpočet podle zadaných množství. Není to laboratorní analýza hotového pokrmu.":"Částečný výpočet: chybějící nebo neurčitá množství nejsou započítána. Hodnoty na 100 g se zobrazí až po úplném pokrytí receptu."
   };
 }
 
