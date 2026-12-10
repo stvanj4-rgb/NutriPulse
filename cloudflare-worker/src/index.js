@@ -183,12 +183,10 @@ export default {
     }
 
     const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
-    if (query.length < 2) {
-      return json({ error: "Query must contain at least 2 characters" }, 400);
-    }
 
     try {
       if (url.pathname === "/foods/search") {
+        if (query.length < 2) return json({ error: "Query must contain at least 2 characters" }, 400);
         const products=[];
         let offError=null;
         try{
@@ -205,8 +203,8 @@ export default {
           const response=await fetch(api,{headers:{Accept:"application/json","User-Agent":"NutriPulse/1.2 (personal nutrition app)"}});
           if(!response.ok) throw new Error("Open Food Facts HTTP "+response.status);
           const data=await response.json();
-          const normalizeSearch=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
-          const terms=normalizeSearch(query).split(/\\s+/).filter(Boolean);
+          const normalizeSearch=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+          const terms=normalizeSearch(query).split(/\s+/).filter(Boolean);
           for(const p of data.products||[]){
             const n=p.nutriments||{};
             let kcal=toNumber(n["energy-kcal_100g"]);
@@ -246,6 +244,7 @@ export default {
       }
 
       if (url.pathname === "/recipes/search") {
+        if (query.length < 2) return json({ error: "Query must contain at least 2 characters" }, 400);
         const api="https://www.themealdb.com/api/json/v1/1/search.php?s="+encodeURIComponent(query);
         const response=await fetch(api,{headers:{Accept:"application/json","User-Agent":"NutriPulse/1.2"}});
         if(!response.ok)return json({error:"TheMealDB HTTP "+response.status},502);
@@ -266,6 +265,7 @@ export default {
       }
 
       if (url.pathname === "/usda/search") {
+        if (query.length < 2) return json({ error: "Query must contain at least 2 characters" }, 400);
         if (!env.USDA_API_KEY) {
           return json({ error: "Missing USDA_API_KEY Worker secret" }, 503);
         }
