@@ -224,6 +224,21 @@ export default {
     const query = (url.searchParams.get("q") || "").trim().slice(0, 100);
 
     try {
+      if (url.pathname === "/translate") {
+        const sourceText=(url.searchParams.get("text")||"").trim();
+        if(!sourceText)return json({error:"Text is required"},400);
+        if(sourceText.length>500)return json({error:"Text is too long"},400);
+        const api=new URL("https://api.mymemory.translated.net/get");
+        api.searchParams.set("q",sourceText);
+        api.searchParams.set("langpair","en|cs");
+        const response=await fetch(api,{headers:{Accept:"application/json"}});
+        if(!response.ok)return json({error:"Translation service HTTP "+response.status},502);
+        const data=await response.json();
+        const translated=data.responseData?.translatedText;
+        if(!translated)return json({error:"Translation unavailable"},502);
+        return json({translated:String(translated).replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&")});
+      }
+
       if (url.pathname === "/foods/search") {
         if (query.length < 2) return json({ error: "Query must contain at least 2 characters" }, 400);
         const products=[];
