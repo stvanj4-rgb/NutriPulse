@@ -7098,7 +7098,7 @@ async function calculateExternalRecipeNutrition(meal,button,output){
  if(button){button.disabled=true;button.textContent='Počítám…';}
  if(output)output.textContent='Vyhledávám nutriční hodnoty jednotlivých surovin v USDA…';
  try{
-  const response=await fetch(worker+'/recipes/nutrition?id='+encodeURIComponent(meal.idMeal),{headers:{Accept:'application/json'},cache:'no-store'});
+  const response=await fetch(worker+'/recipes/nutrition?id='+encodeURIComponent(meal.idMeal)+(meal.sourceUrl?'&url='+encodeURIComponent(meal.sourceUrl):''),{headers:{Accept:'application/json'},cache:'no-store'});
   const data=await response.json();if(!response.ok)throw new Error(data.error||('HTTP '+response.status));
   meal.npNutrition=data.nutrition;
   const saved=appState()?.npSavedExternalRecipes?.find(x=>x.id==='mealdb_'+meal.idMeal);if(saved){saved.nutrition=data.nutrition;await persist();renderExternalRecipes();}
