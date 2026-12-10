@@ -7076,7 +7076,7 @@ async function searchExternalRecipes(){
  const q=$('np-online-recipe-query').value.trim(),out=$('np-online-recipe-results');
  if(!q)return;out.textContent='Vyhledávám recepty…';
  try{
-  let data=null;const worker=String(appState()?.settings?.usdaWorkerUrl||'').replace(/\/$/,'');
+  let data=null;const worker=String(appState()?.settings?.usdaWorkerUrl||'https://nutripulse-api.stvanj4.workers.dev').replace(/\/$/,'');
   if(worker){try{const wr=await fetch(worker+'/recipes/search?q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});if(wr.ok)data=await wr.json();}catch(_){}}
   if(!data){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);try{const r=await fetch('https://www.themealdb.com/api/json/v1/1/search.php?s='+encodeURIComponent(q),{signal:ctrl.signal,headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);data=await r.json();}finally{clearTimeout(timer);}}
   const meals=data.meals||[];window.npLastExternalRecipes=meals;
@@ -7093,7 +7093,7 @@ async function searchExternalRecipes(){
 }
 async function calculateExternalRecipeNutrition(meal,button,output){
  if(meal?.npNutrition?.sourceValues){if(output)output.innerHTML=renderExternalNutrition(meal.npNutrition);return meal.npNutrition;}
- const worker=String(appState()?.settings?.usdaWorkerUrl||'').replace(/\/$/,'');
+ const worker=String(appState()?.settings?.usdaWorkerUrl||'https://nutripulse-api.stvanj4.workers.dev').replace(/\/$/,'');
  if(!worker){if(output)output.textContent='Nejdřív je potřeba uložit adresu NutriPulse API Workeru v nastavení aplikace.';return null;}
  if(button){button.disabled=true;button.textContent='Počítám…';}
  if(output)output.textContent='Vyhledávám nutriční hodnoty jednotlivých surovin v USDA…';
