@@ -44,9 +44,9 @@ function usdaSearchTerm(ingredient) {
   if (/\bflour\b/.test(n)) return "wheat flour all purpose";
   if (/sunflower oil/.test(n)) return "sunflower oil";
   if (/\b(oil|olive oil)\b/.test(n)) return n;
-  if (/\beggs?\b/.test(n)) return "egg whole raw";
-  if (/\bmilk\b/.test(n)) return "milk whole";
-  if (/\bsugar\b/.test(n)) return "sugar granulated";
+  if (/\beggs?\b/.test(n)) return "egg whole raw fresh";
+  if (/\bmilk\b/.test(n)) return "whole cow milk";
+  if (/\bsugar\b/.test(n)) return "granulated sugar";
   return cleanIngredientName(ingredient);
 }
 function parseAmount(text) {
@@ -116,11 +116,22 @@ async function searchUSDA(query, apiKey) {
     const d=String(food.description||"").toLowerCase();
     let points=0;
     for(const word of words) if(d.includes(word)) points+=5;
-    if(/all-purpose|all purpose/.test(cacheKey)&&/all-purpose|all purpose/.test(d)) points+=12;
-    if(/wheat/.test(cacheKey)&&/wheat/.test(d)) points+=8;
-    if(/sunflower/.test(cacheKey)&&/sunflower/.test(d)) points+=12;
-    if(/egg/.test(cacheKey)&&/egg/.test(d)) points+=10;
-    if(/milk/.test(cacheKey)&&/milk/.test(d)) points+=10;
+    if(/all-purpose|all purpose/.test(cacheKey)&&/all-purpose|all purpose/.test(d)) points+=18;
+    if(/wheat/.test(cacheKey)&&/wheat/.test(d)) points+=10;
+    if(/sunflower/.test(cacheKey)&&/sunflower/.test(d)) points+=18;
+    if(/egg/.test(cacheKey)&&/egg/.test(d)) points+=12;
+    if(/milk/.test(cacheKey)){
+      if(/milk/.test(d)) points+=12;
+      if(/whole/.test(d)) points+=16;
+      if(/cow/.test(d)) points+=5;
+      if(/cheese|ricotta|yogurt|cream|powder|condensed|evaporated/.test(d)) points-=35;
+      if(/beverage, soymilk|almond milk|coconut milk/.test(d)) points-=20;
+    }
+    if(/egg/.test(cacheKey)){
+      if(/whole/.test(d)) points+=8;
+      if(/raw/.test(d)) points+=6;
+      if(/frozen|powder|substitute/.test(d)) points-=18;
+    }
     if(food.dataType==="Foundation") points+=3;
     else if(food.dataType==="SR Legacy") points+=2;
     else points-=2;
@@ -162,19 +173,20 @@ async function calculateMealNutrition(meal, apiKey) {
   const keys=["kcal","protein","carbs","fat","fiber","sugar","sodium"];
   const totals={};
   for(const key of keys){
-    totals[key]=matched.length && matched.every(x=>x.nutrients[key]!==null)
-      ? matched.reduce((a,x)=>a+x.grams*x.nutrients[key]/100,0) : null;
+    const known=matched.filter(x=>x.nutrients[key]!==null);
+    totals[key]=known.length
+      ? known.reduce((a,x)=>a+x.grams*x.nutrients[key]/100,0) : null;
   }
   const complete=matched.length===ingredients.length;
   const per100g={};
-  for(const key of keys) per100g[key]=complete&&totalGrams>0&&totals[key]!==null?totals[key]/totalGrams*100:null;
+  for(const key of keys) per100g[key]=totalGrams>0&&totals[key]!==null?totals[key]/totalGrams*100:null;
   return {
     status:complete?"complete":matched.length?"partial":"unavailable",
     matchedIngredients:matched.length,totalIngredients:ingredients.length,totalGrams,
     totals,per100g, salt:totals.sodium===null?null:totals.sodium*2.5/1000,
     saltPer100g:per100g.sodium===null?null:per100g.sodium*2.5/1000,
     ingredients:results,
-    note:complete?"Kompletní orientační výpočet podle zadaných množství. Není to laboratorní analýza hotového pokrmu.":"Částečný výpočet: chybějící nebo neurčitá množství nejsou započítána. Hodnoty na 100 g se zobrazí až po úplném pokrytí receptu."
+    note:complete?"Kompletní orientační výpočet podle zadaných množství. Není to laboratorní analýza hotového pokrmu.":"Částečný výpočet: nezadaná množství (např. 'to serve') nejsou započítána. Hodnoty na 100 g jsou přepočteny pouze z rozpoznaných surovin; jednotlivé živiny bez údajů USDA jsou označeny jako nedostupné."
   };
 }
 
