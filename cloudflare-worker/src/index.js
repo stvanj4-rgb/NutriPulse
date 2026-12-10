@@ -437,7 +437,14 @@ export default {
         const id=(url.searchParams.get("id")||"").trim();
         if(/^toprecepty_\d{1,12}$/.test(id)){
           const recipeId=id.slice("toprecepty_".length);
-          const link="https://www.toprecepty.cz/recept/"+recipeId+"-/";
+          const requestedUrl=url.searchParams.get("url")||"";
+          let link="https://www.toprecepty.cz/recept/"+recipeId+"-/";
+          if(requestedUrl){
+            try{
+              const candidate=new URL(requestedUrl);
+              if(candidate.hostname==="www.toprecepty.cz"&&candidate.pathname.startsWith("/recept/"+recipeId+"-"))link=candidate.href;
+            }catch(_){}
+          }
           const page=await fetch(link,{headers:{Accept:"text/html","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}});
           if(!page.ok)return json({error:"Toprecepty HTTP "+page.status},502);
           const meal=parseTopreceptyRecipe(await page.text(),link);
