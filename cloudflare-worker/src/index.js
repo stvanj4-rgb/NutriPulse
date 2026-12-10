@@ -213,7 +213,7 @@ export default {
         ok: true,
         service: "NutriPulse online data proxy",
         version: "3.0",
-        routes: ["/foods/search", "/recipes/search", "/recipes/nutrition", "/usda/search"],
+        routes: ["/foods/search", "/recipes/search", "/recipes/nutrition", "/usda/search", "/translate"],
       });
     }
 
@@ -228,15 +228,35 @@ export default {
         const sourceText=(url.searchParams.get("text")||"").trim();
         if(!sourceText)return json({error:"Text is required"},400);
         if(sourceText.length>500)return json({error:"Text is too long"},400);
-        const api=new URL("https://api.mymemory.translated.net/get");
-        api.searchParams.set("q",sourceText);
-        api.searchParams.set("langpair","en|cs");
-        const response=await fetch(api,{headers:{Accept:"application/json"}});
-        if(!response.ok)return json({error:"Translation service HTTP "+response.status},502);
-        const data=await response.json();
-        const translated=data.responseData?.translatedText;
-        if(!translated)return json({error:"Translation unavailable"},502);
-        return json({translated:String(translated).replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&")});
+        let translated="";
+        // Google Translate's public web endpoint is tried first; MyMemory is a fallback.
+        try{
+          const google=new URL("https://translate.googleapis.com/translate_a/single");
+          google.searchParams.set("client","gtx");
+          google.searchParams.set("sl","en");
+          google.searchParams.set("tl","cs");
+          google.searchParams.set("dt","t");
+          google.searchParams.set("q",sourceText);
+          const response=await fetch(google,{headers:{Accept:"application/json"}});
+          if(response.ok){
+            const data=await response.json();
+            translated=(data[0]||[]).map(part=>part&&part[0]||"").join("").trim();
+          }
+        }catch(_){}
+        if(!translated){
+          try{
+            const api=new URL("https://api.mymemory.translated.net/get");
+            api.searchParams.set("q",sourceText);
+            api.searchParams.set("langpair","en|cs");
+            const response=await fetch(api,{headers:{Accept:"application/json"}});
+            if(response.ok){
+              const data=await response.json();
+              translated=String(data.responseData?.translatedText||"").trim();
+            }
+          }catch(_){}
+        }
+        if(!translated)return json({error:"Translation providers unavailable"},502);
+        return json({translated:translated.replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,"&")});
       }
 
       if (url.pathname === "/foods/search") {
