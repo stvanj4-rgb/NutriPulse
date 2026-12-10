@@ -173,8 +173,8 @@ export default {
       return json({
         ok: true,
         service: "NutriPulse online data proxy",
-        version: "2.1",
-        routes: ["/foods/search", "/recipes/search", "/usda/search"],
+        version: "3.0",
+        routes: ["/foods/search", "/recipes/search", "/recipes/nutrition", "/usda/search"],
       });
     }
 
