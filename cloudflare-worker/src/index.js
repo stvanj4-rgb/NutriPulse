@@ -254,7 +254,7 @@ function parseTopreceptyRecipe(html, link){
   return meal;
 }
 function normalizeRecipeText(value){
-  return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
 async function searchToprecepty(query){
   const searchUrls=[
@@ -271,19 +271,19 @@ async function searchToprecepty(query){
       if(!response.ok)continue;
       const html=await response.text();
       const found=[];
-      for(const match of html.matchAll(/https?:\\/\\/(?:www\\.)?toprecepty\\.cz\\/recept\\/[0-9]+-[^"'&<>\\s\\\\]+/gi))found.push(match[0]);
-      for(const match of html.matchAll(/href=["']([^"']*\\/recept\\/[0-9]+-[^"']*)["']/gi)){
+      for(const match of html.matchAll(/https?:\/\/(?:www\.)?toprecepty\.cz\/recept\/[0-9]+-[^"'&<>\s\\]+/gi))found.push(match[0]);
+      for(const match of html.matchAll(/href=["']([^"']*\/recept\/[0-9]+-[^"']*)["']/gi)){
         try{found.push(new URL(decodeHtml(match[1]),"https://www.toprecepty.cz").href);}catch(_){}
       }
-      for(const match of html.matchAll(/uddg=([^&"']+)/g)){try{const u=decodeURIComponent(match[1]);if(/^https?:\\/\\/(?:www\\.)?toprecepty\\.cz\\/recept\\/[0-9]+-/i.test(u))found.push(u);}catch(_){}}
+      for(const match of html.matchAll(/uddg=([^&"']+)/g)){try{const u=decodeURIComponent(match[1]);if(/^https?:\/\/(?:www\.)?toprecepty\.cz\/recept\/[0-9]+-/i.test(u))found.push(u);}catch(_){}}
       for(const link of found){
-        const clean=link.replace(/&amp;.*/,"").replace(/\\\\.*$/,"");
+        const clean=link.split("?")[0].replace(/&amp;.*/,"");
         if(!candidates.includes(clean))candidates.push(clean);
       }
     }catch(_){}
     if(candidates.length>=30)break;
   }
-  const queryTerms=normalizeRecipeText(query).split(/\\s+/).filter(x=>x.length>=3);
+  const queryTerms=normalizeRecipeText(query).split(/\s+/).filter(x=>x.length>=3);
   const meals=[];
   for(const link of candidates.slice(0,30)){
     try{
