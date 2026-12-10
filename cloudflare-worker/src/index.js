@@ -192,19 +192,28 @@ export default {
         const products=[];
         let offError=null;
         try{
-          const api=new URL("https://world.openfoodfacts.org/api/v2/search");
-          api.searchParams.set("search_terms",query);api.searchParams.set("page_size","40");
+          // Use the stable legacy search endpoint: some deployments of the v2
+          // endpoint ignore search_terms and return unrelated first-page products.
+          const api=new URL("https://world.openfoodfacts.org/cgi/search.pl");
+          api.searchParams.set("search_terms",query);
+          api.searchParams.set("search_simple","1");
+          api.searchParams.set("action","process");
+          api.searchParams.set("json","1");
+          api.searchParams.set("page_size","40");
           api.searchParams.set("fields","code,product_name,product_name_cs,generic_name,generic_name_cs,brands,categories,image_front_small_url,image_url,nutriments,additives_tags,nova_group");
           api.searchParams.set("lc","cs");
           const response=await fetch(api,{headers:{Accept:"application/json","User-Agent":"NutriPulse/1.2 (personal nutrition app)"}});
           if(!response.ok) throw new Error("Open Food Facts HTTP "+response.status);
           const data=await response.json();
+          const normalizeSearch=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase();
+          const terms=normalizeSearch(query).split(/\\s+/).filter(Boolean);
           for(const p of data.products||[]){
             const n=p.nutriments||{};
             let kcal=toNumber(n["energy-kcal_100g"]);
             if(kcal===null){const kj=toNumber(n["energy-kj_100g"]);if(kj!==null)kcal=kj/4.184;}
             const name=p.product_name_cs||p.product_name||p.generic_name_cs||p.generic_name||"";
-            if(!name||kcal===null)continue;
+            const searchable=normalizeSearch([p.product_name_cs,p.product_name,p.generic_name_cs,p.generic_name,p.brands].join(" "));
+            if(!name||kcal===null||!terms.some(term=>searchable.includes(term)))continue;
             products.push({id:"off_"+(p.code||""),code:p.code||"",name,brand:(p.brands||"").split(",")[0].trim(),category:p.categories||"Online katalog",
               kcal,p:toNumber(n.proteins_100g),c:toNumber(n.carbohydrates_100g),f:toNumber(n.fat_100g),
               fib:toNumber(n.fiber_100g),sugar:toNumber(n.sugars_100g),salt:toNumber(n.salt_100g),satFat:toNumber(n["saturated-fat_100g"]),
