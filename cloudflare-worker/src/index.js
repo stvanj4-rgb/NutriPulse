@@ -207,8 +207,58 @@ function parseTopreceptyNutrition(html){
   const result={kcal:energy?Number(energy[1].replace(/[ \u00a0]/g,"")):null,protein:value("Bílkoviny"),fat:value("Tuky"),fiber:value("Vláknina"),cholesterol:value("Cholesterol"),sodium:value("Sodík"),salt:value("Sůl"),carbs:value("Sacharidy")};
   return result.kcal!==null&&(result.protein!==null||result.carbs!==null||result.fat!==null)?result:null;
 }
+function parseTopreceptyRecipe(html, link){
+  const titleMatch=html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  const title=htmlText(titleMatch?.[1]||"");
+  const sectionMatch=html.match(/Suroviny\s+pro[\s\S]*?<\/(?:section|div)>/i);
+  const marker=html.search(/Suroviny\s+pro/i);
+  const procedure=html.search(/Postup\s+přípravy/i);
+  const ingredientHtml=marker>=0?html.slice(marker,procedure>marker?procedure:marker+30000):"";
+  const items=[...ingredientHtml.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)]
+    .map(m=>htmlText(m[1])).filter(x=>x && !/menší porce|větší porce|porce$/i.test(x));
+  const ingredients=[];
+  for(const item of items){
+    const cleaned=item.replace(/^\s*\d+[.)]\s*/,"").trim();
+    if(!cleaned)continue;
+    const m=cleaned.match(/^((?:cca\s*)?(?:\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[,.]\d+)?)(?:\s*[-–]\s*\d+(?:[,.]\d+)?)?\s*(?:ml|l|g|kg|dkg|mg|lžic|lžíce|lžičky|lžiček|ks|kusy|kusů|stroužky|špetky|hrsti|plátky|balení)?)(?:\s+)(.+)$/i);
+    if(m) ingredients.push({measure:m[1].trim(),name:m[2].trim()});
+    else ingredients.push({measure:"",name:cleaned});
+  }
+  const imageMatch=html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i);
+  const recipeId=(link.match(/\/recept\/([0-9]+)/)||[])[1]||"";
+  const meal={idMeal:"toprecepty_"+recipeId,strMeal:title,strMealThumb:imageMatch?decodeHtml(imageMatch[1]):"",strArea:"Česká kuchyně",strCategory:"Recept",source:"Toprecepty.cz",sourceUrl:link};
+  ingredients.slice(0,20).forEach((item,i)=>{meal["strIngredient"+(i+1)]=item.name;meal["strMeasure"+(i+1)]=item.measure;});
+  const instructions=html.match(/Postup\s+přípravy[\s\S]*?(?=<h2|<h3|Poznámka autora|Komentáře)/i);
+  meal.strInstructions=instructions?htmlText(instructions[0].replace(/Postup\s+přípravy/i,"")):"";
+  const serving=(html.match(/Suroviny\s+pro\s+(\d+)\s+porc/i)||[])[1];
+  meal.strYield=serving||"";
+  let nutrition=parseTopreceptyNutrition(html);
+  if(!nutrition){
+    const ld=[...html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
+    for(const item of ld){
+      try{
+        const parsed=JSON.parse(item[1].trim());
+        const nodes=Array.isArray(parsed)?parsed:[parsed,...(parsed["@graph"]||[])];
+        const recipe=nodes.find(x=>String(x["@type"]||"").toLowerCase().includes("recipe"));
+        const n=recipe?.nutrition;
+        if(n){
+          const num=x=>{const m=String(x||"").match(/[0-9]+(?:[.,][0-9]+)?/);return m?Number(m[0].replace(",",".")):null;};
+          nutrition={kcal:num(n.calories),protein:num(n.proteinContent),carbs:num(n.carbohydrateContent),fat:num(n.fatContent),fiber:num(n.fiberContent),salt:num(n.sodiumContent)};
+          if(nutrition.kcal===null)nutrition=null;
+        }
+      }catch(_){}
+      if(nutrition)break;
+    }
+  }
+  meal.npNutrition=nutrition?{status:"source",sourceValues:nutrition,basis:"Hodnoty převzaté přímo ze stránky receptu",matchedIngredients:0,totalIngredients:ingredients.length,per100g:null,note:"Údaje pocházejí přímo ze zdrojového receptu; jejich základ (porce nebo 100 g) závisí na uvedení na webu."}:null;
+  return meal;
+}
 async function searchToprecepty(query){
+  const encoded=encodeURIComponent(query);
   const searchUrls=[
+    "https://www.toprecepty.cz/vyhledavani-receptu?term="+encoded,
+    "https://www.toprecepty.cz/vyhledavani-receptu?search="+encoded,
+    "https://www.toprecepty.cz/vyhledavani.php?hledam="+encoded,
     "https://html.duckduckgo.com/html/?q="+encodeURIComponent("site:toprecepty.cz/recept "+query),
     "https://www.google.com/search?q="+encodeURIComponent("site:toprecepty.cz/recept "+query)
   ];
@@ -220,8 +270,11 @@ async function searchToprecepty(query){
       const html=await response.text();
       const found=[];
       for(const match of html.matchAll(/https?:\/\/(?:www\.)?toprecepty\.cz\/recept\/[0-9]+-[^"'&<>\s\\]+/gi))found.push(match[0]);
+      for(const match of html.matchAll(/href=["']([^"']*\/recept\/[0-9]+-[^"']*)["']/gi)){
+        try{found.push(new URL(decodeHtml(match[1]),"https://www.toprecepty.cz").href);}catch(_){}
+      }
       for(const match of html.matchAll(/uddg=([^&"']+)/g)){try{const u=decodeURIComponent(match[1]);if(/^https?:\/\/(?:www\.)?toprecepty\.cz\/recept\/[0-9]+-/i.test(u))found.push(u);}catch(_){}}
-      unique=[...new Set(found.map(x=>x.replace(/&amp;.*/,"").replace(/\\.*$/,""))) ].slice(0,8);
+      unique=[...new Set(found.map(x=>x.replace(/&amp;.*/,"").replace(/\\.*$/,"")))].slice(0,8);
       if(unique.length)break;
     }catch(_){}
   }
@@ -230,31 +283,8 @@ async function searchToprecepty(query){
     try{
       const page=await fetch(link,{headers:{Accept:"text/html","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}});
       if(!page.ok)continue;
-      const body=await page.text();
-      const titleMatch=body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
-      const title=htmlText(titleMatch?.[1]||"");
-      if(!title)continue;
-      let nutrition=parseTopreceptyNutrition(body);
-      if(!nutrition){
-        const ld=[...body.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)];
-        for(const item of ld){
-          try{
-            const parsed=JSON.parse(item[1].trim());
-            const nodes=Array.isArray(parsed)?parsed:[parsed,...(parsed["@graph"]||[])];
-            const recipe=nodes.find(x=>String(x["@type"]||"").toLowerCase().includes("recipe"));
-            const n=recipe?.nutrition;
-            if(n){
-              const num=x=>{const m=String(x||"").match(/[0-9]+(?:[.,][0-9]+)?/);return m?Number(m[0].replace(",",".")):null;};
-              nutrition={kcal:num(n.calories),protein:num(n.proteinContent),carbs:num(n.carbohydrateContent),fat:num(n.fatContent),fiber:num(n.fiberContent),salt:num(n.sodiumContent)};
-              if(nutrition.kcal===null)nutrition=null;
-            }
-          }catch(_){}
-          if(nutrition)break;
-        }
-      }
-      const imageMatch=body.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i);
-      const recipeId=(link.match(/\/recept\/([0-9]+)/)||[])[1]||link;
-      meals.push({idMeal:"toprecepty_"+recipeId,strMeal:title,strMealThumb:imageMatch?decodeHtml(imageMatch[1]):"",strArea:"Česká kuchyně",strCategory:"Recept",source:"Toprecepty.cz",sourceUrl:link,npNutrition:nutrition?{status:"source",sourceValues:nutrition,basis:"Hodnoty převzaté přímo ze stránky receptu",matchedIngredients:0,totalIngredients:0,per100g:null,note:"Údaje pocházejí přímo ze zdrojového receptu; jejich základ (porce nebo 100 g) závisí na uvedení na webu."}:null});
+      const meal=parseTopreceptyRecipe(await page.text(),link);
+      if(meal.strMeal)meals.push(meal);
     }catch(_){}
   }
   return meals;
@@ -405,7 +435,18 @@ export default {
       }
       if (url.pathname === "/recipes/nutrition") {
         const id=(url.searchParams.get("id")||"").trim();
-        if(!/^\d{1,12}$/.test(id))return json({error:"A valid TheMealDB recipe id is required."},400);
+        if(/^toprecepty_\d{1,12}$/.test(id)){
+          const recipeId=id.slice("toprecepty_".length);
+          const link="https://www.toprecepty.cz/recept/"+recipeId+"-/";
+          const page=await fetch(link,{headers:{Accept:"text/html","User-Agent":"Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36"}});
+          if(!page.ok)return json({error:"Toprecepty HTTP "+page.status},502);
+          const meal=parseTopreceptyRecipe(await page.text(),link);
+          if(!meal.strMeal)return json({error:"Recipe not found on Toprecepty"},404);
+          if(meal.npNutrition?.sourceValues)return json({mealId:id,mealName:meal.strMeal,nutrition:{status:"source",sourceValues:meal.npNutrition.sourceValues,note:meal.npNutrition.note},source:"Toprecepty.cz"});
+          const nutrition=await calculateMealNutrition(meal,env.USDA_API_KEY);
+          return json({mealId:id,mealName:meal.strMeal,nutrition,source:"USDA FoodData Central + Toprecepty.cz",recipe:meal});
+        }
+        if(!/^\d{1,12}$/.test(id))return json({error:"A valid recipe id is required."},400);
         const api="https://www.themealdb.com/api/json/v1/1/lookup.php?i="+encodeURIComponent(id);
         const response=await fetch(api,{headers:{Accept:"application/json","User-Agent":"NutriPulse/1.2"}});
         if(!response.ok)return json({error:"TheMealDB HTTP "+response.status},502);
