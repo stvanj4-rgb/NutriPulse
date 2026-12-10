@@ -190,6 +190,51 @@ async function calculateMealNutrition(meal, apiKey) {
   };
 }
 
+
+function decodeHtml(value){
+  return String(value||"").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16)));
+}
+function htmlText(value){
+  return decodeHtml(String(value||"").replace(/<script[\\s\\S]*?<\\/script>/gi," ").replace(/<style[\\s\\S]*?<\\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/\\s+/g," ")).trim();
+}
+function parseTopreceptyNutrition(html){
+  const at=html.search(/Nutriční hodnoty/i);
+  if(at<0)return null;
+  const endMatch=html.slice(at).search(/Postup přípravy|Poznámka autora|Komentáře/i);
+  const section=htmlText(html.slice(at, endMatch>0?at+endMatch:at+12000));
+  const value=(label)=>{const re=new RegExp(label+"\\s*([0-9][0-9 \\u00a0]*(?:[,.][0-9]+)?)\\s*(kcal|g|mg)?","i");const m=section.match(re);return m?Number(m[1].replace(/[ \\u00a0]/g,"").replace(",",".")):null;};
+  const kcal=value("Energie[\\s\\S]{0,80}?"); // overwritten below from the explicit kcal part
+  const energy=section.match(/Energie\\s+[0-9 \\u00a0]+kJ\\s*\\/\\s*([0-9 \\u00a0]+)\\s*kcal/i);
+  const result={kcal:energy?Number(energy[1].replace(/[ \\u00a0]/g,"")):null,protein:value("Bílkoviny"),fat:value("Tuky"),fiber:value("Vláknina"),cholesterol:value("Cholesterol"),sodium:value("Sodík"),salt:value("Sůl"),carbs:value("Sacharidy")};
+  return result.kcal!==null&&(result.protein!==null||result.carbs!==null||result.fat!==null)?result:null;
+}
+async function searchToprecepty(query){
+  const searchUrl=new URL("https://www.bing.com/search");
+  searchUrl.searchParams.set("q","site:toprecepty.cz/recept "+query);
+  searchUrl.searchParams.set("count","8");
+  const response=await fetch(searchUrl,{headers:{Accept:"text/html","User-Agent":"Mozilla/5.0 (compatible; NutriPulse/1.0)"}});
+  if(!response.ok)throw new Error("Vyhledávání receptů HTTP "+response.status);
+  const html=await response.text();
+  const links=[...html.matchAll(/https?:\\/\\/(?:www\\.)?toprecepty\\.cz\\/recept\\/[0-9]+-[^"'&<>\\s]*/gi)].map(m=>m[0].replace(/&amp;.*/,""));
+  const unique=[...new Set(links)].slice(0,8);
+  const meals=[];
+  for(const link of unique){
+    try{
+      const page=await fetch(link,{headers:{Accept:"text/html","User-Agent":"Mozilla/5.0 (compatible; NutriPulse/1.0)"}});
+      if(!page.ok)continue;
+      const body=await page.text();
+      const titleMatch=body.match(/<h1[^>]*>([\\s\\S]*?)<\\/h1>/i);
+      const title=htmlText(titleMatch?.[1]||"");
+      const nutrition=parseTopreceptyNutrition(body);
+      if(!title||!nutrition)continue;
+      const imageMatch=body.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/i);
+      const recipeId=(link.match(/\\/recept\\/([0-9]+)/)||[])[1]||link;
+      meals.push({idMeal:"toprecepty_"+recipeId,strMeal:title,strMealThumb:imageMatch?decodeHtml(imageMatch[1]):"",strArea:"Česká kuchyně",strCategory:"Recept",source:"Toprecepty.cz",sourceUrl:link,npNutrition:{status:"source",sourceValues:nutrition,basis:"Hodnoty převzaté přímo ze stránky receptu",matchedIngredients:0,totalIngredients:0,per100g:null,note:"Nutriční hodnoty jsou převzaté přímo ze zdrojového receptu; nejsou přepočítané na 100 g."}});
+    }catch(_){}
+  }
+  return meals;
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") {
@@ -318,6 +363,14 @@ export default {
       }
 
       if (url.pathname === "/recipes/search") {
+        if (query.length < 2) return json({ error: "Query must contain at least 2 characters" }, 400);
+        try {
+          const topResults=await searchToprecepty(query);
+          if(topResults.length)return json({meals:topResults,source:"Toprecepty.cz",nutritionProvided:true});
+        } catch(error) {
+          // Continue to the secondary catalogue if the web search is temporarily unavailable.
+        }
+
         if (query.length < 2) return json({ error: "Query must contain at least 2 characters" }, 400);
         const api="https://www.themealdb.com/api/json/v1/1/search.php?s="+encodeURIComponent(query);
         const response=await fetch(api,{headers:{Accept:"application/json","User-Agent":"NutriPulse/1.2"}});
